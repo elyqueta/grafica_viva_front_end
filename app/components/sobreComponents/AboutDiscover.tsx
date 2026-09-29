@@ -187,7 +187,7 @@ function DiscoveryCanvas({ id, label, guidePath, revealText }: ShapeConfig) {
           <button
             type="button"
             onClick={handleReset}
-            className="absolute right-2 top-2 rounded-sm bg-white/80 px-2 py-1 text-xs font-medium text-black/60 backdrop-blur-sm transition-colors hover:bg-white"
+            className="absolute right-2 top-2 rounded-full bg-white/80 px-2 py-1 text-xs font-medium text-black/60 backdrop-blur-sm transition-colors hover:bg-white"
           >
             Tentar outra vez
           </button>

@@ -53,7 +53,7 @@ export default function FinalCta() {
         <div data-final-cta-reveal className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
             href={ORCAMENTO_LINK}
-            className="rounded-sm bg-black px-6 py-3 text-sm font-bold tracking-wide text-white transition-colors hover:bg-white/90 hover:text-black"
+            className="rounded-full bg-black px-6 py-3 text-sm font-bold tracking-wide text-white transition-colors hover:bg-white/90 hover:text-black"
           >
             Pedir orçamento
           </Link>
@@ -62,7 +62,7 @@ export default function FinalCta() {
             href={WHATSAPP_LINK}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-sm border border-black px-6 py-3 text-sm font-bold tracking-wide text-black transition-colors hover:bg-black hover:text-white"
+            className="rounded-full border border-black px-6 py-3 text-sm font-bold tracking-wide text-black transition-colors hover:bg-black hover:text-white"
           >
             Falar pelo WhatsApp
           </a>

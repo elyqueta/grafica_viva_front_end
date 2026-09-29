@@ -182,7 +182,7 @@ export default function Footer() {
               <Link
                 data-footer-heading
                  href={ORCAMENTO_LINK}
-                className="mt-4 inline-flex items-center gap-2 rounded-sm bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700"
+                 className="mt-4 inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />
                   Pedir orçamento

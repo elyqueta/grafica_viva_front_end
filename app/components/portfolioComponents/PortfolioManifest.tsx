@@ -175,7 +175,7 @@ function VisualEntropia() {
           setEnergised(true);
           scatter(true);
         }}
-        className="inline-flex items-center gap-2 rounded-sm bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
+        className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
       >
         <span className="h-2 w-2 rounded-full bg-rose-600" />
           Aplicar energia
@@ -231,7 +231,7 @@ function VisualPareto() {
       <button
         type="button"
         onClick={toggle}
-        className="inline-flex items-center gap-2 rounded-sm bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
+        className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
       >
         <span className="h-2 w-2 rounded-full bg-rose-600" />
         {concentrated
@@ -485,7 +485,7 @@ function VisualPerda() {
             setGain((g) => g + 1);
             addPoint(4);
           }}
-          className="inline-flex items-center gap-2 rounded-sm bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
+          className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
         >
           <span className="h-2 w-2 rounded-full bg-rose-600" />
           Ganhar folha
@@ -496,7 +496,7 @@ function VisualPerda() {
             setLoss((l) => l + 1);
             addPoint(-8);
           }}
-          className="inline-flex items-center gap-2 rounded-sm bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
+          className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
         >
           <span className="h-2 w-2 rounded-full bg-black/40" />
           Perder folha
@@ -792,7 +792,7 @@ export default function PortfolioManifest() {
               href={WHATSAPP_LINK}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-sm bg-rose-600 px-8 py-4 text-base font-semibold text-white transition-colors hover:bg-rose-700"
+              className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-8 py-4 text-base font-semibold text-white transition-colors hover:bg-rose-700"
             >
               <span className="h-2 w-2 rounded-full bg-white" />
               Se algo disto falou contigo, fala connosco

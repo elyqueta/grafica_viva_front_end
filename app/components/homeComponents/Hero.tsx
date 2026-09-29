@@ -68,15 +68,15 @@ export default function Hero() {
         <div className="mt-8 flex items-center justify-center gap-4">
            <a
              href={ORCAMENTO_LINK}
-             className="rounded-sm cursor-pointer bg-amber-50 px-6 py-3 text-sm font-bold tracking-wide text-[#292929c5] transition-colors hover:bg-white/90 hover:text-[#29292980]"
-           >
-             <span className="hidden sm:inline">Pedir orçamento</span>
-              <span className="sm:hidden">Orçamento</span>
-           </a>
-           
-           <a          
-             href={SERVICOS_LINK}
-             className="rounded-sm border border-amber-50 px-6 py-3 text-sm font-bold tracking-wide text-amber-50 transition-colors hover:bg-amber-50 hover:text-[#29292980]">
+              className="rounded-full cursor-pointer bg-amber-50 px-6 py-3 text-sm font-bold tracking-wide text-[#292929c5] transition-colors hover:bg-white/90 hover:text-[#29292980]"
+            >
+              <span className="hidden sm:inline">Pedir orçamento</span>
+               <span className="sm:hidden">Orçamento</span>
+            </a>
+            
+            <a          
+              href={SERVICOS_LINK}
+              className="rounded-full border border-amber-50 px-6 py-3 text-sm font-bold tracking-wide text-amber-50 transition-colors hover:bg-amber-50 hover:text-[#29292980]">
              <span className="hidden sm:inline">Ver serviços</span>
               <span className="sm:hidden">Serviço</span>
            </a>

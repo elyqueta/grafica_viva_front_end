@@ -57,14 +57,25 @@ export default function Preloader() {
   const containerRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
+  const [skip, setSkip] = useState(false);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
+    const hasShown = sessionStorage.getItem('preloaderShown');
+    if (hasShown) {
+      setSkip(true);
+      const heroEls = document.querySelectorAll('[data-hero-fade]');
+      heroEls.forEach((el) => {
+        gsap.set(el, { opacity: 1 });
+      });
+      return;
+    }
     document.body.style.overflow = 'hidden';
 
     const ctx = gsap.context(() => {
       const finish = () => {
         document.body.style.overflow = '';
+        sessionStorage.setItem('preloaderShown', 'true');
         setDone(true);
       };
 
@@ -164,7 +175,7 @@ export default function Preloader() {
     return () => ctx.revert();
   }, []);
 
-  if (done) return null;
+  if (skip || done) return null;
 
   return (
     <div ref={containerRef} className="fixed inset-0 z-100 flex items-center justify-center bg-amber-50">

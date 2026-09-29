@@ -44,7 +44,7 @@ export default function BlogPage() {
         <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-2">
           <button
             onClick={() => setActiveCategory(null)}
-            className={`rounded-sm px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
               activeCategory === null
                 ? "bg-black text-white"
                 : "bg-black/5 text-black/70 hover:bg-black/10"
@@ -56,7 +56,7 @@ export default function BlogPage() {
             <button
               key={category}
               onClick={() => setActiveCategory(category)}
-              className={`rounded-sm px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                 activeCategory === category
                   ? "bg-black text-white"
                   : "bg-black/5 text-black/70 hover:bg-black/10"

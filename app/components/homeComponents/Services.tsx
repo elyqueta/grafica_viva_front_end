@@ -131,7 +131,7 @@ export default function Services() {
       <div className="mx-auto mt-12 max-w-7xl px-6 text-center lg:px-10">
         <Link
           href={ORCAMENTO_LINK}
-          className="inline-flex items-center gap-2 rounded-sm bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
+          className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-white" />
           Pedir orçamento

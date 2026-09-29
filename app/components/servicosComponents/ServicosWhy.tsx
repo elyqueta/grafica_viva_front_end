@@ -72,7 +72,7 @@ export default function ServicosWhy() {
           href={WHATSAPP_LINK}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-12 inline-flex items-center gap-2 rounded-sm bg-black/5 px-6 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
+          className="mt-12 inline-flex items-center gap-2 rounded-full bg-black/5 px-6 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-black/60" />
             Falar pelo WhatsApp
