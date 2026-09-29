@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SERVICES } from '../../data/servicos';
 import { ORCAMENTO_LINK } from '../../lib/constants';
+import CardArrow from '../CardArrow';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,9 +111,7 @@ export default function Services() {
 
               <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/20" />
 
-              <span className="absolute right-4 top-4 rounded-sm bg-rose-600 px-4 py-2 text-xs font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                • Ver todos os serviços
-              </span>
+              <CardArrow />
 
               <div className="absolute bottom-0 left-0 w-full p-4 sm:p-5">
                 <p className="text-sm text-black/80">

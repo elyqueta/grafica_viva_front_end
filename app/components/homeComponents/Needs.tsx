@@ -6,6 +6,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SERVICES } from '../../data/servicos';
+import CardArrow from '../CardArrow';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +14,6 @@ type Need = {
   slug: string;
   category: string;
   title: string;
-  accent: string;
   image: string;
 };
 
@@ -21,7 +21,6 @@ const NEEDS: Need[] = SERVICES.map((s) => ({
   slug: s.slug,
   category: s.needCategory,
   title: s.needTitle,
-  accent: s.accent,
   image: s.image,
 }));
 
@@ -100,11 +99,7 @@ export default function Needs() {
 
               <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/25" />
 
-              <span
-                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-90 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold text-white opacity-0 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-100 ${need.accent}`}
-              >
-                Ver soluções →
-              </span>
+              <CardArrow />
             </Link>
 
             <div data-needs-caption className="px-1 py-4">

@@ -265,11 +265,15 @@ export default function Navbar() {
       <header
         className={`fixed top-0 left-0 z-50 w-full transition-colors duration-500 lg:p-5`}
       >
-        <nav className="lg:bg-neutral-400/24 lg:backdrop-blur-[1px] lg:border lg:border-neutral-400/20 mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4 lg:px-5 lg:py-1 lg:rounded-full">
+        <nav className="relative overflow-hidden lg:bg-white/15 lg:backdrop-blur-xl lg:backdrop-saturate-150 lg:border lg:border-white/30 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.1),0_8px_32px_rgba(0,0,0,0.12)] mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4 lg:px-5 lg:py-1 lg:rounded-full">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 hidden rounded-full bg-gradient-to-b from-white/25 to-transparent lg:block"
+          />
           <Link
             href="/"
             id="nav-logo-target"
-            className="hidden shrink-0 lg:block"
+            className="relative z-10 hidden shrink-0 lg:block"
           >
             <img src="/logo.png" alt="Gráfica Viva" className="h-20 w-auto" />
           </Link>
@@ -293,7 +297,7 @@ export default function Navbar() {
             )}
           </button>
 
-          <ul className="hidden items-center gap-8 lg:flex">
+          <ul className="relative z-10 hidden items-center gap-8 lg:flex">
             {NAV_LINKS.map((link) => {
               const isActive = isActiveLink(link.href, pathname);
               return (
@@ -314,7 +318,7 @@ export default function Navbar() {
             })}
           </ul>
 
-          <div className="hidden shrink-0 items-center gap-3 lg:flex">
+          <div className="relative z-10 hidden shrink-0 items-center gap-3 lg:flex">
             <button
               type="button"
               disabled

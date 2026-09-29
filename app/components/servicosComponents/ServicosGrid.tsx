@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SERVICES } from '../../data/servicos';
 import { PROJECTS } from '../../data/portfolio';
 import RelatedProjects from './RelatedProjects';
+import CardArrow from '../CardArrow';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -101,11 +102,7 @@ export default function ServicosGrid() {
 
                 <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/25" />
 
-                <span
-                  className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-90 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold text-white opacity-0 transition-all duration-300 ease-out group-hover:scale-100 group-hover:opacity-100 ${service.accent}`}
-                >
-                  • Conhecer serviço
-                </span>
+                <CardArrow />
 
                 <span className="absolute left-4 top-4 text-xs font-semibold tracking-widest text-white/80">
                   {service.number}
