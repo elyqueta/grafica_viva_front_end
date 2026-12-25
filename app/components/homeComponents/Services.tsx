@@ -1,133 +1,48 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SERVICES } from '../../data/servicos';
+import { PROJECTS } from '../../data/portfolio';
 import { ORCAMENTO_LINK } from '../../lib/constants';
-import CardArrow from '../CardArrow';
+import AccordionGallery from '../AccordionGallery/AccordionGallery';
 
-gsap.registerPlugin(ScrollTrigger);
-
-type ServiceCard = {
-  slug: string;
-  category: string;
-  title: string;
-  subtitle: string;
-  image: string;
-};
-
-const SERVICES_CARDS: ServiceCard[] = SERVICES.map((s) => ({
-  slug: s.slug,
-  category: s.category,
-  title: s.serviceTitle,
-  subtitle: s.subtitle,
-  image: s.image,
+const GALLERY_ITEMS = PROJECTS.slice(0, 5).map((project) => ({
+  image: project.image,
+  label: project.title,
+  alt: project.title,
+  link: `/portfolio/${project.slug}`,
 }));
 
 export default function Services() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!pinRef.current || !trackRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from('[data-services-heading]', {
-        opacity: 0,
-        y: 24,
-        duration: 0.7,
-        ease: 'power2.out',
-        scrollTrigger: {
-          trigger: pinRef.current,
-          start: 'top 80%',
-        },
-      });
-
-      const track = trackRef.current!;
-
-      const getScrollAmount = () =>
-        track.scrollWidth - (pinRef.current?.offsetWidth ?? 0);
-
-      const trigger = ScrollTrigger.create({
-        trigger: pinRef.current,
-        start: 'top top',
-        end: () => `+=${getScrollAmount()}`,
-        pin: true,
-        scrub: 1,
-        invalidateOnRefresh: true,
-        animation: gsap.to(track, {
-          x: () => -getScrollAmount(),
-          ease: 'none',
-        }),
-      });
-
-      return () => trigger.kill();
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
   return (
-    <section
-      id="servicos"
-      ref={sectionRef}
-      className="relative w-full bg-amber-50"
-    >
-      <div data-services-heading className="mx-auto max-w-7xl px-6 pt-24 lg:px-10">
+    <section id="servicos" className="relative w-full bg-amber-50">
+      <div className="mx-auto max-w-7xl px-6 pt-24 lg:px-10">
         <p className="text-xs font-semibold tracking-widest text-black/40">
-          [serviços]
+          [projectos]
         </p>
         <h2 className="mt-2 text-3xl font-extrabold text-black sm:text-4xl">
-          Do conceito à impressão.
+          Trabalho que fala por si.
         </h2>
         <p className="mt-4 max-w-xl text-base text-black/60 sm:text-lg">
-          Soluções gráficas pensadas para ajudar a sua marca a comunicar melhor e destacar-se.
+          Alguns projectos que mostram como transformamos ideias em peças com impacto.
         </p>
       </div>
 
-      <div ref={pinRef} className="relative mt-12 w-full overflow-hidden">
-        <div
-          ref={trackRef}
-          className="flex w-max gap-0 px-[7.5vw] lg:px-0"
-        >
-          {SERVICES_CARDS.map((service) => (
-            <Link
-              key={service.slug}
-              href={`/servicos`}
-              data-services-card
-              className="group relative h-[70vh] w-[85vw] shrink-0 sm:w-[60vw] lg:h-[80vh] lg:w-[32vw]"
-            >
-              <Image
-                src={service.image}
-                alt={service.title}
-                fill
-                sizes="(min-width: 1024px) 32vw, 85vw"
-                className="object-cover"
-              />
-
-              <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/20" />
-
-              <CardArrow />
-
-              <div className="absolute bottom-0 left-0 w-full p-4 sm:p-5">
-                <p className="text-sm text-black/80">
-                  <span className="lowercase">{service.category}</span>
-                  {' | '}
-                  {service.title}
-                </p>
-                <p className="mt-0.5 text-xs text-black/50">
-                  {service.subtitle}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
+      <div className="mx-auto mt-12 max-w-7xl px-6 lg:px-10">
+        <AccordionGallery
+          items={GALLERY_ITEMS}
+          defaultIndex={2}
+          expandRatio={0.52}
+          trigger="hover"
+          overlayColor="#0b0b0c"
+          accentColor="#e11d48"
+          height={480}
+          radius={4}
+          gap={10}
+          grayscale={true}
+        />
       </div>
-      <div className="mx-auto mt-12 max-w-7xl px-6 text-center lg:px-10">
+
+      <div className="mx-auto mt-12 max-w-7xl px-6 pb-4 text-center lg:px-10">
         <Link
           href={ORCAMENTO_LINK}
           className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
