@@ -4,7 +4,7 @@ import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
 import MediaReveal from '../components/MediaReveal';
-import { PROJECTS } from '../data/portfolio';
+import { PROJECTS, localizeProject } from '../data/portfolio';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -13,7 +13,8 @@ import { useI18n } from '../lib/LanguageContext';
 const PORTFOLIO_HERO_VIDEO = '/videos/portfolio.mp4';
 
 export default function PortfolioPage() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const projects = PROJECTS.map((p) => localizeProject(p, locale));
 
   return (
     <PageShell footer={<Footer />}>
@@ -48,7 +49,7 @@ export default function PortfolioPage() {
       <section className="relative w-full bg-amber-50 px-6 pt-16 pb-16 lg:px-10 lg:pt-24 lg:pb-24">
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {PROJECTS.map((project) => (
+            {projects.map((project) => (
               <Link
                 key={project.slug}
                 href={`/portfolio/${project.slug}`}

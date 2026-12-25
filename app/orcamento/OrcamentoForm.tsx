@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
-import { SERVICES } from "../data/servicos";
+import { SERVICES, localizeService } from "../data/servicos";
 import { WHATSAPP_LINK, CONTACT_EMAIL } from "../lib/constants";
 import { useI18n } from "../lib/LanguageContext";
 
@@ -12,6 +12,7 @@ export function OrcamentoForm() {
   const searchParams = useSearchParams();
   const serviceParam = searchParams.get("servico");
   const { locale } = useI18n();
+  const services = SERVICES.map((s) => localizeService(s, locale));
 
   const copy = locale === 'en' ? {
     requiredName: 'Name is required',
@@ -240,7 +241,7 @@ export function OrcamentoForm() {
                   className={`${inputClasses("service")} appearance-none pr-10`}
                 >
                   <option value="">{copy.servicePh}</option>
-                  {SERVICES.map((item) => (
+                  {services.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.title}
                     </option>

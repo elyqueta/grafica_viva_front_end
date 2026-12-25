@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SERVICES } from '../../data/servicos';
+import { SERVICES, localizeService } from '../../data/servicos';
 import { PROJECTS } from '../../data/portfolio';
 import RelatedProjects from './RelatedProjects';
 import CardArrow from '../CardArrow';
@@ -24,7 +24,8 @@ const HEIGHT_PATTERN = [
 
 export default function ServicosGrid() {
   const sectionRef = useRef<HTMLElement>(null);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const services = SERVICES.map((s) => localizeService(s, locale));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -82,7 +83,7 @@ export default function ServicosGrid() {
         data-servicos-list
         className="mt-10 grid grid-cols-1 lg:grid-cols-12"
       >
-        {SERVICES.map((service, index) => {
+        {services.map((service, index) => {
           const pattern = index % SPAN_PATTERN.length;
           const relatedProjects = PROJECTS.filter(
             (project) => project.serviceId === service.id,

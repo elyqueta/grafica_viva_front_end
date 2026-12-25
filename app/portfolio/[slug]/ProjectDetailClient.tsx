@@ -9,8 +9,8 @@ import RelatedProjects from '../../components/servicosComponents/RelatedProjects
 import MediaReveal from '../../components/MediaReveal';
 import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
-import type { PortfolioCard } from '../../data/portfolio';
-import type { ServiceItem } from '../../data/servicos';
+import { localizeService, type ServiceItem } from '../../data/servicos';
+import { localizeProject, type PortfolioCard } from '../../data/portfolio';
 
 type Props = {
   project: PortfolioCard | null;
@@ -21,6 +21,9 @@ type Props = {
 
 export default function ProjectDetailClient({ project, service, relatedProjects, notFound }: Props) {
   const { locale } = useI18n();
+  const localizedService = service ? localizeService(service, locale) : undefined;
+  const p = project ? localizeProject(project, locale) : null;
+  const related = relatedProjects.map((item) => localizeProject(item, locale));
   const copy = locale === 'en' ? {
     notFoundTitle: 'Project not found',
     notFoundDesc: 'The project you are looking for does not exist or was removed.',
@@ -53,7 +56,7 @@ export default function ProjectDetailClient({ project, service, relatedProjects,
     whatsapp: 'Falar pelo WhatsApp',
   };
 
-  if (notFound || !project) {
+  if (notFound || !p) {
     return (
       <PageShell footer={<Footer />}>
         <Navbar />
@@ -78,18 +81,18 @@ export default function ProjectDetailClient({ project, service, relatedProjects,
       <section className="relative w-full bg-amber-50">
         <div className="relative h-[55vh] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
           <MediaReveal
-            poster={project.image}
-            alt={project.title}
+            poster={p.image}
+            alt={p.title}
             priority
-            videoSrc={project.category === 'serviços gráficos' || project.category === 'brindes personalizados' ? '/videos/portfolio-individual.mp4' : undefined}
+            videoSrc={p.category === 'Serviços gráficos' || p.category === 'Graphic services' || p.category === 'Brindes personalizados' || p.category === 'Personalised gifts' ? '/videos/portfolio-individual.mp4' : undefined}
             className="absolute inset-0"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">{copy.projectLabel}</p>
-              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">{project.title}</h1>
-              <p className="mt-2 text-base font-semibold text-white/90 sm:text-lg">{project.client}</p>
+              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">{p.title}</h1>
+              <p className="mt-2 text-base font-semibold text-white/90 sm:text-lg">{p.client}</p>
             </div>
           </div>
         </div>
@@ -98,14 +101,14 @@ export default function ProjectDetailClient({ project, service, relatedProjects,
       <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-4xl">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-xs font-semibold tracking-widest text-black/40">[{project.category}]</p>
-            {service && <span className="text-xs text-black/40">·</span>}
-            {service && <p className="text-xs text-black/60">{service.title}</p>}
+            <p className="text-xs font-semibold tracking-widest text-black/40">[{p.category}]</p>
+            {localizedService && <span className="text-xs text-black/40">·</span>}
+            {localizedService && <p className="text-xs text-black/60">{localizedService.title}</p>}
           </div>
 
           <div className="mt-12">
             <h2 className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.objective}</h2>
-            <p className="mt-4 text-base leading-relaxed text-black/70 sm:text-lg">{project.objective}</p>
+            <p className="mt-4 text-base leading-relaxed text-black/70 sm:text-lg">{p.objective}</p>
           </div>
         </div>
       </section>
@@ -114,7 +117,7 @@ export default function ProjectDetailClient({ project, service, relatedProjects,
         <div className="mx-auto max-w-4xl">
           <h2 className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.solution}</h2>
           <div className="mt-8 space-y-6">
-            {project.solution.map((paragraph) => (
+            {p.solution.map((paragraph) => (
               <p key={paragraph} className="text-base leading-relaxed text-black/70 sm:text-lg">{paragraph}</p>
             ))}
           </div>
@@ -126,22 +129,22 @@ export default function ProjectDetailClient({ project, service, relatedProjects,
           <p className="text-xs font-semibold tracking-widest text-black/40">{copy.gallery}</p>
           <h2 className="mt-3 text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.galleryTitle}</h2>
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {project.gallery.map((src) => (
+            {p.gallery.map((src) => (
               <div key={src} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
-                <Image src={src} alt={`${project.title} — galeria`} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
+                <Image src={src} alt={`${p.title} — galeria`} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {relatedProjects.length > 0 && (
+      {related.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-4xl">
             <p className="text-xs font-semibold tracking-widest text-black/40">{copy.related}</p>
             <h2 className="mt-3 text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.relatedTitle}</h2>
             <div className="mt-10">
-              <RelatedProjects projects={relatedProjects} asDetailLinks />
+              <RelatedProjects projects={related} asDetailLinks />
             </div>
           </div>
         </section>

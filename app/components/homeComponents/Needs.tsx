@@ -5,29 +5,25 @@ import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SERVICES } from '../../data/servicos';
+import { SERVICES, localizeService } from '../../data/servicos';
 import CardArrow from '../CardArrow';
 import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Need = {
-  slug: string;
-  category: string;
-  title: string;
-  image: string;
-};
-
-const NEEDS: Need[] = SERVICES.map((s) => ({
-  slug: s.slug,
-  category: s.needCategory,
-  title: s.needTitle,
-  image: s.image,
-}));
-
 export default function Needs() {
   const sectionRef = useRef<HTMLElement>(null);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+
+  const needs = SERVICES.map((s) => {
+    const service = localizeService(s, locale);
+    return {
+      slug: service.slug,
+      category: service.needCategory,
+      title: service.needTitle,
+      image: service.image,
+    };
+  });
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -85,7 +81,7 @@ export default function Needs() {
         data-needs-list
         className="mt-14 grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
       >
-        {NEEDS.map((need) => (
+        {needs.map((need) => (
           <div key={need.slug} data-needs-card>
             <Link
               href="/servicos"

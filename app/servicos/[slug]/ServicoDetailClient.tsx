@@ -11,8 +11,8 @@ import RelatedProjects from '../../components/servicosComponents/RelatedProjects
 import ScrollFillHeading from '../../components/servicosComponents/ScrollFillHeading';
 import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
+import { localizeService, type ServiceItem } from '../../data/servicos';
 import type { PortfolioCard } from '../../data/portfolio';
-import type { ServiceItem } from '../../data/servicos';
 
 type Props = {
   service: ServiceItem | null;
@@ -22,7 +22,9 @@ type Props = {
 };
 
 export default function ServicoDetailClient({ service, relatedProjects, relatedServices, notFound }: Props) {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
+  const localizedService = service ? localizeService(service, locale) : null;
+  const localizedRelatedServices = relatedServices.map((s) => localizeService(s, locale));
 
   const copy = locale === 'en' ? {
     whatWeDo: 'What we do',
@@ -52,7 +54,7 @@ export default function ServicoDetailClient({ service, relatedProjects, relatedS
     notFoundCta: 'Ver todos os serviços',
   };
 
-  if (notFound || !service) {
+  if (notFound || !localizedService) {
     return (
       <PageShell footer={<Footer />}>
         <Navbar />
@@ -77,8 +79,8 @@ export default function ServicoDetailClient({ service, relatedProjects, relatedS
       <section className="relative w-full bg-amber-50">
         <div className="relative h-[55vh] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
           <MediaReveal
-            poster={service.image}
-            alt={service.title}
+            poster={localizedService.image}
+            alt={localizedService.title}
             priority
             videoSrc="/videos/servicos-slug.mp4"
             className="absolute inset-0"
@@ -87,10 +89,10 @@ export default function ServicoDetailClient({ service, relatedProjects, relatedS
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">
-                [{service.number}]
+                [{localizedService.number}]
               </p>
               <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-                {service.title}
+                {localizedService.title}
               </h1>
             </div>
           </div>
@@ -100,7 +102,7 @@ export default function ServicoDetailClient({ service, relatedProjects, relatedS
       <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-4xl">
           <p className="text-base leading-relaxed text-black/70 sm:text-lg">
-            {service.description}
+            {localizedService.description}
           </p>
 
           <div className="mt-12">
@@ -108,7 +110,7 @@ export default function ServicoDetailClient({ service, relatedProjects, relatedS
               {copy.whatWeDo}
             </h2>
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {service.items.map((item) => (
+              {localizedService.items.map((item) => (
                 <div key={item} className="flex items-start gap-3">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-rose-600">
                     <Check className="h-3.5 w-3.5 text-white" strokeWidth={3} />
@@ -146,7 +148,7 @@ export default function ServicoDetailClient({ service, relatedProjects, relatedS
             {copy.relatedServices}
           </h2>
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {relatedServices.slice(0, 3).map((related) => (
+            {localizedRelatedServices.slice(0, 3).map((related) => (
               <Link
                 key={related.id}
                 href={`/servicos/${related.slug}`}
@@ -185,7 +187,7 @@ export default function ServicoDetailClient({ service, relatedProjects, relatedS
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link
-              href={`${ORCAMENTO_LINK}?servico=${service.slug}`}
+              href={`${ORCAMENTO_LINK}?servico=${localizedService.slug}`}
               className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-white" />

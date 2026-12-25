@@ -8,28 +8,51 @@ export type PortfolioCard = {
   slug: string;
   client: string;
   title: string;
+  titleEn?: string;
   image: string;
   category: string;
+  categoryEn?: string;
   serviceId?: string;
   objective: string;
+  objectiveEn?: string;
   solution: string[];
+  solutionEn?: string[];
   gallery: string[];
 };
+
+export function localizeProject(project: PortfolioCard, locale: 'pt' | 'en'): PortfolioCard {
+  if (locale !== 'en') return project;
+  return {
+    ...project,
+    title: project.titleEn ?? project.title,
+    category: project.categoryEn ?? project.category,
+    objective: project.objectiveEn ?? project.objective,
+    solution: project.solutionEn ?? project.solution,
+  };
+}
 
 export const PROJECTS: PortfolioCard[] = [
   {
     slug: 'sabores-de-angola',
     client: 'Sabores de Angola',
     title: 'Catálogo de produto',
+    titleEn: 'Product catalogue',
     image:
       'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=900&q=80',
     category: 'Serviços gráficos',
+    categoryEn: 'Graphic services',
     serviceId: 'servicos-graficos',
     objective: 'Reforçar a presença no mercado nacional com um catálogo físico que transmitisse qualidade e tradição.',
+    objectiveEn: 'Strengthen national market presence with a physical catalogue that conveyed quality and tradition.',
     solution: [
       'Desenvolvemos uma linha editorial alinhada com a identidade visual da marca, escolhendo papéis com toque quente e acabamento mate.',
       'A estrutura do catálogo priorizou a legibilidade, com hierarquia clara entre famílias de produto e detalhes técnicos.',
       'A impressão foi feita em offset de quatro cores, com revisão de cor presencial para garantir fidelidade ao briefing.',
+    ],
+    solutionEn: [
+      'We developed an editorial line aligned with the brand identity, choosing papers with a warm feel and matte finish.',
+      'The catalogue structure prioritized readability, with a clear hierarchy between product families and technical details.',
+      'Printing was done in four-color offset, with in-person color review to ensure fidelity to the brief.',
     ],
     gallery: [
       'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=900&q=80',
@@ -41,15 +64,23 @@ export const PROJECTS: PortfolioCard[] = [
     slug: 'cafe-kianda',
     client: 'Café Kianda',
     title: 'Rebranding e embalagem',
+    titleEn: 'Rebranding and packaging',
     image:
       'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=900&q=80',
     category: 'Comunicação institucional',
+    categoryEn: 'Corporate communication',
     serviceId: 'comunicacao-institucional',
     objective: 'Modernizar a imagem da marca sem perder a ligação à origem angolana do café.',
+    objectiveEn: 'Modernize the brand image without losing its connection to the Angolan origin of the coffee.',
     solution: [
       'Criámos um sistema de marca coerente, com paleta enxuta, tipografia com personalidade e regras de aplicação claras.',
       'Desenhámos embalagens funcionais para canal de retalho e para gamas premium, otimizando espaço de prateleira.',
       'Produzimos o primeiro lote com controlo de cor e acabamento, garantindo consistência entre o digital e o físico.',
+    ],
+    solutionEn: [
+      'We created a coherent brand system, with a restrained palette, distinctive typography and clear application rules.',
+      'We designed functional packaging for retail and premium ranges, optimizing shelf space.',
+      'We produced the first batch with color and finish control, ensuring consistency between digital and physical.',
     ],
     gallery: [
       'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=900&q=80',
@@ -61,15 +92,23 @@ export const PROJECTS: PortfolioCard[] = [
     slug: 'mercado-central',
     client: 'Mercado Central',
     title: 'Sinalética exterior',
+    titleEn: 'Outdoor signage',
     image:
       'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80',
     category: 'Publicidade e propaganda',
+    categoryEn: 'Advertising and promotion',
     serviceId: 'publicidade-propaganda',
     objective: 'Tornar o espaço mais intuitivo para visitantes e comerciantes, com uma linguagem visual comum.',
+    objectiveEn: 'Make the space more intuitive for visitors and merchants, with a common visual language.',
     solution: [
       'Levantamento prévio das zonas de maior fluxo para definir hierarquia de informação e suportes mais adequados.',
       'Desenvolvemos painéis em lona reforçada e pórticos em alumínio, preparados para exterior e manutenção simples.',
       'Implementámos um sistema modular, com peças de reposição independentes, reduzindo custos de atualização.',
+    ],
+    solutionEn: [
+      'We surveyed the highest-traffic areas to define information hierarchy and the most suitable supports.',
+      'We developed reinforced canvas panels and aluminum frames, prepared for outdoor use and easy maintenance.',
+      'We implemented a modular system with independent replacement parts, reducing update costs.',
     ],
     gallery: [
       'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80',

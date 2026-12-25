@@ -1,20 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import { PROJECTS } from '../../data/portfolio';
+import { PROJECTS, localizeProject } from '../../data/portfolio';
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import AccordionGallery from '../AccordionGallery/AccordionGallery';
 import { useI18n } from '../../lib/LanguageContext';
 
-const GALLERY_ITEMS = PROJECTS.slice(0, 5).map((project) => ({
-  image: project.image,
-  label: project.title,
-  alt: project.title,
-  link: `/portfolio/${project.slug}`,
-}));
 
 export default function Services() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const items = PROJECTS.slice(0, 5).map((p) => {
+    const project = localizeProject(p, locale);
+    return {
+      image: project.image,
+      label: project.title,
+      alt: project.title,
+      link: `/portfolio/${project.slug}`,
+    };
+  });
 
   return (
     <section id="servicos" className="relative w-full bg-amber-50">
@@ -32,7 +35,7 @@ export default function Services() {
 
       <div className="mx-auto mt-12 max-w-7xl px-6 lg:px-10">
         <AccordionGallery
-          items={GALLERY_ITEMS}
+          items={items}
           defaultIndex={2}
           expandRatio={0.52}
           trigger="hover"
