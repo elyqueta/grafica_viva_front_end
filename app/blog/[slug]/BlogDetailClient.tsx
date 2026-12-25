@@ -78,7 +78,7 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
-              <p className="text-xs font-semibold tracking-widest text-white/70">[{p.category}]</p>
+              <p className="text-xs font-semibold tracking-widest text-white/70">[{locale === 'en' ? (p.categoryEn ?? p.category) : p.category}]</p>
               <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">{p.title}</h1>
               <p className="mt-2 text-base text-white/70 sm:text-lg">{p.date}</p>
             </div>
@@ -124,7 +124,7 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
                     <Image src={related.image} alt={related.title} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
-                      <p className="text-xs font-semibold tracking-widest text-white/70">[{related.category}]</p>
+                      <p className="text-xs font-semibold tracking-widest text-white/70">[{locale === 'en' ? (related.categoryEn ?? related.category) : related.category}]</p>
                       <p className="mt-1 text-sm font-semibold text-white sm:text-base">{related.title}</p>
                     </div>
                   </div>

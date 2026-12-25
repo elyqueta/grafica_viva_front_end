@@ -20,6 +20,8 @@ const isActiveLink = (linkHref: string, pathname: string) => {
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
+  const lastScrollRef = useRef(0);
   const pathname = usePathname();
   const { locale, toggleLocale, t } = useI18n();
 
@@ -262,10 +264,32 @@ export default function Navbar() {
     return () => mq.removeEventListener('change', handler);
   }, [menuOpen]);
 
+  useEffect(() => {
+    const onScroll = () => {
+      if (menuOpen) {
+        setNavHidden(false);
+        lastScrollRef.current = window.scrollY;
+        return;
+      }
+      const y = window.scrollY;
+      const delta = y - lastScrollRef.current;
+      if (Math.abs(delta) < 8) return;
+      if (y < 80) {
+        setNavHidden(false);
+      } else {
+        setNavHidden(delta > 0);
+      }
+      lastScrollRef.current = y;
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [menuOpen]);
+
   return (
     <>
       <header
-        className={`fixed top-0 left-0 z-50 w-full transition-colors duration-500 lg:p-5`}
+        className={`fixed top-0 left-0 z-50 w-full transition-transform duration-300 lg:p-5 ${navHidden && !menuOpen ? '-translate-y-full' : 'translate-y-0'}`}
       >
         <nav className="relative overflow-hidden lg:bg-white/15 lg:backdrop-blur-xl lg:backdrop-saturate-150 lg:border lg:border-white/30 lg:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-1px_0_rgba(255,255,255,0.1),0_8px_32px_rgba(0,0,0,0.12)] mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4 lg:px-5 lg:py-1 lg:rounded-full">
           <span

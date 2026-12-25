@@ -4,7 +4,7 @@ import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
 import MediaReveal from '../components/MediaReveal';
-import { PARTNERS } from '../data/partners';
+import { PARTNERS, localizePartner } from '../data/partners';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -14,6 +14,7 @@ const PARCEIROS_HERO_VIDEO = '/videos/parceiros.mp4';
 
 export default function ParceirosPage() {
   const { locale } = useI18n();
+  const partners = PARTNERS.map((p) => localizePartner(p, locale));
   const copy = locale === 'en' ? {
     label: '[partners]',
     title: 'Brands that trust Gráfica Viva',
@@ -40,13 +41,13 @@ export default function ParceirosPage() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
-              <p className="text-xs font-semibold tracking-widest text-white/70">
+              <p className="text-xs font-semibold tracking-widest text-white/70 fade-up-soft" style={{animationDelay:'40ms'}}>
                 {copy.label}
               </p>
-              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
+              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl fade-up-soft" style={{animationDelay:'120ms'}}>
                 {copy.title}
               </h1>
-              <p className="mt-2 text-base text-white/80 sm:text-lg">
+              <p className="mt-2 text-base text-white/80 sm:text-lg fade-up-soft" style={{animationDelay:'200ms'}}>
                 {copy.subtitle}
               </p>
             </div>
@@ -57,11 +58,12 @@ export default function ParceirosPage() {
       <section className="relative w-full bg-amber-50 px-6 pt-16 pb-16 lg:px-10 lg:pt-24 lg:pb-24">
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {PARTNERS.map((partner) => (
+            {partners.map((partner, index) => (
               <Link
                 key={partner.slug}
                 href={`/parceiros/${partner.slug}`}
-                className="group flex flex-col rounded-sm border border-black/5 bg-white p-5 transition-colors hover:border-rose-600/30 hover:shadow-sm"
+                className="group flex flex-col rounded-sm border border-black/5 bg-white p-5 transition-colors hover:border-rose-600/30 hover:shadow-sm fade-up-soft"
+                style={{animationDelay: `${Math.min(index * 70, 500)}ms`}}
               >
                 <div className="relative mx-auto mb-4 h-20 w-full">
                   <Image

@@ -73,6 +73,7 @@ export default function BlogPage() {
         </div>
       </section>
 
+      <div key={activeCategory ?? 'all'} className="fade-up-soft">
       {featuredPost && (
         <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
           <div className="mx-auto max-w-7xl">
@@ -92,7 +93,7 @@ export default function BlogPage() {
               <div className="absolute inset-x-0 bottom-0 px-6 pb-8 lg:px-10 lg:pb-12">
                 <div className="mx-auto max-w-4xl">
                   <p className="text-xs font-semibold tracking-widest text-white/70">
-                    [{featuredPost.category}]
+                    [{locale === 'en' ? (featuredPost.categoryEn ?? featuredPost.category) : featuredPost.category}]
                   </p>
                   <h2 className="mt-3 text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-4xl">
                     {featuredPost.title}
@@ -146,6 +147,7 @@ export default function BlogPage() {
           </div>
         </section>
       )}
+      </div>
     </PageShell>
   );
 }

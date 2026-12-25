@@ -27,7 +27,6 @@ export function localizeBlogPost(post: BlogPost, locale: 'pt' | 'en'): BlogPost 
     title: post.titleEn ?? post.title,
     excerpt: post.excerptEn ?? post.excerpt,
     date: post.dateEn ?? post.date,
-    category: post.categoryEn ?? post.category,
     body: post.bodyEn ?? post.body,
   };
 }
