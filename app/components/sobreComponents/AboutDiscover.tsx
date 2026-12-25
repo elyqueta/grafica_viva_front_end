@@ -70,11 +70,11 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
     if (isComplete) {
       gsap.fromTo(
         revealRef.current,
-        { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+        { opacity: 0, y: 18, scale: 0.96, filter: 'blur(6px)' },
+        { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: 0.7, ease: 'power3.out' },
       );
     } else {
-      gsap.set(revealRef.current, { opacity: 0, y: 10 });
+      gsap.set(revealRef.current, { opacity: 0, y: 18, scale: 0.96, filter: 'blur(6px)' });
     }
   }, [isComplete]);
 
