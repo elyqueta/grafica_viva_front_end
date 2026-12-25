@@ -10,16 +10,8 @@ import { X, MessageCircle } from "lucide-react";
 
 gsap.registerPlugin(Flip);
 
-const NAV_LINKS = [
-  { label: "Início", href: "/" },
-  { label: "Serviços", href: "/servicos" },
-  { label: "Sobre Nós", href: "/sobre" },
-  { label: "Parceiros", href: "/parceiros" },
-  { label: "Blog", href: "/blog" },
-  { label: "Contactos", href: "/contactos" },
-];
-
 import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../lib/constants';
+import { useI18n } from '../lib/LanguageContext';
 
 const isActiveLink = (linkHref: string, pathname: string) => {
   if (linkHref.startsWith('#')) return false;
@@ -29,6 +21,16 @@ const isActiveLink = (linkHref: string, pathname: string) => {
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { locale, toggleLocale, t } = useI18n();
+
+  const navLinks = [
+    { label: t.nav.home, href: "/" },
+    { label: t.nav.services, href: "/servicos" },
+    { label: t.nav.about, href: "/sobre" },
+    { label: t.nav.partners, href: "/parceiros" },
+    { label: t.nav.blog, href: "/blog" },
+    { label: t.nav.contacts, href: "/contactos" },
+  ];
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -287,18 +289,18 @@ export default function Navbar() {
             {menuOpen ? (
               <>
                 <X className="h-4 w-4" />
-                Close
+                {t.nav.close}
               </>
             ) : (
               <>
                 <span className="font-mono text-xs tracking-widest">[ ]</span>
-                Menu
+                {t.nav.menu}
               </>
             )}
           </button>
 
           <ul className="relative z-10 hidden items-center gap-8 lg:flex">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const isActive = isActiveLink(link.href, pathname);
               return (
                 <li key={link.href} className="relative">
@@ -321,13 +323,12 @@ export default function Navbar() {
           <div className="relative z-10 hidden shrink-0 items-center gap-3 lg:flex">
             <button
               type="button"
-              disabled
-              aria-disabled="true"
-              aria-label="Idioma indisponível"
-              className="flex items-center cursor-not-allowed gap-2 rounded-full bg-black/5 px-4 py-2 text-sm font-semibold text-black/70 opacity-60"
+              onClick={toggleLocale}
+              aria-label={t.nav.languageLabel}
+              className="flex items-center gap-2 rounded-full bg-black/5 px-4 py-2 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
             >
-              <span className="h-2 w-2 rounded-full bg-black/40" />
-              en
+              <span className="h-2 w-2 rounded-full bg-rose-600" />
+              {locale === 'pt' ? 'EN' : 'PT'}
             </button>
 
             <Link
@@ -335,7 +336,7 @@ export default function Navbar() {
               className="flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                Pedir orçamento
+              {t.nav.requestQuote}
             </Link>
           </div>
         </nav>
@@ -355,7 +356,7 @@ export default function Navbar() {
         className="invisible fixed z-[45] flex flex-col justify-between overflow-hidden bg-amber-50 opacity-0 lg:hidden"
       >
         <ul ref={linksRef} className="flex flex-col gap-5">
-          {NAV_LINKS.map((link) => {
+          {navLinks.map((link) => {
             const isActive = isActiveLink(link.href, pathname);
             return (
               <li key={link.href}>
@@ -380,12 +381,23 @@ export default function Navbar() {
             className="flex items-center justify-center gap-2 rounded-full bg-rose-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                Pedir orçamento
+            {t.nav.requestQuote}
           </Link>
+
+          <button
+            type="button"
+            onClick={toggleLocale}
+            aria-label={t.nav.languageLabel}
+            className="flex items-center justify-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
+          >
+            <span className="h-2 w-2 rounded-full bg-rose-600" />
+            {locale === 'pt' ? 'English (EN)' : 'Português (PT)'}
+          </button>
 
           <div className="flex items-center justify-between">
             <img src="/logo.png" alt="Gráfica Viva" className="h-10 w-auto" />
-            <a              href={WHATSAPP_LINK}
+            <a
+              href={WHATSAPP_LINK}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-black/70 transition-colors hover:text-black/45"

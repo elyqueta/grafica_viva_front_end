@@ -3,6 +3,7 @@ import { Poppins, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 import { SITE_NAME, SITE_URL } from "./lib/constants";
+import { LanguageProvider } from "./lib/LanguageContext";
 
 const poppins = Poppins({
   variable: "--font-geist-sans",
@@ -46,7 +47,9 @@ export default function RootLayout({
       lang="pt-PT"
       className={`${poppins.variable} ${geistMono.variable} bg-amber-50`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }
