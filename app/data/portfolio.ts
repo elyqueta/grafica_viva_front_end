@@ -120,15 +120,23 @@ export const PROJECTS: PortfolioCard[] = [
     slug: 'nova-vida-eventos',
     client: 'Nova Vida Eventos',
     title: 'Materiais de evento',
+    titleEn: 'Event materials',
     image:
       'https://images.unsplash.com/photo-1587440871875-191322ee64b0?w=900&q=80',
     category: 'Publicidade e propaganda',
+    categoryEn: 'Advertising and promotion',
     serviceId: 'publicidade-propaganda',
     objective: 'Criar uma experiência coerente entre o espaço físico e os suportes digitais do evento.',
+    objectiveEn: 'Create a coherent experience between the physical space and the event’s digital materials.',
     solution: [
       'Desenhámos um sistema visual modular para palcos, zonas de entrada e áreas de catering, com elementos reutilizáveis.',
       'Produzimos painéis, roll-ups, crachás e sacos com a mesma paleta e estilo, garantindo consistência.',
       'A execução foi acompanhada presencialmente durante o evento para ajustes de última hora e reposição de stock.',
+    ],
+    solutionEn: [
+      'We designed a modular visual system for stages, entry areas and catering zones, with reusable elements.',
+      'We produced panels, roll-ups, badges and bags with the same palette and style, ensuring consistency.',
+      'Execution was followed on-site during the event for last-minute adjustments and stock replenishment.',
     ],
     gallery: [
       'https://images.unsplash.com/photo-1587440871875-191322ee64b0?w=900&q=80',
@@ -140,15 +148,23 @@ export const PROJECTS: PortfolioCard[] = [
     slug: 'grupo-luanda-norte',
     client: 'Grupo Luanda Norte',
     title: 'Identidade corporativa',
+    titleEn: 'Corporate identity',
     image:
       'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=900&q=80',
     category: 'Comunicação institucional',
+    categoryEn: 'Corporate communication',
     serviceId: 'comunicacao-institucional',
     objective: 'Unificar a comunicação de várias empresas do grupo sob uma marca forte e reconhecível.',
+    objectiveEn: 'Unify communication across several group companies under a strong, recognizable brand.',
     solution: [
       'Desenvolvemos uma identidade visual flexível, com versões para comunicação digital e impressa, sem perder legibilidade.',
       'Criámos um manual de aplicação com regras para papelaria, sinalética, redes sociais e apresentações institucionais.',
       'Acompanhámos a implementação ao longo de seis meses, garantindo consistência em todos os touchpoints.',
+    ],
+    solutionEn: [
+      'We developed a flexible visual identity, with versions for digital and print communication, without losing readability.',
+      'We created an application manual with rules for stationery, signage, social media and corporate presentations.',
+      'We followed implementation over six months, ensuring consistency across all touchpoints.',
     ],
     gallery: [
       'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=900&q=80',
@@ -161,15 +177,23 @@ export const PROJECTS: PortfolioCard[] = [
     slug: 'feira-do-artesao',
     client: 'Feira do Artesão',
     title: 'Sinalética e brindes',
+    titleEn: 'Signage and gifts',
     image:
       'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=900&q=80',
     category: 'brindes personalizados',
+    categoryEn: 'Personalised gifts',
     serviceId: 'brindes-personalizados',
     objective: 'Dar visibilidade aos artesãos locais e tornar o espaço da feira mais apelativo para visitantes.',
+    objectiveEn: 'Give visibility to local artisans and make the fair space more appealing to visitors.',
     solution: [
       'Desenhámos uma linha de sinalética com materiais resistentes, adequada a condições exteriores e montagem temporária.',
       'Produzimos brindes personalizados com motivos inspirados no trabalho dos artesãos, funcionando como cartão de visita.',
       'Coordenámos a produção com o calendário do evento, cumprindo prazos apertados sem sacrificar a qualidade.',
+    ],
+    solutionEn: [
+      'We designed a signage line with durable materials, suitable for outdoor conditions and temporary setup.',
+      'We produced personalized gifts inspired by the artisans’ work, serving as a calling card.',
+      'We coordinated production with the event schedule, meeting tight deadlines without sacrificing quality.',
     ],
     gallery: [
       'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=900&q=80',

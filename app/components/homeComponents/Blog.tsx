@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BLOG_POSTS } from "../../data/blog";
+import { BLOG_POSTS, localizeBlogPost } from "../../data/blog";
 import { useI18n } from "../../lib/LanguageContext";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,7 +12,8 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Blog() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const posts = BLOG_POSTS.map((p) => localizeBlogPost(p, locale));
 
   const isMobile = () => window.innerWidth < 1024;
 
@@ -63,7 +64,7 @@ export default function Blog() {
         </div>
 
         <div className="mt-10 divide-y divide-black/10 border-y border-black/10">
-          {BLOG_POSTS.map((post, index) => {
+          {posts.map((post, index) => {
             const isActive = index === activeIndex;
             return (
               <Link

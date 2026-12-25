@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { BLOG_POSTS, BLOG_CATEGORIES } from "../data/blog";
+import { BLOG_POSTS, BLOG_CATEGORIES, localizeBlogPost } from "../data/blog";
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
 import PageShell from "../components/homeComponents/PageShell";
@@ -15,11 +15,12 @@ const BLOG_HERO_VIDEO = '/videos/blog.mp4';
 
 export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const posts = BLOG_POSTS.map((p) => localizeBlogPost(p, locale));
 
   const filteredPosts = activeCategory
-    ? BLOG_POSTS.filter((post) => post.category === activeCategory)
-    : BLOG_POSTS;
+    ? posts.filter((post) => post.category === activeCategory)
+    : posts;
 
   const featuredPost = filteredPosts[0];
   const remainingPosts = filteredPosts.slice(1);
@@ -54,7 +55,9 @@ export default function BlogPage() {
           >
             {t.pages.blog.all}
           </button>
-          {BLOG_CATEGORIES.map((category) => (
+          {BLOG_CATEGORIES.map((category) => {
+            const label = locale === 'en' ? (BLOG_POSTS.find((p) => p.category === category)?.categoryEn ?? category) : category;
+            return (
             <button
               key={category}
               onClick={() => setActiveCategory(category)}
@@ -64,9 +67,9 @@ export default function BlogPage() {
                   : "bg-black/5 text-black/70 hover:bg-black/10"
               }`}
             >
-              {category}
+              {label}
             </button>
-          ))}
+          );})}
         </div>
       </section>
 

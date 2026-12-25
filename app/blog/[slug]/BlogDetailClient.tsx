@@ -8,7 +8,7 @@ import PageShell from '../../components/homeComponents/PageShell';
 import MediaReveal from '../../components/MediaReveal';
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
-import type { BlogPost } from '../../data/blog';
+import { localizeBlogPost, type BlogPost } from '../../data/blog';
 
 type Props = {
   post: BlogPost | null;
@@ -20,6 +20,10 @@ type Props = {
 
 export default function BlogDetailClient({ post, relatedPosts, previousPost, nextPost, notFound }: Props) {
   const { locale } = useI18n();
+  const p = post ? localizeBlogPost(post, locale) : null;
+  const related = relatedPosts.map((item) => localizeBlogPost(item, locale));
+  const prev = previousPost ? localizeBlogPost(previousPost, locale) : null;
+  const next = nextPost ? localizeBlogPost(nextPost, locale) : null;
   const copy = locale === 'en' ? {
     notFoundTitle: 'Article not found',
     notFoundDesc: 'The article you are looking for does not exist or was removed.',
@@ -46,7 +50,7 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
     next: 'Artigo seguinte',
   };
 
-  if (notFound || !post) {
+  if (notFound || !p) {
     return (
       <PageShell footer={<Footer />}>
         <Navbar />
@@ -70,13 +74,13 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
 
       <section className="relative w-full bg-amber-50">
         <div className="relative h-[55vh] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
-          <MediaReveal poster={post.image} alt={post.title} priority videoSrc="/videos/blog-individual.mp4" className="absolute inset-0" />
+          <MediaReveal poster={p.image} alt={p.title} priority videoSrc="/videos/blog-individual.mp4" className="absolute inset-0" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
-              <p className="text-xs font-semibold tracking-widest text-white/70">[{post.category}]</p>
-              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">{post.title}</h1>
-              <p className="mt-2 text-base text-white/70 sm:text-lg">{post.date}</p>
+              <p className="text-xs font-semibold tracking-widest text-white/70">[{p.category}]</p>
+              <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">{p.title}</h1>
+              <p className="mt-2 text-base text-white/70 sm:text-lg">{p.date}</p>
             </div>
           </div>
         </div>
@@ -84,23 +88,23 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
 
       <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-3xl">
-          <p className="text-base leading-relaxed text-black/70 sm:text-lg">{post.excerpt}</p>
+          <p className="text-base leading-relaxed text-black/70 sm:text-lg">{p.excerpt}</p>
           <div className="mt-12 space-y-8">
-            {post.body.map((paragraph) => (
+            {p.body.map((paragraph) => (
               <p key={paragraph} className="text-base leading-relaxed text-black/80 sm:text-lg">{paragraph}</p>
             ))}
           </div>
         </div>
       </section>
 
-      {post.gallery.length > 0 && (
+      {p.gallery.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
           <div className="mx-auto max-w-4xl">
             <p className="text-xs font-semibold tracking-widest text-black/40">{copy.gallery}</p>
             <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {post.gallery.map((src) => (
+              {p.gallery.map((src) => (
                 <div key={src} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
-                  <Image src={src} alt={post.title} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
+                  <Image src={src} alt={p.title} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
                 </div>
               ))}
             </div>
@@ -108,13 +112,13 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
         </section>
       )}
 
-      {relatedPosts.length > 0 && (
+      {related.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-4xl">
             <p className="text-xs font-semibold tracking-widest text-black/40">{copy.related}</p>
             <h2 className="mt-3 text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.keepReading}</h2>
             <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {relatedPosts.map((related) => (
+              {related.map((related) => (
                 <Link key={related.slug} href={`/blog/${related.slug}`} className="group block">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
                     <Image src={related.image} alt={related.title} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
@@ -148,19 +152,19 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
       <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
         <div className="mx-auto max-w-3xl flex items-center justify-between gap-4">
           <div>
-            {previousPost ? (
-              <Link href={`/blog/${previousPost.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 transition-colors hover:text-black">
+            {prev ? (
+              <Link href={`/blog/${prev.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 transition-colors hover:text-black">
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-                {previousPost.title}
+                {prev.title}
               </Link>
             ) : (
               <span className="text-sm text-black/30">{copy.prev}</span>
             )}
           </div>
           <div>
-            {nextPost ? (
-              <Link href={`/blog/${nextPost.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 transition-colors hover:text-black">
-                {nextPost.title}
+            {next ? (
+              <Link href={`/blog/${next.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 transition-colors hover:text-black">
+                {next.title}
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
               </Link>
             ) : (
