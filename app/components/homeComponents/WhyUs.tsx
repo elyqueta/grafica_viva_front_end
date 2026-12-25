@@ -4,50 +4,26 @@ import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Reason = {
-  title: string;
-  description: string;
-  image: string;
-};
-
-const REASONS: Reason[] = [
-  {
-    title: 'Qualidade',
-    description: 'Atenção ao detalhe em cada projecto.',
-    image:
-      'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=80',
-  },
-  {
-    title: 'Criatividade',
-    description: 'Soluções pensadas para valorizar a sua marca.',
-    image:
-      'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=900&q=80',
-  },
-  {
-    title: 'Acompanhamento',
-    description: 'Estamos consigo desde a ideia até ao resultado final.',
-    image:
-      'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80',
-  },
-  {
-    title: 'Soluções personalizadas',
-    description: 'Cada projecto é tratado de acordo com as suas necessidades.',
-    image:
-      'https://images.unsplash.com/photo-1587440871875-191322ee64b0?w=900&q=80',
-  },
-  {
-    title: 'Compromisso',
-    description: 'Trabalhamos para entregar resultados consistentes e profissionais.',
-    image:
-      'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=900&q=80',
-  },
+const REASON_IMAGES = [
+  'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=900&q=80',
+  'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=900&q=80',
+  'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80',
+  'https://images.unsplash.com/photo-1587440871875-191322ee64b0?w=900&q=80',
+  'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=900&q=80',
 ];
 
 export default function WhyUs() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+
+  const reasons = t.home.why.reasons.map((reason, index) => ({
+    ...reason,
+    image: REASON_IMAGES[index] ?? REASON_IMAGES[0],
+  }));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -91,10 +67,10 @@ export default function WhyUs() {
     >
       <div className="mx-auto max-w-3xl text-center">
         <p data-why-us-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          [porquê a gráfica viva]
+          {t.home.why.label}
         </p>
         <h2 data-why-us-reveal className="mt-2 text-3xl font-extrabold text-black sm:text-4xl">
-          Mais do que imprimir. Criamos impacto.
+          {t.home.why.title}
         </h2>
       </div>
 
@@ -102,7 +78,7 @@ export default function WhyUs() {
         data-why-us-grid
         className="mt-14 grid max-w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-5"
       >
-        {REASONS.map((reason) => (
+        {reasons.map((reason) => (
           <div key={reason.title} data-why-us-card>
             <div className="group relative h-64 w-full overflow-hidden sm:h-72 lg:h-150">
               <Image

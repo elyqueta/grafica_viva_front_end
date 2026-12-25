@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PROJECTS } from '../../data/portfolio';
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import AccordionGallery from '../AccordionGallery/AccordionGallery';
+import { useI18n } from '../../lib/LanguageContext';
 
 const GALLERY_ITEMS = PROJECTS.slice(0, 5).map((project) => ({
   image: project.image,
@@ -13,17 +14,19 @@ const GALLERY_ITEMS = PROJECTS.slice(0, 5).map((project) => ({
 }));
 
 export default function Services() {
+  const { t } = useI18n();
+
   return (
     <section id="servicos" className="relative w-full bg-amber-50">
       <div className="mx-auto max-w-7xl px-6 pt-24 lg:px-10">
         <p className="text-xs font-semibold tracking-widest text-black/40">
-          [projectos]
+          {t.home.projects.label}
         </p>
         <h2 className="mt-2 text-3xl font-extrabold text-black sm:text-4xl">
-          Trabalho que fala por si.
+          {t.home.projects.title}
         </h2>
         <p className="mt-4 max-w-xl text-base text-black/60 sm:text-lg">
-          Alguns projectos que mostram como transformamos ideias em peças com impacto.
+          {t.home.projects.subtitle}
         </p>
       </div>
 
@@ -48,7 +51,7 @@ export default function Services() {
           className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-white" />
-          Pedir orçamento
+          {t.home.projects.cta}
         </Link>
       </div>
     </section>

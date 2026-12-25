@@ -5,11 +5,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -84,10 +86,10 @@ export default function About() {
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-12 lg:items-center lg:justify-between lg:gap-8">
         <div data-about-label className="w-full text-center lg:w-1/4 lg:text-left">
           <p className="text-xs font-semibold tracking-widest text-black/40">
-            [sobre nós]
+            {t.home.about.label}
           </p>
           <p className="mt-1 text-sm font-semibold text-black/70">
-            [gráfica viva]
+            {t.home.about.brand}
           </p>
         </div>
 
@@ -100,7 +102,7 @@ export default function About() {
           <div className="overflow-hidden">
             <Image
               src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&q=80"
-              alt="Processo de impressão na Gráfica Viva"
+              alt={t.home.about.imageAlt}
               width={600}
               height={750}
               className="h-auto w-full object-cover"
@@ -110,10 +112,10 @@ export default function About() {
 
         <div data-about-text className="w-full lg:w-1/3">
           <h2 className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">
-            Mais do que uma gráfica. Somos parceiros das suas ideias.
+            {t.home.about.title}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-black/70 sm:text-lg">
-            Acompanhamos cada projecto do primeiro rascunho à entrega final, com atenção ao detalhe e compromisso com a qualidade.
+            {t.home.about.description}
           </p>
         </div>  
       </div>
@@ -126,7 +128,7 @@ export default function About() {
           className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-2.5 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            Conhecer a Gráfica Viva
+          {t.home.about.cta}
         </Link>
       </div>
     </section>

@@ -3,44 +3,19 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useI18n } from "../../lib/LanguageContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Step = {
-  number: string;
-  title: string;
-  description: string;
-};
-
-const STEPS: Step[] = [
-  {
-    number: "01",
-    title: "Conte-nos a sua ideia",
-    description:
-      "Explique-nos o que precisa e qual é o objetivo do seu projecto.",
-  },
-  {
-    number: "02",
-    title: "Criamos a solução",
-    description:
-      "A nossa equipa trabalha consigo para encontrar a melhor solução gráfica.",
-  },
-  {
-    number: "03",
-    title: "Aprove o projecto",
-    description:
-      "Analisamos consigo todos os detalhes antes de avançar para a produção.",
-  },
-  {
-    number: "04",
-    title: "Damos vida à ideia",
-    description:
-      "Produzimos o resultado final com atenção à qualidade e aos detalhes.",
-  },
-];
-
 export default function HowItWorks() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+
+  const steps = t.home.how.steps.map((step, index) => ({
+    number: String(index + 1).padStart(2, '0'),
+    title: step.title,
+    description: step.description,
+  }));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -86,17 +61,16 @@ export default function HowItWorks() {
           data-how-reveal
           className="text-xs font-semibold tracking-widest text-black/40"
         >
-          [como funciona]
+          {t.home.how.label}
         </p>
         <h2
           data-how-reveal
           className="mt-2 text-3xl font-extrabold text-black sm:text-4xl"
         >
-          Da ideia ao resultado.
+          {t.home.how.title}
         </h2>
         <p data-how-reveal className="mt-4 text-base text-black/60 sm:text-lg">
-          Um processo simples, transparente e pensado para transformar a sua
-          ideia numa solução concreta.
+          {t.home.how.subtitle}
         </p>
       </div>
 
@@ -107,7 +81,7 @@ export default function HowItWorks() {
         />
 
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          {STEPS.map((step) => (
+          {steps.map((step) => (
             <div key={step.number} data-how-step className="relative">
               <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full bg-black text-xs font-semibold text-amber-50">
                 {step.number}

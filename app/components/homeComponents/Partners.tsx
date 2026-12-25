@@ -5,6 +5,7 @@ import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PARTNERS } from '../../data/partners';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,6 +17,7 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const loopTweenRef = useRef<gsap.core.Tween | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current || PARTNERS.length === 0) return;
@@ -60,13 +62,13 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
     >
       <div className="mx-auto max-w-3xl text-center">
         <p data-partners-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          [parceiros]
+          {t.home.partners.label}
         </p>
         <h2 data-partners-reveal className="mt-2 text-3xl font-extrabold text-black sm:text-4xl">
-          Marcas que confiam na Gráfica Viva.
+          {t.home.partners.title}
         </h2>
         <p data-partners-reveal className="mt-4 text-base text-black/60 sm:text-lg">
-          Temos orgulho em contribuir para projectos de empresas e marcas que procuram qualidade, criatividade e profissionalismo.
+          {t.home.partners.subtitle}
         </p>
       </div>
 

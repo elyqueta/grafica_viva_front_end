@@ -42,6 +42,72 @@ type Dictionary = {
     pillPlace: string;
     copyright: string;
   };
+  home: {
+    hero: {
+      title: string;
+      subtitle: string;
+      ctaQuote: string;
+      ctaQuoteMobile: string;
+      ctaServices: string;
+      ctaServicesMobile: string;
+    };
+    needs: {
+      label: string;
+      title: string;
+      subtitle: string;
+    };
+    about: {
+      label: string;
+      brand: string;
+      title: string;
+      description: string;
+      cta: string;
+      imageAlt: string;
+    };
+    projects: {
+      label: string;
+      title: string;
+      subtitle: string;
+      cta: string;
+    };
+    how: {
+      label: string;
+      title: string;
+      subtitle: string;
+      steps: { title: string; description: string }[];
+    };
+    why: {
+      label: string;
+      title: string;
+      reasons: { title: string; description: string }[];
+    };
+    partners: {
+      label: string;
+      title: string;
+      subtitle: string;
+    };
+    blog: {
+      label: string;
+      title: string;
+      cta: string;
+    };
+    finalCta: {
+      label: string;
+      title: string;
+      subtitle: string;
+      ctaQuote: string;
+      ctaWhatsapp: string;
+    };
+    contact: {
+      label: string;
+      title: string;
+      subtitle: string;
+      cta: string;
+      email: string;
+      phone: string;
+      address: string;
+    };
+  };
 };
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -83,6 +149,83 @@ const dictionaries: Record<Locale, Dictionary> = {
       pillPlace: 'o teu lugar',
       copyright: 'Todos os direitos reservados.',
     },
+    home: {
+      hero: {
+        title: 'A sua ideia merece ser vista.',
+        subtitle: 'Transformamos ideias em soluções gráficas que dão força à sua marca, do design à impressão final.',
+        ctaQuote: 'Pedir orçamento',
+        ctaQuoteMobile: 'Orçamento',
+        ctaServices: 'Ver serviços',
+        ctaServicesMobile: 'Serviço',
+      },
+      needs: {
+        label: '[o que precisa?]',
+        title: 'O que precisa para a sua marca?',
+        subtitle: 'Encontre a solução certa para comunicar, promover e valorizar o seu negócio.',
+      },
+      about: {
+        label: '[sobre nós]',
+        brand: '[gráfica viva]',
+        title: 'Mais do que uma gráfica. Somos parceiros das suas ideias.',
+        description: 'Acompanhamos cada projecto do primeiro rascunho à entrega final, com atenção ao detalhe e compromisso com a qualidade.',
+        cta: 'Conhecer a Gráfica Viva',
+        imageAlt: 'Processo de impressão na Gráfica Viva',
+      },
+      projects: {
+        label: '[projectos]',
+        title: 'Trabalho que fala por si.',
+        subtitle: 'Alguns projectos que mostram como transformamos ideias em peças com impacto.',
+        cta: 'Pedir orçamento',
+      },
+      how: {
+        label: '[como funciona]',
+        title: 'Da ideia ao resultado.',
+        subtitle: 'Um processo simples, transparente e pensado para transformar a sua ideia numa solução concreta.',
+        steps: [
+          { title: 'Conte-nos a sua ideia', description: 'Explique-nos o que precisa e qual é o objetivo do seu projecto.' },
+          { title: 'Criamos a solução', description: 'A nossa equipa trabalha consigo para encontrar a melhor solução gráfica.' },
+          { title: 'Aprove o projecto', description: 'Analisamos consigo todos os detalhes antes de avançar para a produção.' },
+          { title: 'Damos vida à ideia', description: 'Produzimos o resultado final com atenção à qualidade e aos detalhes.' },
+        ],
+      },
+      why: {
+        label: '[porquê a gráfica viva]',
+        title: 'Mais do que imprimir. Criamos impacto.',
+        reasons: [
+          { title: 'Qualidade', description: 'Atenção ao detalhe em cada projecto.' },
+          { title: 'Criatividade', description: 'Soluções pensadas para valorizar a sua marca.' },
+          { title: 'Acompanhamento', description: 'Estamos consigo desde a ideia até ao resultado final.' },
+          { title: 'Soluções personalizadas', description: 'Cada projecto é tratado de acordo com as suas necessidades.' },
+          { title: 'Compromisso', description: 'Trabalhamos para entregar resultados consistentes e profissionais.' },
+        ],
+      },
+      partners: {
+        label: '[parceiros]',
+        title: 'Marcas que confiam na Gráfica Viva.',
+        subtitle: 'Temos orgulho em contribuir para projectos de empresas e marcas que procuram qualidade, criatividade e profissionalismo.',
+      },
+      blog: {
+        label: '[blog]',
+        title: 'Do que estamos a falar',
+        cta: 'Ver todos os artigos',
+      },
+      finalCta: {
+        label: '[vamos falar]',
+        title: 'Tem uma ideia? Vamos dar-lhe vida.',
+        subtitle: 'Fale connosco e descubra como podemos transformar a sua ideia numa solução gráfica profissional.',
+        ctaQuote: 'Pedir orçamento',
+        ctaWhatsapp: 'Falar pelo WhatsApp',
+      },
+      contact: {
+        label: '[contactos]',
+        title: 'Vamos construir algo com significado.',
+        subtitle: 'A nossa porta está aberta. Se tens uma ideia ou um projecto para imprimir, fala connosco.',
+        cta: 'Fala connosco',
+        email: 'Email',
+        phone: 'Telefone',
+        address: 'Morada',
+      },
+    },
   },
   en: {
     nav: {
@@ -121,6 +264,83 @@ const dictionaries: Record<Locale, Dictionary> = {
       pillProject: 'got a project?',
       pillPlace: 'your place',
       copyright: 'All rights reserved.',
+    },
+    home: {
+      hero: {
+        title: 'Your idea deserves to be seen.',
+        subtitle: 'We turn ideas into graphic solutions that strengthen your brand, from design to final print.',
+        ctaQuote: 'Request a quote',
+        ctaQuoteMobile: 'Quote',
+        ctaServices: 'View services',
+        ctaServicesMobile: 'Services',
+      },
+      needs: {
+        label: '[what do you need?]',
+        title: 'What does your brand need?',
+        subtitle: 'Find the right solution to communicate, promote and add value to your business.',
+      },
+      about: {
+        label: '[about us]',
+        brand: '[gráfica viva]',
+        title: 'More than a print shop. We are partners for your ideas.',
+        description: 'We follow every project from the first draft to final delivery, with attention to detail and a commitment to quality.',
+        cta: 'Get to know Gráfica Viva',
+        imageAlt: 'Printing process at Gráfica Viva',
+      },
+      projects: {
+        label: '[projects]',
+        title: 'Work that speaks for itself.',
+        subtitle: 'A selection of projects that show how we turn ideas into pieces with impact.',
+        cta: 'Request a quote',
+      },
+      how: {
+        label: '[how it works]',
+        title: 'From idea to result.',
+        subtitle: 'A simple, transparent process designed to turn your idea into a concrete solution.',
+        steps: [
+          { title: 'Tell us your idea', description: 'Explain what you need and what the goal of your project is.' },
+          { title: 'We create the solution', description: 'Our team works with you to find the best graphic solution.' },
+          { title: 'Approve the project', description: 'We review every detail with you before moving into production.' },
+          { title: 'We bring the idea to life', description: 'We produce the final result with care for quality and detail.' },
+        ],
+      },
+      why: {
+        label: '[why gráfica viva]',
+        title: 'More than printing. We create impact.',
+        reasons: [
+          { title: 'Quality', description: 'Attention to detail in every project.' },
+          { title: 'Creativity', description: 'Solutions designed to add value to your brand.' },
+          { title: 'Support', description: 'We are with you from the idea to the final result.' },
+          { title: 'Tailored solutions', description: 'Every project is handled according to your needs.' },
+          { title: 'Commitment', description: 'We work to deliver consistent, professional results.' },
+        ],
+      },
+      partners: {
+        label: '[partners]',
+        title: 'Brands that trust Gráfica Viva.',
+        subtitle: 'We are proud to contribute to projects from companies and brands that value quality, creativity and professionalism.',
+      },
+      blog: {
+        label: '[blog]',
+        title: 'What we are talking about',
+        cta: 'See all articles',
+      },
+      finalCta: {
+        label: "[let's talk]",
+        title: 'Got an idea? Let us bring it to life.',
+        subtitle: 'Talk to us and discover how we can turn your idea into a professional graphic solution.',
+        ctaQuote: 'Request a quote',
+        ctaWhatsapp: 'Chat on WhatsApp',
+      },
+      contact: {
+        label: '[contacts]',
+        title: 'Let us build something meaningful.',
+        subtitle: 'Our door is open. If you have an idea or a project to print, talk to us.',
+        cta: 'Talk to us',
+        email: 'Email',
+        phone: 'Phone',
+        address: 'Address',
+      },
     },
   },
 };

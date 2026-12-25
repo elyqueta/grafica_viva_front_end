@@ -7,6 +7,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SERVICES } from '../../data/servicos';
 import CardArrow from '../CardArrow';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,6 +27,7 @@ const NEEDS: Need[] = SERVICES.map((s) => ({
 
 export default function Needs() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -69,13 +71,13 @@ export default function Needs() {
     >
       <div className="mx-auto max-w-3xl text-center">
         <p data-needs-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          [o que precisa?]
+          {t.home.needs.label}
         </p>
         <h2 data-needs-reveal className="mt-2 text-3xl font-extrabold text-black sm:text-4xl">
-          O que precisa para a sua marca?
+          {t.home.needs.title}
         </h2>
         <p data-needs-reveal className="mt-4 text-base text-black/60 sm:text-lg">
-          Encontre a solução certa para comunicar, promover e valorizar o seu negócio.
+          {t.home.needs.subtitle}
         </p>
       </div>
 

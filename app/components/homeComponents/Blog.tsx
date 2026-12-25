@@ -5,12 +5,14 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BLOG_POSTS } from "../../data/blog";
+import { useI18n } from "../../lib/LanguageContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Blog() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { t } = useI18n();
 
   const isMobile = () => window.innerWidth < 1024;
 
@@ -53,10 +55,10 @@ export default function Blog() {
       <div className="mx-auto max-w-3xl">
         <div data-blog-reveal className="text-center">
           <p className="text-xs font-semibold tracking-widest text-black/40">
-            [blog]
+            {t.home.blog.label}
           </p>
           <h2 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">
-            Do que estamos a falar
+            {t.home.blog.title}
           </h2>
         </div>
 
@@ -110,7 +112,7 @@ export default function Blog() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-2.5 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            Ver todos os artigos
+            {t.home.blog.cta}
           </Link>
         </div>
       </div>

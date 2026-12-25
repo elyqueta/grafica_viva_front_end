@@ -5,6 +5,7 @@ import MediaReveal from '../MediaReveal';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ORCAMENTO_LINK, SERVICOS_LINK } from '../../lib/constants';
+import { useI18n } from '../../lib/LanguageContext';
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const HERO_VIDEO = '/videos/hero.mp4';
@@ -15,6 +16,7 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -58,11 +60,11 @@ export default function Hero() {
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6 pt-24 text-center lg:px-10">
         <h1 className="mx-auto max-w-3xl text-4xl font-extrabold leading-tight text-amber-50 sm:text-5xl lg:text-6xl">
-          A sua ideia merece ser vista.
+          {t.home.hero.title}
         </h1>
 
         <p className="mx-auto mt-6 max-w-xl text-base text-amber-50 sm:text-lg">
-          Transformamos ideias em soluções gráficas que dão força à sua marca, do design à impressão final.
+          {t.home.hero.subtitle}
         </p>
 
         <div className="mt-8 flex items-center justify-center gap-4">
@@ -70,15 +72,15 @@ export default function Hero() {
              href={ORCAMENTO_LINK}
               className="rounded-full cursor-pointer bg-amber-50 px-6 py-3 text-sm font-bold tracking-wide text-[#292929c5] transition-colors hover:bg-white/90 hover:text-[#29292980]"
             >
-              <span className="hidden sm:inline">Pedir orçamento</span>
-               <span className="sm:hidden">Orçamento</span>
+              <span className="hidden sm:inline">{t.home.hero.ctaQuote}</span>
+               <span className="sm:hidden">{t.home.hero.ctaQuoteMobile}</span>
             </a>
             
             <a          
               href={SERVICOS_LINK}
               className="rounded-full border border-amber-50 px-6 py-3 text-sm font-bold tracking-wide text-amber-50 transition-colors hover:bg-amber-50 hover:text-[#29292980]">
-             <span className="hidden sm:inline">Ver serviços</span>
-              <span className="sm:hidden">Serviço</span>
+             <span className="hidden sm:inline">{t.home.hero.ctaServices}</span>
+              <span className="sm:hidden">{t.home.hero.ctaServicesMobile}</span>
            </a>
         </div>
       </div>

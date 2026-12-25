@@ -5,11 +5,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { WHATSAPP_LINK, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_ADDRESS } from "../../lib/constants";
+import { useI18n } from "../../lib/LanguageContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Contact({ sectionId }: { sectionId?: string } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -42,21 +44,21 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
           data-contact-reveal
           className="text-xs font-semibold tracking-widest text-black/40"
         >
-          [contactos]
+          {t.home.contact.label}
         </p>
 
         <h2
           data-contact-reveal
           className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl"
         >
-          Vamos construir algo com significado.
+          {t.home.contact.title}
         </h2>
 
         <p
           data-contact-reveal
           className="mt-4 text-base text-black/60 sm:text-lg"
         >
-          A nossa porta está aberta. Se tens uma ideia ou um projecto para imprimir, fala connosco.
+          {t.home.contact.subtitle}
         </p>
 
         <div data-contact-reveal className="mt-10">
@@ -67,7 +69,7 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            Fala connosco
+            {t.home.contact.cta}
           </a>
         </div>
 
@@ -78,7 +80,7 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
           <div className="flex items-start gap-3">
             <Mail className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
-              <p className="text-xs text-black/40">Email</p>
+              <p className="text-xs text-black/40">{t.home.contact.email}</p>
               <p className="text-sm font-medium text-black/80">
                 {CONTACT_EMAIL}
               </p>
@@ -88,7 +90,7 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
           <div className="flex items-start gap-3">
             <Phone className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
-              <p className="text-xs text-black/40">Telefone</p>
+              <p className="text-xs text-black/40">{t.home.contact.phone}</p>
               <p className="text-sm font-medium text-black/80">
                 {CONTACT_PHONE}
               </p>
@@ -98,7 +100,7 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
           <div className="flex items-start gap-3">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
-              <p className="text-xs text-black/40">Morada</p>
+              <p className="text-xs text-black/40">{t.home.contact.address}</p>
               <p className="text-sm font-medium text-black/80">
                 {CONTACT_ADDRESS}
               </p>
