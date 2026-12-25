@@ -265,25 +265,44 @@ export default function Navbar() {
   }, [menuOpen]);
 
   useEffect(() => {
+    lastScrollRef.current = window.scrollY;
     const onScroll = () => {
+      const current = window.scrollY;
       if (menuOpen) {
         setNavHidden(false);
-        lastScrollRef.current = window.scrollY;
+        lastScrollRef.current = current;
         return;
       }
-      const y = window.scrollY;
-      const delta = y - lastScrollRef.current;
-      if (Math.abs(delta) < 8) return;
-      if (y < 80) {
+      if (current < 80) {
         setNavHidden(false);
-      } else {
-        setNavHidden(delta > 0);
+        lastScrollRef.current = current;
+        return;
       }
-      lastScrollRef.current = y;
+      const delta = current - lastScrollRef.current;
+      if (Math.abs(delta) < 4) return;
+      setNavHidden(delta > 0);
+      lastScrollRef.current = current;
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (menuOpen) {
+        setNavHidden(false);
+        return;
+      }
+      if (window.scrollY < 80) {
+        setNavHidden(false);
+        return;
+      }
+      if (Math.abs(e.deltaY) < 4) return;
+      setNavHidden(e.deltaY > 0);
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onWheel);
+    };
   }, [menuOpen]);
 
   return (

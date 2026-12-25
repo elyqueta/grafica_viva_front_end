@@ -28,6 +28,12 @@ export async function generateMetadata({ params }: ServicePageProps) {
   return {
     title: `${service.title} | Gráfica Viva`,
     description: service.description,
+    openGraph: {
+      title: `${service.title} | Gráfica Viva`,
+      description: service.description,
+      images: [{ url: service.image }],
+      type: 'website',
+    },
   };
 }
 

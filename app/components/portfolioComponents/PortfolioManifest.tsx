@@ -138,6 +138,7 @@ function VisualBranco() {
 const DOT_COUNT = 36;
 
 function VisualEntropia() {
+  const { locale } = useI18n();
   const dotsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const [energised, setEnergised] = useState(false);
 
@@ -180,11 +181,11 @@ function VisualEntropia() {
         className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
       >
         <span className="h-2 w-2 rounded-full bg-rose-600" />
-          Aplicar energia
+          {locale === 'en' ? 'Apply energy' : 'Aplicar energia'}
       </button>
       {energised && (
         <p className="text-sm text-black/40">
-          a ordem custa energia para se manter
+          {locale === 'en' ? 'order costs energy to maintain' : 'a ordem custa energia para se manter'}
         </p>
       )}
     </div>
@@ -198,6 +199,7 @@ function VisualEntropia() {
 const BAR_COUNT = 18;
 
 function VisualPareto() {
+  const { locale } = useI18n();
   const barsRef = useRef<(HTMLDivElement | null)[]>([]);
   const [concentrated, setConcentrated] = useState(false);
 
@@ -237,8 +239,8 @@ function VisualPareto() {
       >
         <span className="h-2 w-2 rounded-full bg-rose-600" />
         {concentrated
-          ? "repartir de forma igual"
-          : "ver como o valor se concentra"}
+          ? (locale === 'en' ? 'distribute evenly' : 'repartir de forma igual')
+          : (locale === 'en' ? 'see how value concentrates' : 'ver como o valor se concentra')}
       </button>
     </div>
   );
@@ -249,6 +251,7 @@ function VisualPareto() {
 /* ------------------------------------------------------------------ */
 
 function VisualObservador() {
+  const { locale } = useI18n();
   const ringsRef = useRef<HTMLDivElement>(null);
   const [approved, setApproved] = useState(false);
 
@@ -285,7 +288,7 @@ function VisualObservador() {
         <button
           type="button"
           onClick={handleClick}
-          aria-label="observar prova"
+          aria-label={locale === 'en' ? 'review proof' : 'observar prova'}
           className="relative flex h-20 w-20 items-center justify-center rounded-full border border-black/30 bg-white transition-transform hover:scale-105"
         >
           <span className="h-3 w-3 rounded-full bg-black" />
@@ -293,8 +296,8 @@ function VisualObservador() {
       </div>
       <p className="text-sm text-black/40">
         {approved
-          ? "          Prova aprovada, segue para impressão"
-          : "          Clica para rever a prova"}
+          ? (locale === 'en' ? 'Proof approved, ready for print' : '          Prova aprovada, segue para impressão')
+          : (locale === 'en' ? 'Click to review the proof' : '          Clica para rever a prova')}
       </p>
     </div>
   );

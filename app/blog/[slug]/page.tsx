@@ -27,6 +27,12 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
   return {
     title: `${post.title} | Gráfica Viva`,
     description: post.excerpt,
+    openGraph: {
+      title: `${post.title} | Gráfica Viva`,
+      description: post.excerpt,
+      images: [{ url: post.image }],
+      type: 'article',
+    },
   };
 }
 

@@ -28,6 +28,12 @@ export async function generateMetadata({ params }: ProjectPageProps) {
   return {
     title: `${project.title} | ${project.client} | Gráfica Viva`,
     description: project.objective,
+    openGraph: {
+      title: `${project.title} | ${project.client} | Gráfica Viva`,
+      description: project.objective,
+      images: [{ url: project.image }],
+      type: 'article',
+    },
   };
 }
 

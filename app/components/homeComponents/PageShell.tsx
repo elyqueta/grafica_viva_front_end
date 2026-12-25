@@ -41,6 +41,27 @@ export default function PageShell({ children, footer }: PageShellProps) {
   }, []);
 
   useEffect(() => {
+    const root = document.documentElement;
+    let timer: number | undefined;
+    const reveal = () => {
+      root.classList.add("is-scrolling");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => root.classList.remove("is-scrolling"), 900);
+    };
+
+    window.addEventListener("scroll", reveal, { passive: true });
+    window.addEventListener("wheel", reveal, { passive: true });
+    window.addEventListener("touchmove", reveal, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", reveal);
+      window.removeEventListener("wheel", reveal);
+      window.removeEventListener("touchmove", reveal);
+      window.clearTimeout(timer);
+      root.classList.remove("is-scrolling");
+    };
+  }, []);
+
+  useEffect(() => {
     const el = footerRef.current;
     if (!el) return;
 
