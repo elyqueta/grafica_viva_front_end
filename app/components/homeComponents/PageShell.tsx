@@ -115,39 +115,16 @@ export default function PageShell({ children, footer }: PageShellProps) {
 
   return (
     <>
-      <div className="relative z-10 pointer-events-none overflow-x-clip">
-        {/*
-          O fundo (bg-amber-50), cantos arredondados e sombra ficam SÓ
-          nesta div, que envolve exclusivamente o conteúdo real. Se esta
-          div também envolvesse o espaçador, a sua cor de fundo (opaca)
-          cobriria a área reservada para o footer — e o footer, mesmo
-          estando lá, ficaria tapado por uma camada da mesma cor da página,
-          parecendo "vazio" ou em branco.
-        */}
+      <div className="relative z-10 pointer-events-none">
         <div className="pointer-events-auto overflow-x-clip rounded-b-3xl bg-amber-50 shadow-sm">{children}</div>
-
-        {/*
-          Espaçador: reserva no fluxo do documento um espaço com a altura
-          exata do footer. Fica FORA da div com fundo, portanto é
-          transparente — deixa o footer fixo por baixo tornar-se visível
-          assim que o scroll o atravessa, sem depender de margens negativas
-          nem de `position: sticky`.
-        */}
         <div
           id="page-footer-spacer"
-          style={{ height: footerHeight }}
+          style={{ height: footerHeight || undefined, minHeight: footerHeight ? undefined : '40vh' }}
           aria-hidden="true"
           className="pointer-events-none"
         />
       </div>
 
-      {/*
-        Footer fixo ao fundo do ecrã. Fica sempre à espera no fundo; só se
-        torna visível quando o conteúdo acima termina e o espaçador
-        (transparente) liberta espaço de scroll. Precisa de estar acima do
-        conteúdo principal para receber cliques, mas abaixo da navbar e do
-        menu mobile.
-      */}
       <div ref={footerRef} className="fixed inset-x-0 bottom-0 z-0">
         {footer}
       </div>

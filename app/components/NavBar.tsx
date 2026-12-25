@@ -277,23 +277,21 @@ export default function Navbar() {
 
     const onScroll = () => {
       const y = window.scrollY;
-      if (menuOpen || y < 80) {
+      if (menuOpen || y < 60) {
         show();
         lastY = y;
         return;
       }
       const delta = y - lastY;
-      if (Math.abs(delta) > 8) {
-        if (delta > 0) hide();
-        else show();
-        lastY = y;
-      }
+      if (delta > 0) hide();
+      if (delta < 0) show();
+      lastY = y;
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (menuOpen || window.scrollY < 80) return show();
-      if (e.deltaY > 6) hide();
-      if (e.deltaY < -6) show();
+      if (menuOpen || window.scrollY < 60) return show();
+      if (e.deltaY > 0) hide();
+      if (e.deltaY < 0) show();
     };
 
     const onTouchStart = (e: TouchEvent) => {
@@ -303,16 +301,14 @@ export default function Navbar() {
     const onTouchMove = (e: TouchEvent) => {
       const y = e.touches[0]?.clientY ?? touchY;
       const delta = touchY - y;
-      if (menuOpen || window.scrollY < 80) {
+      if (menuOpen || window.scrollY < 60) {
         show();
         touchY = y;
         return;
       }
-      if (Math.abs(delta) > 6) {
-        if (delta > 0) hide();
-        else show();
-        touchY = y;
-      }
+      if (delta > 0) hide();
+      if (delta < 0) show();
+      touchY = y;
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
