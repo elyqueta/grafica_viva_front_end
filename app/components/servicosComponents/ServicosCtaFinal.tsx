@@ -37,8 +37,8 @@ export default function ServicosCtaFinal() {
     >
       <div className="mx-auto max-w-3xl text-center">
         <ScrollFillHeading
-          text="          Já sabe do que precisa?"
-          className="text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl"
+          text="Já sabe do que precisa?"
+          className="mx-auto text-center text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl"
         />
 
         <p data-cta-final-reveal className="mt-6 text-base text-black/60 sm:text-lg">

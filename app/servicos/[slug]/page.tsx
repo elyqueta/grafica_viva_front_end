@@ -182,8 +182,8 @@ export default async function ServicoPage({ params }: ServicePageProps) {
       <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
         <div className="mx-auto max-w-3xl text-center">
           <ScrollFillHeading
-            text="            Já sabe do que precisa?"
-            className="text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl"
+            text="Já sabe do que precisa?"
+            className="mx-auto text-center text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl"
           />
           <p className="mt-6 text-base text-black/60 sm:text-lg">
             Fale connosco e peça um orçamento para o seu próximo projecto.
