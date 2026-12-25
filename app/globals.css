@@ -65,8 +65,8 @@ html::-webkit-scrollbar-thumb:hover {
   }
   to {
     opacity: 1;
-    transform: translateX(0);
-    filter: blur(0);
+    transform: none;
+    filter: none;
   }
 }
 
