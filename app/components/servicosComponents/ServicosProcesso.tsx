@@ -3,34 +3,17 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const STEPS = [
-  {
-    number: '01',
-    title: 'Conte-nos o que precisa',
-    description: 'Explique-nos a sua ideia, necessidade ou objectivo.',
-  },
-  {
-    number: '02',
-    title: 'Definimos a solução',
-    description: 'Ajudamos a escolher o serviço e os materiais mais adequados.',
-  },
-  {
-    number: '03',
-    title: 'Preparamos o projecto',
-    description: 'Tratamos dos detalhes necessários antes da produção.',
-  },
-  {
-    number: '04',
-    title: 'Produzimos',
-    description: 'Damos forma à solução final com atenção aos detalhes.',
-  },
-];
-
 export default function ServicosProcesso() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+  const steps = t.pages.services.processSteps.map((step, index) => ({
+    number: String(index + 1).padStart(2, '0'),
+    ...step,
+  }));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -67,7 +50,7 @@ export default function ServicosProcesso() {
           data-processo-heading
           className="text-2xl font-extrabold leading-tight text-black sm:text-3xl"
         >
-          Um processo simples. Um resultado pensado consigo.
+          {t.pages.services.processTitle}
         </h2>
       </div>
 
@@ -75,7 +58,7 @@ export default function ServicosProcesso() {
         data-processo-list
         className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6"
       >
-        {STEPS.map((step) => (
+        {steps.map((step) => (
           <div key={step.number} data-processo-step className="text-left">
             <span className="text-xs font-semibold tracking-widest text-black/40">
               {step.number}

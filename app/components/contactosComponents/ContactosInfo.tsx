@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Mail, Phone, MapPin } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +13,7 @@ import { WHATSAPP_LINK, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_ADDRESS, ORCAMENTO
 
 export default function ContactosInfo() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -43,7 +45,7 @@ export default function ContactosInfo() {
           <div data-contactos-info className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
             <Mail className="h-5 w-5 text-black/40" />
             <div>
-              <p className="text-xs font-semibold text-black/40">Email</p>
+              <p className="text-xs font-semibold text-black/40">{t.home.contact.email}</p>
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
                 className="mt-1 block text-sm text-black/80 underline underline-offset-4 hover:text-black"
@@ -56,7 +58,7 @@ export default function ContactosInfo() {
           <div data-contactos-info className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
             <Phone className="h-5 w-5 text-black/40" />
             <div>
-              <p className="text-xs font-semibold text-black/40">Telefone</p>
+              <p className="text-xs font-semibold text-black/40">{t.home.contact.phone}</p>
               <a
                 href={`tel:${CONTACT_PHONE}`}
                 className="mt-1 block text-sm text-black/80 underline underline-offset-4 hover:text-black"
@@ -69,7 +71,7 @@ export default function ContactosInfo() {
           <div data-contactos-info className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
             <MapPin className="h-5 w-5 text-black/40" />
             <div>
-              <p className="text-xs font-semibold text-black/40">Morada</p>
+              <p className="text-xs font-semibold text-black/40">{t.home.contact.address}</p>
               <p className="mt-1 text-sm text-black/80">{CONTACT_ADDRESS}</p>
             </div>
           </div>
@@ -81,7 +83,7 @@ export default function ContactosInfo() {
             className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-              Pedir orçamento
+            {t.pages.services.ctaQuote}
           </Link>
 
           <a
@@ -91,7 +93,7 @@ export default function ContactosInfo() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-6 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-              Falar pelo WhatsApp
+            {t.pages.services.ctaWhatsapp}
           </a>
         </div>
       </div>

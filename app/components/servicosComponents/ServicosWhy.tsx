@@ -4,21 +4,16 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Check } from 'lucide-react';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
-
-const REASONS = [
-  'criatividade com estratégia',
-  'design profissional e moderno',
-  'produção com qualidade garantida',
-  'cumprimento de prazos',
-  'soluções completas num só lugar',
-];
 
 import { WHATSAPP_LINK } from '../../lib/constants';
 
 export default function ServicosWhy() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+  const reasons = t.pages.services.whyReasons;
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -53,11 +48,11 @@ export default function ServicosWhy() {
     >
       <div className="mx-auto max-w-2xl text-center">
         <p data-why-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          [porque escolher a gráfica viva]
+          {t.pages.services.whyLabel}
         </p>
 
         <ul data-why-list className="mx-auto mt-10 max-w-sm space-y-4 text-left">
-          {REASONS.map((reason) => (
+          {reasons.map((reason) => (
             <li key={reason} data-why-item className="flex items-center gap-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-rose-600">
                 <Check className="h-4 w-4 text-white" strokeWidth={3} />
@@ -75,7 +70,7 @@ export default function ServicosWhy() {
           className="mt-12 inline-flex items-center gap-2 rounded-full bg-black/5 px-6 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-black/60" />
-            Falar pelo WhatsApp
+          {t.pages.services.ctaWhatsapp}
         </a>
       </div>
     </section>

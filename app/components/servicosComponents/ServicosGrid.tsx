@@ -9,6 +9,7 @@ import { SERVICES } from '../../data/servicos';
 import { PROJECTS } from '../../data/portfolio';
 import RelatedProjects from './RelatedProjects';
 import CardArrow from '../CardArrow';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,6 +24,7 @@ const HEIGHT_PATTERN = [
 
 export default function ServicosGrid() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -72,7 +74,7 @@ export default function ServicosGrid() {
     <section ref={sectionRef} className="relative w-full bg-amber-50 pt-4 lg:pt-6">
       <div className="mx-auto px-6 lg:px-10">
         <p data-servicos-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          [o que fazemos]
+          {t.pages.services.gridLabel}
         </p>
       </div>
 

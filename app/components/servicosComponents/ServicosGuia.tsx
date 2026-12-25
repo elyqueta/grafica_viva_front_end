@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,6 +12,7 @@ import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../../lib/constants';
 
 export default function ServicosGuia() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -39,12 +41,11 @@ export default function ServicosGuia() {
           data-guia-reveal
           className="text-2xl font-extrabold leading-tight text-black sm:text-3xl"
         >
-          Não sabe por onde começar?
+          {t.pages.services.guideTitle}
         </h2>
 
         <p data-guia-reveal className="mt-4 text-base text-black/60 sm:text-lg">
-          conte-nos o que precisa e ajudamos a encontrar a solução mais adequada
-          para o seu projecto.
+          {t.pages.services.guideSubtitle}
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -54,7 +55,7 @@ export default function ServicosGuia() {
             className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            Pedir orçamento
+            {t.pages.services.ctaQuote}
           </Link>
 
           <a
@@ -65,7 +66,7 @@ export default function ServicosGuia() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-6 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            Falar pelo WhatsApp
+            {t.pages.services.ctaWhatsapp}
           </a>
         </div>
       </div>

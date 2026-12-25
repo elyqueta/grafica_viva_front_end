@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import MediaReveal from '../MediaReveal';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +13,7 @@ const CONTACTOS_HERO_VIDEO = '/videos/contacto.mp4';
 
 export default function ContactosHero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -53,13 +55,13 @@ export default function ContactosHero() {
               data-contactos-hero
               className="text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl"
             >
-              Fala connosco
+              {t.pages.contacts.heroTitle}
             </h1>
             <p
               data-contactos-hero
               className="mt-2 text-base text-white/80 sm:text-lg"
             >
-              A nossa porta está aberta. Se tens uma ideia ou um projecto para imprimir, fala connosco.
+              {t.pages.contacts.heroSubtitle}
             </p>
           </div>
         </div>

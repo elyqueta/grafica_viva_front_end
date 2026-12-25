@@ -5,6 +5,7 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ScrollFillHeading from './ScrollFillHeading';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +13,7 @@ import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../../lib/constants';
 
 export default function ServicosCtaFinal() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -37,12 +39,12 @@ export default function ServicosCtaFinal() {
     >
       <div className="mx-auto max-w-3xl text-center">
         <ScrollFillHeading
-          text="Já sabe do que precisa?"
+          text={t.pages.services.finalCtaTitle}
           className="mx-auto text-center text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl"
         />
 
         <p data-cta-final-reveal className="mt-6 text-base text-black/60 sm:text-lg">
-          Fale connosco e peça um orçamento para o seu próximo projecto.
+          {t.pages.services.finalCtaSubtitle}
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -52,7 +54,7 @@ export default function ServicosCtaFinal() {
             className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            Pedir orçamento
+            {t.pages.services.ctaQuote}
           </Link>
 
           <a
@@ -63,7 +65,7 @@ export default function ServicosCtaFinal() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-6 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            Falar pelo WhatsApp
+            {t.pages.services.ctaWhatsapp}
           </a>
         </div>
       </div>

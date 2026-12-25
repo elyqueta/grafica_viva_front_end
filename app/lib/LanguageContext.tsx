@@ -108,6 +108,28 @@ type Dictionary = {
       address: string;
     };
   };
+  pages: {
+    services: {
+      heroLabel: string;
+      heroTitle: string;
+      heroSubtitle: string;
+      ctaQuote: string;
+      ctaWhatsapp: string;
+      gridLabel: string;
+      processTitle: string;
+      processSteps: { title: string; description: string }[];
+      whyLabel: string;
+      whyReasons: string[];
+      guideTitle: string;
+      guideSubtitle: string;
+      finalCtaTitle: string;
+      finalCtaSubtitle: string;
+    };
+    contacts: {
+      heroTitle: string;
+      heroSubtitle: string;
+    };
+  };
 };
 
 const dictionaries: Record<Locale, Dictionary> = {
@@ -226,6 +248,39 @@ const dictionaries: Record<Locale, Dictionary> = {
         address: 'Morada',
       },
     },
+    pages: {
+      services: {
+        heroLabel: '[serviços]',
+        heroTitle: 'Soluções para dar forma às suas ideias.',
+        heroSubtitle: 'Da identidade da sua marca à produção dos materiais que precisa, criamos soluções pensadas para comunicar, promover e valorizar o seu negócio.',
+        ctaQuote: 'Pedir orçamento',
+        ctaWhatsapp: 'Falar pelo WhatsApp',
+        gridLabel: '[o que fazemos]',
+        processTitle: 'Um processo simples. Um resultado pensado consigo.',
+        processSteps: [
+          { title: 'Conte-nos o que precisa', description: 'Explique-nos a sua ideia, necessidade ou objectivo.' },
+          { title: 'Definimos a solução', description: 'Ajudamos a escolher o serviço e os materiais mais adequados.' },
+          { title: 'Preparamos o projecto', description: 'Tratamos dos detalhes necessários antes da produção.' },
+          { title: 'Produzimos', description: 'Damos forma à solução final com atenção aos detalhes.' },
+        ],
+        whyLabel: '[porque escolher a gráfica viva]',
+        whyReasons: [
+          'criatividade com estratégia',
+          'design profissional e moderno',
+          'produção com qualidade garantida',
+          'cumprimento de prazos',
+          'soluções completas num só lugar',
+        ],
+        guideTitle: 'Não sabe por onde começar?',
+        guideSubtitle: 'Conte-nos o que precisa e ajudamos a encontrar a solução mais adequada para o seu projecto.',
+        finalCtaTitle: 'Já sabe do que precisa?',
+        finalCtaSubtitle: 'Fale connosco e peça um orçamento para o seu próximo projecto.',
+      },
+      contacts: {
+        heroTitle: 'Fala connosco',
+        heroSubtitle: 'A nossa porta está aberta. Se tens uma ideia ou um projecto para imprimir, fala connosco.',
+      },
+    },
   },
   en: {
     nav: {
@@ -340,6 +395,39 @@ const dictionaries: Record<Locale, Dictionary> = {
         email: 'Email',
         phone: 'Phone',
         address: 'Address',
+      },
+    },
+    pages: {
+      services: {
+        heroLabel: '[services]',
+        heroTitle: 'Solutions to bring your ideas to life.',
+        heroSubtitle: 'From your brand identity to the production of the materials you need, we create solutions designed to communicate, promote and add value to your business.',
+        ctaQuote: 'Request a quote',
+        ctaWhatsapp: 'Chat on WhatsApp',
+        gridLabel: '[what we do]',
+        processTitle: 'A simple process. A result shaped with you.',
+        processSteps: [
+          { title: 'Tell us what you need', description: 'Explain your idea, need or goal to us.' },
+          { title: 'We define the solution', description: 'We help you choose the most suitable service and materials.' },
+          { title: 'We prepare the project', description: 'We take care of the details needed before production.' },
+          { title: 'We produce', description: 'We bring the final solution to life with attention to detail.' },
+        ],
+        whyLabel: '[why choose gráfica viva]',
+        whyReasons: [
+          'creativity with strategy',
+          'professional and modern design',
+          'quality guaranteed production',
+          'on-time delivery',
+          'complete solutions in one place',
+        ],
+        guideTitle: 'Not sure where to start?',
+        guideSubtitle: 'Tell us what you need and we will help you find the right solution for your project.',
+        finalCtaTitle: 'Already know what you need?',
+        finalCtaSubtitle: 'Talk to us and request a quote for your next project.',
+      },
+      contacts: {
+        heroTitle: 'Talk to us',
+        heroSubtitle: 'Our door is open. If you have an idea or a project to print, talk to us.',
       },
     },
   },

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import MediaReveal from '../MediaReveal';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +16,7 @@ const SERVICOS_HERO_VIDEO = '/videos/servicos-hero.mp4';
 
 export default function ServicosHero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -72,21 +74,21 @@ export default function ServicosHero() {
           data-servicos-hero-label
           className="text-xs font-semibold tracking-widest text-black/40"
         >
-          [serviços]
+          {t.pages.services.heroLabel}
         </p>
 
         <h1
           data-servicos-hero-title
           className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl"
         >
-          Soluções para dar forma às suas ideias.
+          {t.pages.services.heroTitle}
         </h1>
 
         <p
           data-servicos-hero-text
           className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-black/70 sm:text-lg"
         >
-          Da identidade da sua marca à produção dos materiais que precisa, criamos soluções pensadas para comunicar, promover e valorizar o seu negócio.
+          {t.pages.services.heroSubtitle}
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
@@ -96,7 +98,7 @@ export default function ServicosHero() {
             className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            Pedir orçamento
+            {t.pages.services.ctaQuote}
           </Link>
 
           <a
@@ -107,7 +109,7 @@ export default function ServicosHero() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-6 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            Falar pelo WhatsApp
+            {t.pages.services.ctaWhatsapp}
           </a>
         </div>
       </div>
