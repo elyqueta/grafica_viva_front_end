@@ -265,35 +265,30 @@ export default function Navbar() {
   }, [menuOpen]);
 
   useEffect(() => {
+    setNavHidden(false);
+  }, [pathname]);
+
+  useEffect(() => {
     lastScrollRef.current = window.scrollY;
     const onScroll = () => {
       const current = window.scrollY;
-      if (menuOpen) {
-        setNavHidden(false);
-        lastScrollRef.current = current;
-        return;
-      }
-      if (current < 80) {
+      if (menuOpen || current < 80) {
         setNavHidden(false);
         lastScrollRef.current = current;
         return;
       }
       const delta = current - lastScrollRef.current;
-      if (Math.abs(delta) < 4) return;
+      if (Math.abs(delta) < 2) return;
       setNavHidden(delta > 0);
       lastScrollRef.current = current;
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (menuOpen) {
+      if (menuOpen || window.scrollY < 80) {
         setNavHidden(false);
         return;
       }
-      if (window.scrollY < 80) {
-        setNavHidden(false);
-        return;
-      }
-      if (Math.abs(e.deltaY) < 4) return;
+      if (Math.abs(e.deltaY) < 2) return;
       setNavHidden(e.deltaY > 0);
     };
 

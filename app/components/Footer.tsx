@@ -194,7 +194,7 @@ export default function Footer() {
             <div className="flex flex-wrap gap-6 sm:gap-8 lg:gap-16">
             {linkColumns.map((column) => (
               <div key={column.heading} data-footer-column>
-                <p className="text-[10px] font-semibold tracking-widest text-black/40">
+                <p className="text-xs font-semibold tracking-widest text-black/40">
                   {column.heading}
                 </p>
                 <ul className="mt-2 space-y-1.5">
@@ -205,14 +205,14 @@ export default function Footer() {
                           href={item.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs font-medium text-black/70 transition-colors hover:text-black cursor-pointer"
+                          className="text-sm font-medium text-black/70 transition-colors hover:text-black cursor-pointer"
                         >
                           {item.label}
                         </a>
                       ) : (
                         <Link
                           href={item.href}
-                          className="text-xs font-medium text-black/70 transition-colors hover:text-black cursor-pointer"
+                          className="text-sm font-medium text-black/70 transition-colors hover:text-black cursor-pointer"
                         >
                           {item.label}
                         </Link>
@@ -224,7 +224,7 @@ export default function Footer() {
             ))}
 
             <div data-footer-column>
-              <p className="text-[10px] font-semibold tracking-widest text-black/40">
+              <p className="text-xs font-semibold tracking-widest text-black/40">
                 [{t.footer.contacts}]
               </p>
               <ul className="mt-2 space-y-2">
@@ -235,7 +235,7 @@ export default function Footer() {
                       href={href}
                       target={href.startsWith('http') ? '_blank' : undefined}
                       rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                      className="text-xs cursor-pointer font-medium text-black/70 transition-colors hover:text-black"
+                      className="text-sm cursor-pointer font-medium text-black/70 transition-colors hover:text-black"
                     >
                       {value}
                     </a>
@@ -257,7 +257,7 @@ export default function Footer() {
 
         <div data-footer-divider className="h-px w-full bg-black/10" />
 
-        <p data-footer-copyright className="mt-3 text-[10px] text-black/40 sm:mt-4 lg:mt-6">
+        <p data-footer-copyright className="mt-3 text-xs text-black/50 sm:mt-4 sm:text-sm lg:mt-6">
           {locale === 'en' ? 'Designed and built by Gráfica Viva © 2026' : 'Desenhado e construído pela Gráfica Viva © 2026'}
         </p>
       </div>
