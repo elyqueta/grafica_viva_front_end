@@ -306,7 +306,7 @@ export default function Navbar() {
                 <li key={link.href} className="relative">
                   <Link
                     href={link.href}
-                    className={`text-regular font-semibold tracking-wide transition-colors hover:text-black ${
+                    className={`text-regular font-medium tracking-wide transition-colors hover:text-black ${
                       isActive ? "text-[#000]" : "text-black/60"
                     }`}
                   >

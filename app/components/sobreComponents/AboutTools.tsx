@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useI18n } from "../../lib/LanguageContext";
 import {
   Printer,
   PenTool,
@@ -20,36 +21,16 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Tool = {
-  label: string;
-  Icon: typeof Printer;
-};
-
-const TOOLS: Tool[] = [
-  { label: "Impressão offset", Icon: Printer },
-  { label: "Design vetorial", Icon: PenTool },
-  { label: "Gestão de cor", Icon: Palette },
-  { label: "Corte e vinco", Icon: Scissors },
-  { label: "Acabamentos", Icon: Layers },
-  { label: "Tratamento de imagem", Icon: ImageIcon },
-  { label: "Embalagem", Icon: Package },
-  { label: "Papel reciclado", Icon: Recycle },
-  { label: "Medição rigorosa", Icon: Ruler },
-  { label: "Ilustração", Icon: Paintbrush },
-  { label: "Artes finais", Icon: FileText },
-  { label: "Entrega e logística", Icon: Truck },
-];
-
-const FACTS: string[] = [
-  "Sediados em Luanda",
-  "A imprimir todos os dias",
-  "Sempre a testar papel novo",
-  "Atentos a cada detalhe",
-  "De portas abertas a novos projectos",
-];
+const ICONS = [Printer, PenTool, Palette, Scissors, Layers, ImageIcon, Package, Recycle, Ruler, Paintbrush, FileText, Truck];
 
 export default function AboutTools() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+
+  const tools = t.pages.about.tools.map((label, index) => ({
+    label,
+    Icon: ICONS[index] ?? Printer,
+  }));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -93,7 +74,7 @@ export default function AboutTools() {
     >
       <div data-tools-heading className="mx-auto max-w-3xl text-center">
         <p className="text-xs font-semibold tracking-widest text-black/40">
-          [com que trabalhamos]
+          {t.pages.about.toolsLabel}
         </p>
       </div>
 
@@ -101,7 +82,7 @@ export default function AboutTools() {
         data-tools-grid
         className="mx-auto mt-12 grid max-w-3xl grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6"
       >
-        {TOOLS.map(({ label, Icon }) => (
+        {tools.map(({ label, Icon }) => (
           <div
             key={label}
             data-tool-item
@@ -121,10 +102,10 @@ export default function AboutTools() {
         className="mx-auto mt-24 max-w-md text-center sm:text-left"
       >
         <p className="text-xs font-semibold tracking-widest text-black/40">
-          [agora]
+          {t.pages.about.nowLabel}
         </p>
         <ul className="mt-6 space-y-3">
-          {FACTS.map((fact) => (
+          {t.pages.about.facts.map((fact) => (
             <li
               key={fact}
               data-fact-item

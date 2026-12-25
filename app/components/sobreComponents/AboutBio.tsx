@@ -5,32 +5,18 @@ import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useI18n } from "../../lib/LanguageContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type ServiceItem = {
-  number: string;
-  title: string;
-  category: string;
-};
-
-const SERVICES_PREVIEW: ServiceItem[] = [
-  {
-    number: "01",
-    title: "Grande e pequeno formato",
-    category: "Impressão digital",
-  },
-  {
-    number: "02",
-    title: "Identidade visual e materiais",
-    category: "Design gráfico",
-  },
-  { number: "03", title: "Soluções personalizadas", category: "Embalagens" },
-  { number: "04", title: "Interior e exterior", category: "Sinalética" },
-];
-
 export default function AboutBio() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+
+  const servicesPreview = t.pages.about.bioServices.map((service, index) => ({
+    number: String(index + 1).padStart(2, "0"),
+    ...service,
+  }));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -79,19 +65,19 @@ export default function AboutBio() {
           data-bio-reveal
           className="text-xs font-semibold tracking-widest text-black/40"
         >
-          [a nossa história]
+          {t.pages.about.bioLabel}
         </p>
         <p
           data-bio-reveal
           className="mt-6 text-lg leading-relaxed text-black/70 sm:text-xl"
         >
-          Começámos como uma pequena tipografia de bairro, com uma máquina antiga e a vontade de fazer bem feito. Hoje somos uma equipa que desenha, imprime e acompanha cada projecto do primeiro rascunho à entrega final.
+          {t.pages.about.bioP1}
         </p>
         <p
           data-bio-reveal
           className="mt-4 text-lg leading-relaxed text-black/70 sm:text-xl"
         >
-          Não crescemos a acrescentar clientes ao acaso — crescemos a dizer que não a trabalho apressado.
+          {t.pages.about.bioP2}
         </p>
       </div>
 
@@ -114,19 +100,19 @@ export default function AboutBio() {
             data-bio-reveal
             className="text-xs font-semibold tracking-widest text-black/40"
           >
-            [o que fazemos]
+            {t.pages.about.bioWhatLabel}
           </p>
           <p
             data-bio-reveal
             className="mt-6 text-base leading-relaxed text-black/70 sm:text-lg"
           >
-            Desenhamos a identidade visual e imprimimos o resultado final. Não separamos as duas fases — quem cria também acompanha a produção.
+            {t.pages.about.bioP3}
           </p>
           <p
             data-bio-reveal
             className="mt-4 text-base leading-relaxed text-black/70 sm:text-lg"
           >
-            Trabalhamos grandes e pequenos formatos, embalagens, sinalética e tudo o que precise de sair do ecrã para o papel.
+            {t.pages.about.bioP4}
           </p>
         </div>
 
@@ -146,7 +132,7 @@ export default function AboutBio() {
 
       <div data-services-list className="mx-auto mt-24 max-w-3xl">
         <div className="divide-y divide-black/10 border-y border-black/10">
-          {SERVICES_PREVIEW.map((service) => (
+          {servicesPreview.map((service) => (
             <div
               key={service.number}
               data-services-item
@@ -169,7 +155,7 @@ export default function AboutBio() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-2.5 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            Ver todos os serviços
+            {t.pages.about.bioCta}
           </Link>
         </div>
       </div>

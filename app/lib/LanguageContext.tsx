@@ -149,6 +149,33 @@ type Dictionary = {
       title: string;
       subtitle: string;
     };
+    about: {
+      statementTitle: string;
+      statementTitle2: string;
+      statementSubtitle1: string;
+      statementSubtitle2: string;
+      bioLabel: string;
+      bioP1: string;
+      bioP2: string;
+      bioWhatLabel: string;
+      bioP3: string;
+      bioP4: string;
+      bioServices: { title: string; category: string }[];
+      bioCta: string;
+      valuesLabel: string;
+      valuesIntro: string;
+      values: { title: string; description: string }[];
+      valuesCta: string;
+      toolsLabel: string;
+      tools: string[];
+      nowLabel: string;
+      facts: string[];
+      discoverLabel: string;
+      discoverTitle: string;
+      discoverSubtitle: string;
+      discoverShapes: { label: string; revealText: string }[];
+      discoverReset: string;
+    };
   };
 };
 
@@ -320,6 +347,46 @@ const dictionaries: Record<Locale, Dictionary> = {
         title: 'Pedir orçamento',
         subtitle: 'Conte-nos o que precisa e devolvemos uma proposta simples e clara.',
       },
+      about: {
+        statementTitle: 'Confiamos no olho,',
+        statementTitle2: 'não no acaso.',
+        statementSubtitle1: 'Reparamos no que a maioria ignora.',
+        statementSubtitle2: 'E nunca apressamos o processo.',
+        bioLabel: '[a nossa história]',
+        bioP1: 'Começámos como uma pequena tipografia de bairro, com uma máquina antiga e a vontade de fazer bem feito. Hoje somos uma equipa que desenha, imprime e acompanha cada projecto do primeiro rascunho à entrega final.',
+        bioP2: 'Não crescemos a acrescentar clientes ao acaso — crescemos a dizer que não a trabalho apressado.',
+        bioWhatLabel: '[o que fazemos]',
+        bioP3: 'Desenhamos a identidade visual e imprimimos o resultado final. Não separamos as duas fases — quem cria também acompanha a produção.',
+        bioP4: 'Trabalhamos grandes e pequenos formatos, embalagens, sinalética e tudo o que precise de sair do ecrã para o papel.',
+        bioServices: [
+          { title: 'Grande e pequeno formato', category: 'Impressão digital' },
+          { title: 'Identidade visual e materiais', category: 'Design gráfico' },
+          { title: 'Soluções personalizadas', category: 'Embalagens' },
+          { title: 'Interior e exterior', category: 'Sinalética' },
+        ],
+        bioCta: 'Ver serviços',
+        valuesLabel: '[como pensamos]',
+        valuesIntro: 'Um trabalho bem feito não nasce da pressa, nasce de decisões. Deixamos cair o que não é preciso e guardamos só o que tem significado.',
+        values: [
+          { title: 'Simplicidade', description: 'A beleza não vem de acrescentar, vem de tirar. Deixamos ficar só o que é preciso.' },
+          { title: 'Rigor', description: 'Cada cor, cada corte, cada milímetro é verificado antes de sair da gráfica.' },
+          { title: 'Cuidado', description: 'Tratamos cada encomenda como se fosse a única do dia.' },
+        ],
+        valuesCta: 'Ver como trabalhamos',
+        toolsLabel: '[com que trabalhamos]',
+        tools: ['Impressão offset','Design vetorial','Gestão de cor','Corte e vinco','Acabamentos','Tratamento de imagem','Embalagem','Papel reciclado','Medição rigorosa','Ilustração','Artes finais','Entrega e logística'],
+        nowLabel: '[agora]',
+        facts: ['Sediados em Luanda','A imprimir todos os dias','Sempre a testar papel novo','Atentos a cada detalhe','De portas abertas a novos projectos'],
+        discoverLabel: '[descubra]',
+        discoverTitle: 'Descubra um pouco da Gráfica Viva',
+        discoverSubtitle: 'Desenhe por cima da forma pontilhada para revelar.',
+        discoverShapes: [
+          { label: 'Desenha uma tesoura', revealText: 'Cortamos com precisão, nunca ao acaso.' },
+          { label: 'Desenha um pincel', revealText: 'Desenhamos cada identidade à mão, antes de ir para a máquina.' },
+          { label: 'Desenha um carimbo', revealText: 'Só sai da gráfica o que passa no nosso controlo de qualidade.' },
+        ],
+        discoverReset: 'Tentar outra vez',
+      },
     },
   },
   en: {
@@ -488,6 +555,46 @@ const dictionaries: Record<Locale, Dictionary> = {
         label: '[quote]',
         title: 'Request a quote',
         subtitle: 'Tell us what you need and we will send back a simple, clear proposal.',
+      },
+      about: {
+        statementTitle: 'We trust the eye,',
+        statementTitle2: 'not chance.',
+        statementSubtitle1: 'We notice what most people ignore.',
+        statementSubtitle2: 'And we never rush the process.',
+        bioLabel: '[our story]',
+        bioP1: 'We started as a small neighborhood print shop, with an old machine and the will to do things right. Today we are a team that designs, prints and follows every project from the first draft to final delivery.',
+        bioP2: 'We did not grow by adding clients at random — we grew by saying no to rushed work.',
+        bioWhatLabel: '[what we do]',
+        bioP3: 'We design the visual identity and print the final result. We do not separate the two phases — whoever creates also follows production.',
+        bioP4: 'We work on large and small formats, packaging, signage and everything that needs to move from screen to paper.',
+        bioServices: [
+          { title: 'Large and small format', category: 'Digital printing' },
+          { title: 'Visual identity and materials', category: 'Graphic design' },
+          { title: 'Custom solutions', category: 'Packaging' },
+          { title: 'Indoor and outdoor', category: 'Signage' },
+        ],
+        bioCta: 'View services',
+        valuesLabel: '[how we think]',
+        valuesIntro: 'Good work is not born from haste, it is born from decisions. We let go of what is not needed and keep only what has meaning.',
+        values: [
+          { title: 'Simplicity', description: 'Beauty does not come from adding, it comes from removing. We keep only what is needed.' },
+          { title: 'Rigor', description: 'Every color, every cut, every millimeter is checked before it leaves the print shop.' },
+          { title: 'Care', description: 'We treat every order as if it were the only one of the day.' },
+        ],
+        valuesCta: 'See how we work',
+        toolsLabel: '[what we work with]',
+        tools: ['Offset printing','Vector design','Color management','Die cutting','Finishing','Image editing','Packaging','Recycled paper','Precise measurement','Illustration','Print-ready files','Delivery and logistics'],
+        nowLabel: '[now]',
+        facts: ['Based in Luanda','Printing every day','Always testing new paper','Attentive to every detail','Open to new projects'],
+        discoverLabel: '[discover]',
+        discoverTitle: 'Discover a bit of Gráfica Viva',
+        discoverSubtitle: 'Draw over the dotted shape to reveal.',
+        discoverShapes: [
+          { label: 'Draw a pair of scissors', revealText: 'We cut with precision, never by chance.' },
+          { label: 'Draw a brush', revealText: 'We design each identity by hand before it goes to the machine.' },
+          { label: 'Draw a stamp', revealText: 'Only what passes our quality control leaves the print shop.' },
+        ],
+        discoverReset: 'Try again',
       },
     },
   },

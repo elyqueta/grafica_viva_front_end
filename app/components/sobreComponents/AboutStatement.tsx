@@ -5,6 +5,7 @@ import MediaReveal from '../MediaReveal';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,13 +35,14 @@ const IMAGES: ScatterImage[] = [
   {
     src: 'https://images.unsplash.com/photo-1600132806370-bf17e65e942f?w=700&q=80',
     alt: 'Materiais gráficos da Gráfica Viva',
-    size: 'w-56 sm:w-64 lg:w-80',
-    position: 'lg:right-[6%] lg:top-[50%]',
+    size: 'w-56 sm:w-64 lg:w-72',
+    position: 'lg:right-[6%] lg:top-[44%]',
   },
 ];
 
 export default function AboutStatement() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -106,17 +108,17 @@ export default function AboutStatement() {
           </div>
         ))}
 
-        <div className="relative max-w-md lg:absolute lg:bottom-16 lg:left-0">
+        <div className="relative z-10 max-w-md lg:absolute lg:bottom-8 lg:left-0 lg:max-w-sm">
           <h2
             data-scatter-text
-            className="text-3xl font-extrabold leading-tight text-black sm:text-2xl lg:text-4xl"
+            className="text-3xl font-extrabold leading-tight text-black sm:text-3xl lg:text-4xl"
           >
-            Confiamos no olho, <br /> não no acaso.
+            {t.pages.about.statementTitle} <br /> {t.pages.about.statementTitle2}
           </h2>
           <p data-scatter-text className="mt-4 text-base text-black/60 sm:text-lg">
-            Reparamos no que a maioria ignora.
+            {t.pages.about.statementSubtitle1}
             <br />
-            E nunca apressamos o processo.
+            {t.pages.about.statementSubtitle2}
           </p>
         </div>
       </div>

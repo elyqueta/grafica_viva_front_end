@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -13,7 +14,7 @@ type ShapeConfig = {
   revealText: string;
 };
 
-const SHAPES: ShapeConfig[] = [
+const BASE_SHAPES: ShapeConfig[] = [
   {
     id: 'tesoura',
     label: 'Desenha uma tesoura',
@@ -40,7 +41,7 @@ const SAMPLE_COUNT = 48;
 const TOLERANCE = 14; // distância (em unidades do viewBox) considerada "em cima" do guia
 const COMPLETE_RATIO = 0.65; // % da forma que precisa de ser coberta para considerar completo
 
-function DiscoveryCanvas({ id, label, guidePath, revealText }: ShapeConfig) {
+function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: ShapeConfig & { resetLabel: string }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const guideRef = useRef<SVGPathElement>(null);
   const revealRef = useRef<HTMLParagraphElement>(null);
@@ -187,9 +188,9 @@ function DiscoveryCanvas({ id, label, guidePath, revealText }: ShapeConfig) {
           <button
             type="button"
             onClick={handleReset}
-            className="absolute right-2 top-2 rounded-full bg-white/80 px-2 py-1 text-xs font-medium text-black/60 backdrop-blur-sm transition-colors hover:bg-white"
+            className="absolute right-2 top-2 cursor-pointer rounded-full bg-white/80 px-2 py-1 text-xs font-medium text-black/60 backdrop-blur-sm transition-colors hover:bg-white"
           >
-            Tentar outra vez
+            {resetLabel}
           </button>
         )}
       </div>
@@ -203,6 +204,13 @@ function DiscoveryCanvas({ id, label, guidePath, revealText }: ShapeConfig) {
 
 export default function AboutDiscover() {
   const sectionRef = useRef<HTMLElement>(null);
+  const { t } = useI18n();
+
+  const shapes = BASE_SHAPES.map((shape, index) => ({
+    ...shape,
+    label: t.pages.about.discoverShapes[index]?.label ?? shape.label,
+    revealText: t.pages.about.discoverShapes[index]?.revealText ?? shape.revealText,
+  }));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -228,17 +236,17 @@ export default function AboutDiscover() {
     >
       <div className="mx-auto max-w-2xl text-center">
         <p data-discover-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          [descobre-nos]
+          {t.pages.about.discoverLabel}
         </p>
         <p data-discover-reveal className="mt-4 text-base text-black/60 sm:text-lg">
-          Desenha as formas abaixo e mostramos-te como trabalhamos.
+          {t.pages.about.discoverSubtitle}
         </p>
       </div>
 
       <div className="mx-auto mt-16 grid max-w-5xl grid-cols-1 gap-12 sm:grid-cols-3 sm:gap-8">
-        {SHAPES.map((shape) => (
+        {shapes.map((shape) => (
           <div key={shape.id} data-discover-reveal>
-            <DiscoveryCanvas {...shape} />
+            <DiscoveryCanvas {...shape} resetLabel={t.pages.about.discoverReset} />
           </div>
         ))}
       </div>

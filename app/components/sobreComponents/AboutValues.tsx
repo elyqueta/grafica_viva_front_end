@@ -4,38 +4,19 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
-
-type Value = {
-  number: string;
-  title: string;
-  description: string;
-};
-
-const VALUES: Value[] = [
-  {
-    number: '01',
-    title: 'Simplicidade',
-    description:
-      'A beleza não vem de acrescentar, vem de tirar. Deixamos ficar só o que é preciso.',
-  },
-  {
-    number: '02',
-    title: 'Rigor',
-    description:
-      'Cada cor, cada corte, cada milímetro é verificado antes de sair da gráfica.',
-  },
-  {
-    number: '03',
-    title: 'Cuidado',
-    description: 'Tratamos cada encomenda como se fosse a única do dia.',
-  },
-];
 
 export default function AboutValues() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { t } = useI18n();
+
+  const values = t.pages.about.values.map((value, index) => ({
+    number: String(index + 1).padStart(2, '0'),
+    ...value,
+  }));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -70,14 +51,14 @@ export default function AboutValues() {
     >
       <div className="mx-auto max-w-2xl">
         <p data-values-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          [como pensamos]
+          {t.pages.about.valuesLabel}
         </p>
         <p data-values-reveal className="mt-6 text-lg leading-relaxed text-black/70 sm:text-xl">
-          Um trabalho bem feito não nasce da pressa, nasce de decisões. Deixamos cair o que não é preciso e guardamos só o que tem significado.
+          {t.pages.about.valuesIntro}
         </p>
 
         <div data-values-list className="mt-14 divide-y divide-black/10 border-y border-black/10">
-          {VALUES.map((value, index) => {
+          {values.map((value, index) => {
             const isActive = index === activeIndex;
             return (
               <button
@@ -86,7 +67,7 @@ export default function AboutValues() {
                 data-values-item
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => setActiveIndex(index)}
-                className="block w-full py-6 text-left"
+                className="block w-full cursor-pointer py-6 text-left"
               >
                 <div className="flex items-baseline gap-4">
                   <span className="text-xs text-black/40">{value.number}</span>
@@ -123,7 +104,7 @@ export default function AboutValues() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-2.5 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            Ver como trabalhamos
+            {t.pages.about.valuesCta}
           </Link>
         </div>
       </div>
