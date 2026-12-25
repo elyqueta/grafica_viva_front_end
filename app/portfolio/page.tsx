@@ -1,3 +1,5 @@
+'use client';
+
 import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
@@ -5,11 +7,14 @@ import MediaReveal from '../components/MediaReveal';
 import { PROJECTS } from '../data/portfolio';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useI18n } from '../lib/LanguageContext';
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const PORTFOLIO_HERO_VIDEO = '/videos/portfolio.mp4';
 
 export default function PortfolioPage() {
+  const { t } = useI18n();
+
   return (
     <PageShell footer={<Footer />}>
       <Navbar />
@@ -27,13 +32,13 @@ export default function PortfolioPage() {
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">
-                [portfólio]
+                {t.pages.portfolio.label}
               </p>
               <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-                Os nossos trabalhos
+                {t.pages.portfolio.title}
               </h1>
               <p className="mt-2 text-base text-white/80 sm:text-lg">
-                Uma selecção de projectos reais em impressão, branding e digital.
+                {t.pages.portfolio.subtitle}
               </p>
             </div>
           </div>
@@ -74,20 +79,20 @@ export default function PortfolioPage() {
       <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-semibold tracking-widest text-black/40">
-            [manifesto]
+            {t.pages.portfolio.manifestoLabel}
           </p>
           <h2 className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl">
-            O que acreditamos
+            {t.pages.portfolio.manifestoTitle}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-black/60 sm:text-lg">
-            Antes de qualquer impressão, há uma forma de pensar. O manifesto explica por que fazemos as coisas como fazemos.
+            {t.pages.portfolio.manifestoSubtitle}
           </p>
           <Link
             href="/manifesto"
             className="mt-8 inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            Ler manifesto
+            {t.pages.portfolio.manifestoCta}
           </Link>
         </div>
       </section>

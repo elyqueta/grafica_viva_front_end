@@ -128,12 +128,17 @@
     height: auto !important;
   }
   .ag-panel {
-    min-height: 84px;
+    min-height: 160px;
     transform: none !important;
   }
   .accordion-gallery .ag-panel__media {
     width: 100%;
     height: var(--ag-media-size);
+  }
+  .ag-panel__bar,
+  .ag-panel__text {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

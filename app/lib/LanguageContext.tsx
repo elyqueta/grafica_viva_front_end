@@ -129,6 +129,26 @@ type Dictionary = {
       heroTitle: string;
       heroSubtitle: string;
     };
+    portfolio: {
+      label: string;
+      title: string;
+      subtitle: string;
+      manifestoLabel: string;
+      manifestoTitle: string;
+      manifestoSubtitle: string;
+      manifestoCta: string;
+    };
+    blog: {
+      label: string;
+      title: string;
+      subtitle: string;
+      all: string;
+    };
+    quote: {
+      label: string;
+      title: string;
+      subtitle: string;
+    };
   };
 };
 
@@ -280,6 +300,26 @@ const dictionaries: Record<Locale, Dictionary> = {
         heroTitle: 'Fala connosco',
         heroSubtitle: 'A nossa porta está aberta. Se tens uma ideia ou um projecto para imprimir, fala connosco.',
       },
+      portfolio: {
+        label: '[portfólio]',
+        title: 'Os nossos trabalhos',
+        subtitle: 'Uma selecção de projectos reais em impressão, branding e digital.',
+        manifestoLabel: '[manifesto]',
+        manifestoTitle: 'O que acreditamos',
+        manifestoSubtitle: 'Antes de qualquer impressão, há uma forma de pensar. O manifesto explica por que fazemos as coisas como fazemos.',
+        manifestoCta: 'Ler manifesto',
+      },
+      blog: {
+        label: '[blog]',
+        title: 'Artigos sobre impressão, branding e digital',
+        subtitle: 'Partilhamos o que aprendemos no dia a dia: papel, embalagem, sinalética, identidade e produção gráfica.',
+        all: 'Todos',
+      },
+      quote: {
+        label: '[orçamento]',
+        title: 'Pedir orçamento',
+        subtitle: 'Conte-nos o que precisa e devolvemos uma proposta simples e clara.',
+      },
     },
   },
   en: {
@@ -428,6 +468,26 @@ const dictionaries: Record<Locale, Dictionary> = {
       contacts: {
         heroTitle: 'Talk to us',
         heroSubtitle: 'Our door is open. If you have an idea or a project to print, talk to us.',
+      },
+      portfolio: {
+        label: '[portfolio]',
+        title: 'Our work',
+        subtitle: 'A selection of real projects in print, branding and digital.',
+        manifestoLabel: '[manifesto]',
+        manifestoTitle: 'What we believe',
+        manifestoSubtitle: 'Before any print, there is a way of thinking. The manifesto explains why we do things the way we do.',
+        manifestoCta: 'Read manifesto',
+      },
+      blog: {
+        label: '[blog]',
+        title: 'Articles about print, branding and digital',
+        subtitle: 'We share what we learn day to day: paper, packaging, signage, identity and graphic production.',
+        all: 'All',
+      },
+      quote: {
+        label: '[quote]',
+        title: 'Request a quote',
+        subtitle: 'Tell us what you need and we will send back a simple, clear proposal.',
       },
     },
   },

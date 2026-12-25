@@ -8,12 +8,14 @@ import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
 import PageShell from "../components/homeComponents/PageShell";
 import MediaReveal from "../components/MediaReveal";
+import { useI18n } from "../lib/LanguageContext";
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const BLOG_HERO_VIDEO = '/videos/blog.mp4';
 
 export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const { t } = useI18n();
 
   const filteredPosts = activeCategory
     ? BLOG_POSTS.filter((post) => post.category === activeCategory)
@@ -29,13 +31,13 @@ export default function BlogPage() {
       <section className="relative w-full bg-amber-50 px-6 pt-36 lg:px-10 lg:pt-44">
         <div className="mx-auto max-w-4xl">
           <p className="text-xs font-semibold tracking-widest text-black/40">
-            [blog]
+            {t.pages.blog.label}
           </p>
           <h1 className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl">
-            Artigos sobre impressão, branding e digital
+            {t.pages.blog.title}
           </h1>
           <p className="mt-4 text-base leading-relaxed text-black/60 sm:text-lg">
-            Partilhamos o que aprendemos no dia a dia: papel, embalagem, sinalética, identidade e produção gráfica.
+            {t.pages.blog.subtitle}
           </p>
         </div>
       </section>
@@ -44,19 +46,19 @@ export default function BlogPage() {
         <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-2">
           <button
             onClick={() => setActiveCategory(null)}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
               activeCategory === null
                 ? "bg-black text-white"
                 : "bg-black/5 text-black/70 hover:bg-black/10"
             }`}
           >
-            Todos
+            {t.pages.blog.all}
           </button>
           {BLOG_CATEGORIES.map((category) => (
             <button
               key={category}
               onClick={() => setActiveCategory(category)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+              className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                 activeCategory === category
                   ? "bg-black text-white"
                   : "bg-black/5 text-black/70 hover:bg-black/10"

@@ -1,9 +1,12 @@
-import { Suspense } from "react";
-import Navbar from "../components/NavBar";
-import Footer from "../components/Footer";
-import PageShell from "../components/homeComponents/PageShell";
-import MediaReveal from "../components/MediaReveal";
-import { OrcamentoForm } from "./OrcamentoForm";
+'use client';
+
+import { Suspense } from 'react';
+import Navbar from '../components/NavBar';
+import Footer from '../components/Footer';
+import PageShell from '../components/homeComponents/PageShell';
+import MediaReveal from '../components/MediaReveal';
+import { OrcamentoForm } from './OrcamentoForm';
+import { useI18n } from '../lib/LanguageContext';
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const ORCAMENTO_VIDEO = '/videos/orçamento.mp4';
@@ -19,6 +22,8 @@ function FormSkeleton() {
 }
 
 export default function OrcamentoPage() {
+  const { t } = useI18n();
+
   return (
     <PageShell footer={<Footer />}>
       <Navbar />
@@ -36,13 +41,13 @@ export default function OrcamentoPage() {
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">
-                [orçamento]
+                {t.pages.quote.label}
               </p>
               <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-                Pedir orçamento
+                {t.pages.quote.title}
               </h1>
               <p className="mt-2 text-base text-white/80 sm:text-lg">
-                Conte-nos o que precisa e devolvemos uma proposta simples e clara.
+                {t.pages.quote.subtitle}
               </p>
             </div>
           </div>

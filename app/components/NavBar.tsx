@@ -284,7 +284,7 @@ export default function Navbar() {
             ref={buttonRef}
             type="button"
             onClick={() => setMenuOpen((v) => !v)}
-            className="relative z-[60] flex items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-sm font-semibold text-black lg:hidden"
+            className="relative z-[60] flex cursor-pointer items-center gap-2 rounded-full bg-amber-50 px-4 py-2 text-sm font-semibold text-black lg:hidden"
           >
             {menuOpen ? (
               <>
@@ -325,7 +325,7 @@ export default function Navbar() {
               type="button"
               onClick={toggleLocale}
               aria-label={t.nav.languageLabel}
-              className="flex items-center gap-2 rounded-full bg-black/5 px-4 py-2 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
+              className="flex cursor-pointer items-center gap-2 rounded-full bg-black/5 px-4 py-2 text-sm font-semibold text-black/70 transition-colors hover:bg-black/10"
             >
               <span className="h-2 w-2 rounded-full bg-rose-600" />
               {locale === 'pt' ? 'EN' : 'PT'}
@@ -388,7 +388,7 @@ export default function Navbar() {
             type="button"
             onClick={toggleLocale}
             aria-label={t.nav.languageLabel}
-            className="flex items-center justify-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-full bg-black/5 px-5 py-3 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-2 w-2 rounded-full bg-rose-600" />
             {locale === 'pt' ? 'English (EN)' : 'Português (PT)'}
