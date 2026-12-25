@@ -269,34 +269,61 @@ export default function Navbar() {
   }, [pathname]);
 
   useEffect(() => {
-    lastScrollRef.current = window.scrollY;
+    let lastY = window.scrollY;
+    let touchY = 0;
+
+    const show = () => setNavHidden(false);
+    const hide = () => setNavHidden(true);
+
     const onScroll = () => {
-      const current = window.scrollY;
-      if (menuOpen || current < 80) {
-        setNavHidden(false);
-        lastScrollRef.current = current;
+      const y = window.scrollY;
+      if (menuOpen || y < 80) {
+        show();
+        lastY = y;
         return;
       }
-      const delta = current - lastScrollRef.current;
-      if (Math.abs(delta) < 2) return;
-      setNavHidden(delta > 0);
-      lastScrollRef.current = current;
+      const delta = y - lastY;
+      if (Math.abs(delta) > 8) {
+        if (delta > 0) hide();
+        else show();
+        lastY = y;
+      }
     };
 
     const onWheel = (e: WheelEvent) => {
+      if (menuOpen || window.scrollY < 80) return show();
+      if (e.deltaY > 6) hide();
+      if (e.deltaY < -6) show();
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0]?.clientY ?? 0;
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      const y = e.touches[0]?.clientY ?? touchY;
+      const delta = touchY - y;
       if (menuOpen || window.scrollY < 80) {
-        setNavHidden(false);
+        show();
+        touchY = y;
         return;
       }
-      if (Math.abs(e.deltaY) < 2) return;
-      setNavHidden(e.deltaY > 0);
+      if (Math.abs(delta) > 6) {
+        if (delta > 0) hide();
+        else show();
+        touchY = y;
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
     };
   }, [menuOpen]);
 
