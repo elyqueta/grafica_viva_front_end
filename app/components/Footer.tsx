@@ -154,7 +154,7 @@ export default function Footer() {
   return (
     <footer
       ref={footerRef}
-      className="relative w-full bg-amber-50 px-6 pb-6 pt-10 lg:pb-10 lg:pt-24 lg:px-10"
+      className="relative w-full overflow-hidden bg-amber-50 px-6 pb-6 pt-10 lg:pb-10 lg:pt-24 lg:px-10"
     >
       <div className="pointer-events-none absolute inset-x-0 top-0 hidden h-40 lg:block">
         <MagneticPillField pills={footerPills} wrapperRefs={pillsRef} />

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useI18n } from "../../lib/LanguageContext";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -44,6 +45,7 @@ function ManifestSection({
   children,
 }: ManifestSectionProps) {
   const [expanded, setExpanded] = useState(false);
+  const { locale } = useI18n();
 
   return (
     <section
@@ -77,7 +79,7 @@ function ManifestSection({
               className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-black/50 transition-colors hover:text-black"
             >
               <span className="h-2 w-2 rounded-full bg-rose-600" />
-              {expanded ? "Mostrar menos" : "Ler manifesto"}
+              {expanded ? (locale === 'en' ? 'Show less' : 'Mostrar menos') : (locale === 'en' ? 'Read manifesto' : 'Ler manifesto')}
             </button>
           </>
         )}

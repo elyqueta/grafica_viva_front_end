@@ -1,3 +1,5 @@
+'use client';
+
 import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
@@ -5,11 +7,23 @@ import MediaReveal from '../components/MediaReveal';
 import { PARTNERS } from '../data/partners';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useI18n } from '../lib/LanguageContext';
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const PARCEIROS_HERO_VIDEO = '/videos/parceiros.mp4';
 
 export default function ParceirosPage() {
+  const { locale } = useI18n();
+  const copy = locale === 'en' ? {
+    label: '[partners]',
+    title: 'Brands that trust Gráfica Viva',
+    subtitle: 'Meet our partners and learn how we collaborate.',
+  } : {
+    label: '[parceiros]',
+    title: 'Marcas que confiam na Gráfica Viva',
+    subtitle: 'Conheça os nossos parceiros e saiba como colaboramos.',
+  };
+
   return (
     <PageShell footer={<Footer />}>
       <Navbar />
@@ -27,13 +41,13 @@ export default function ParceirosPage() {
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">
-                [parceiros]
+                {copy.label}
               </p>
               <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
-                Marcas que confiam na Gráfica Viva
+                {copy.title}
               </h1>
               <p className="mt-2 text-base text-white/80 sm:text-lg">
-                Conheça os nossos parceiros e saiba como colaboramos.
+                {copy.subtitle}
               </p>
             </div>
           </div>
