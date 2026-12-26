@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const apiBase = process.env.API_PROXY_URL || "http://localhost:3000";
+
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
@@ -12,6 +14,14 @@ const nextConfig: NextConfig = {
         hostname: 'placehold.co',
       },
     ],
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${apiBase}/api/:path*`,
+      },
+    ];
   },
 };
 

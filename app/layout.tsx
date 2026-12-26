@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Poppins, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./cpn/cpn-transitions.css";
 
 import { SITE_NAME, SITE_URL } from "./lib/constants";
 import { LanguageProvider } from "./lib/LanguageContext";
+import { BotaoFlutuanteAdmin } from "./components/BotaoFlutuanteAdmin";
 
 const poppins = Poppins({
   variable: "--font-geist-sans",
@@ -49,6 +51,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <LanguageProvider>{children}</LanguageProvider>
+        <BotaoFlutuanteAdmin />
       </body>
     </html>
   );

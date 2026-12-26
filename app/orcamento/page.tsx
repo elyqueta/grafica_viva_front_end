@@ -55,6 +55,12 @@ export default function OrcamentoPage() {
       </section>
 
       <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
+        <div className="mx-auto max-w-3xl pt-8 sm:pt-10">
+          <a href="/orcamento/consultar" className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2.5 text-sm font-semibold text-black/75 transition-colors hover:border-rose-600/30 hover:text-rose-600">
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
+            Consultar estado do pedido
+          </a>
+        </div>
         <Suspense fallback={<FormSkeleton />}>
           <OrcamentoForm />
         </Suspense>

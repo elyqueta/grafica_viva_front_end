@@ -1,0 +1,323 @@
+/* Transições do painel (motion tokens de transitions.dev) */
+:root {
+  /* Card resize */
+  --resize-dur: 300ms;
+  --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Modal */
+  --modal-dur: 320ms;
+  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-distance: 12px;
+  --modal-blur: 6px;
+  --modal-scale: 0.97;
+
+  /* Page side-by-side */
+  --page-slide-dur: 250ms;
+  --page-fade-dur: 250ms;
+  --page-slide-distance: 8px;
+  --page-blur: 3px;
+  --page-stagger: 0ms;
+  --page-exit-enabled: 1;
+  --page-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Skeleton loader and reveal */
+  --pulse-dur: 1000ms;
+  --pulse-count: 1;
+  --pulse-min: 0.5;
+  --reveal-dur: 400ms;
+  --reveal-blur: 2px;
+  --reveal-ease: ease-in-out;
+
+  /* File dropzone */
+  --dropzone-dur: 150ms;
+  --dropzone-scale: 1.01;
+  --dropzone-lift: 3px;
+  --dropzone-upload: 1200ms;
+  --dropzone-swap: 200ms;
+  --dropzone-row-in: 250ms;
+  --dropzone-row-out: 150ms;
+  --dropzone-row-distance: 4px;
+  --dropzone-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Dropdown menu */
+  --dropdown-open-dur: 250ms;
+  --dropdown-close-dur: 150ms;
+  --dropdown-pre-scale: 0.97;
+  --dropdown-closing-scale: 0.99;
+  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Card resize ────────────────────────────────────────────────── */
+.t-resize {
+  transition:
+    width var(--resize-dur) var(--resize-ease),
+    height var(--resize-dur) var(--resize-ease);
+  will-change: width, height;
+}
+
+/* ── Modal ──────────────────────────────────────────────────────── */
+@keyframes t-modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes t-modal-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--modal-distance)) scale(var(--modal-scale));
+    filter: blur(var(--modal-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes t-modal-content-in {
+  from { opacity: 0; transform: translateY(6px); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.t-modal-backdrop { animation: t-modal-backdrop-in var(--modal-dur) var(--modal-ease) both; }
+.t-modal-card { animation: t-modal-card-in var(--modal-dur) var(--modal-ease) both; }
+.t-modal-content { animation: t-modal-content-in var(--modal-dur) var(--modal-ease) both; }
+
+/* ── Page side-by-side ──────────────────────────────────────────── */
+.t-page-slide { position: relative; }
+.t-page-slide .t-page[data-page-id="1"] { --t-page-from-x: calc(var(--page-slide-distance) * -1); }
+.t-page-slide .t-page[data-page-id="2"] { --t-page-from-x: var(--page-slide-distance); }
+.t-page-slide .t-page {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--t-page-from-x, 0px) * var(--page-exit-enabled)));
+  filter: blur(calc(var(--page-blur) * var(--page-exit-enabled)));
+  transition:
+    opacity var(--page-fade-dur) var(--page-fade-ease),
+    transform var(--page-slide-dur) var(--page-slide-ease),
+    filter var(--page-slide-dur) var(--page-slide-ease);
+  will-change: opacity, transform, filter;
+}
+.t-page-slide[data-page="1"] .t-page[data-page-id="1"],
+.t-page-slide[data-page="2"] .t-page[data-page-id="2"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+  filter: blur(0);
+  transition-delay: var(--page-stagger);
+}
+
+/* Entrada da rota no painel, reutilizando os tokens de Page side-by-side. */
+@keyframes t-route-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-slide-distance));
+    filter: blur(var(--page-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+.t-route-page {
+  /* backwards evita deixar transform/filter aplicados depois da entrada,
+     o que criaria um containing block para elementos fixed. */
+  animation: t-route-slide-in var(--page-slide-dur) var(--page-slide-ease) backwards;
+}
+
+@keyframes t-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--modal-distance) * -1));
+    filter: blur(var(--modal-blur));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+.t-toast {
+  animation: t-toast-in var(--modal-dur) var(--modal-ease) both;
+}
+
+/* ── Skeleton loader and reveal ─────────────────────────────────── */
+.t-skel { position: relative; display: grid; min-width: 0; }
+.t-skel-skeleton,
+.t-skel-content {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.t-skel:not(.is-revealed) .t-skel-content { pointer-events: none; }
+.t-skel.is-revealed .t-skel-skeleton { pointer-events: none; }
+.t-skel-skeleton {
+  z-index: 1;
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+}
+.t-skel-content {
+  z-index: 2;
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+}
+.t-skel.is-revealed .t-skel-skeleton { opacity: 0; filter: blur(var(--reveal-blur)); }
+.t-skel.is-revealed .t-skel-content { opacity: 1; filter: blur(0); }
+.t-skel.is-resetting .t-skel-skeleton,
+.t-skel.is-resetting .t-skel-content { transition: none !important; }
+.t-skel-skeleton.is-pulsing > * {
+  animation: t-skel-pulse var(--pulse-dur) ease-in-out var(--pulse-count);
+}
+@keyframes t-skel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: var(--pulse-min); }
+}
+
+/* ── File dropzone ──────────────────────────────────────────────── */
+.t-dropzone {
+  height: 132px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition:
+    border-color var(--dropzone-dur) ease,
+    background-color var(--dropzone-dur) ease,
+    scale var(--dropzone-dur) var(--dropzone-ease);
+}
+.t-dropzone[data-drag-over] {
+  border-color: #17181c;
+  background: rgba(0, 0, 0, 0.04);
+  scale: var(--dropzone-scale);
+}
+.t-dropzone-icon {
+  display: grid;
+  place-items: center;
+  transition: translate var(--dropzone-dur) var(--dropzone-ease);
+}
+.t-dropzone[data-drag-over] .t-dropzone-icon {
+  translate: 0 calc(var(--dropzone-lift) * -1);
+}
+.t-dropzone-files { position: relative; height: 50px; margin: -3px; }
+.t-dropzone-file { position: absolute; inset: 0; padding: 3px; overflow: hidden; }
+.t-dropzone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 3px rgba(0, 0, 0, 0.04);
+  transition:
+    opacity var(--dropzone-row-in) var(--dropzone-ease),
+    translate var(--dropzone-row-in) var(--dropzone-ease);
+}
+.t-dropzone-file[data-state="closed"] .t-dropzone-row {
+  opacity: 0;
+  translate: 0 calc(var(--dropzone-row-distance) * -1);
+  transition:
+    opacity var(--dropzone-row-out) ease-out,
+    translate var(--dropzone-row-out) ease-out;
+}
+.t-dropzone-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.t-dropzone-bar {
+  height: 3px;
+  border-radius: 3px;
+  background: #e8e8ea;
+  overflow: hidden;
+  transition:
+    opacity var(--dropzone-swap) ease,
+    height var(--dropzone-swap) var(--dropzone-ease),
+    margin-top var(--dropzone-swap) var(--dropzone-ease);
+}
+.t-dropzone-bar i {
+  display: block;
+  height: 100%;
+  background: #17181c;
+  transform-origin: left;
+  scale: 0 1;
+}
+.t-dropzone-file[data-done] .t-dropzone-bar { opacity: 0; height: 0; margin-top: -5px; }
+.t-dropzone-status { position: relative; width: 18px; height: 18px; flex: none; }
+.t-dropzone-status > * {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity var(--dropzone-swap) ease-in-out,
+    scale var(--dropzone-swap) ease-in-out,
+    filter var(--dropzone-swap) ease-in-out;
+}
+.t-dropzone-pct { font-size: 9.5px; font-variant-numeric: tabular-nums; }
+.t-dropzone-status .t-dropzone-check { opacity: 0; scale: 0.5; filter: blur(2px); }
+.t-dropzone-file[data-done] .t-dropzone-check { opacity: 1; scale: 1; filter: blur(0); }
+.t-dropzone-file[data-done] .t-dropzone-pct { opacity: 0; scale: 0.5; filter: blur(2px); }
+
+/* ── Dropdown menu ──────────────────────────────────────────────── */
+.t-dropdown {
+  transform-origin: top left;
+  transform: scale(var(--dropdown-pre-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dropdown-open-dur) var(--dropdown-ease),
+    opacity var(--dropdown-open-dur) var(--dropdown-ease);
+  will-change: transform, opacity;
+}
+.t-dropdown[data-origin="top-right"] { transform-origin: top right; }
+.t-dropdown[data-origin="top-center"] { transform-origin: top center; }
+.t-dropdown[data-origin="bottom-left"] { transform-origin: bottom left; }
+.t-dropdown[data-origin="bottom-center"] { transform-origin: bottom center; }
+.t-dropdown[data-origin="bottom-right"] { transform-origin: bottom right; }
+.t-dropdown.is-open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+.t-dropdown.is-closing {
+  transform: scale(var(--dropdown-closing-scale));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--dropdown-close-dur) var(--dropdown-ease),
+    opacity var(--dropdown-close-dur) var(--dropdown-ease);
+}
+
+/* ── Reduced motion ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .t-resize,
+  .t-modal-backdrop,
+  .t-modal-card,
+  .t-modal-content,
+  .t-page-slide .t-page,
+  .t-route-page,
+  .t-toast,
+  .t-skel-skeleton,
+  .t-skel-content,
+  .t-dropdown {
+    transition: none !important;
+    animation: none !important;
+  }
+  .t-skel-skeleton.is-pulsing > * { animation: none !important; }
+  .t-dropzone,
+  .t-dropzone-icon,
+  .t-dropzone-row,
+  .t-dropzone-bar,
+  .t-dropzone-status > * {
+    transition-property: opacity, border-color, background-color !important;
+  }
+  .t-dropzone[data-drag-over] { scale: 1; }
+  .t-dropzone[data-drag-over] .t-dropzone-icon,
+  .t-dropzone-file[data-state="closed"] .t-dropzone-row { translate: none; }
+}
