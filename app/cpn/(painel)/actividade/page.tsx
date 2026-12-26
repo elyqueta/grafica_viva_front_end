@@ -57,6 +57,29 @@ function descreverActividade(action: string): { titulo: string; detalhe: string 
       return { titulo: 'Estado do orçamento actualizado', detalhe: bruto ? `Actualizou o orçamento: ${bruto}.` : 'Actualizou o estado de um orçamento.' };
     case 'ORCAMENTO_APAGAR':
       return { titulo: 'Orçamento apagado', detalhe: bruto ? `Apagou o orçamento: ${bruto}.` : 'Apagou um orçamento.' };
+    case 'CONTEUDO_ARTIGO_CRIADO':
+    case 'CONTEUDO_ARTIGO_ACTUALIZADO':
+    case 'CONTEUDO_ARTIGO_APAGADO':
+    case 'CONTEUDO_PROJETO_CRIADO':
+    case 'CONTEUDO_PROJETO_ACTUALIZADO':
+    case 'CONTEUDO_PROJETO_APAGADO':
+    case 'CONTEUDO_SERVICO_CRIADO':
+    case 'CONTEUDO_SERVICO_ACTUALIZADO':
+    case 'CONTEUDO_SERVICO_APAGADO':
+    case 'CONTEUDO_PARCEIRO_CRIADO':
+    case 'CONTEUDO_PARCEIRO_ACTUALIZADO':
+    case 'CONTEUDO_PARCEIRO_APAGADO': {
+      const acao = prefixo.toLowerCase().includes('criado') ? 'Criou'
+        : prefixo.toLowerCase().includes('actualizado') ? 'Actualizou' : 'Apagou';
+      const tipo = prefixo.includes('ARTIGO') ? 'artigo'
+        : prefixo.includes('PROJETO') ? 'projecto'
+        : prefixo.includes('SERVICO') ? 'serviço' : 'parceiro';
+      const nome = bruto.split(':').slice(1).join(':').trim() || bruto.split(':')[0];
+      return {
+        titulo: `${tipo.charAt(0).toUpperCase() + tipo.slice(1)} ${acao.toLowerCase()}`,
+        detalhe: nome ? `${acao} o ${tipo} "${nome}".` : `${acao} um ${tipo}.`,
+      };
+    }
     default:
       return {
         titulo: prefixo.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()),
@@ -76,7 +99,8 @@ function formatarData(valor: string): string {
 }
 
 export default function ActividadePage() {
-  const { fetchProtegido } = usePainelAuth();
+  const { fetchProtegido, papel } = usePainelAuth();
+  const eEditor = papel === 'EDITOR';
   const [items, setItems] = useState<Item[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -105,13 +129,13 @@ export default function ActividadePage() {
     <div>
       <p className="text-xs font-semibold tracking-widest text-black/40">[actividade]</p>
       <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Actividade</h1>
-      <p className="mt-2 text-sm text-black/60">Registo de acções no painel.</p>
+      <p className="mt-2 text-sm text-black/60">{eEditor ? 'Registo das alterações que fez aos conteúdos do site.' : 'Registo de acções no painel.'}</p>
       <div className="mt-8">
         <RevelacaoPainel pronto={!loading} variante="lista">
           {erro ? (
             <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: carregar }} />
           ) : items.length === 0 ? (
-            <EstadoMensagem variante="info" titulo="Sem actividade" mensagem="Ainda não há registos de actividade." layout="centro" />
+            <EstadoMensagem variante="info" titulo="Sem actividade" mensagem={eEditor ? 'Ainda não editou nenhum conteúdo.' : 'Ainda não há registos de actividade.'} layout="centro" />
           ) : (
             <div className="rounded-sm border border-black/10 bg-white">
               <ul className="divide-y divide-black/5">

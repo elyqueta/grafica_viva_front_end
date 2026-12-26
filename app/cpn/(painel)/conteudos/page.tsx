@@ -1,86 +1,275 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CheckCircle2, FileText, FolderKanban, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import Image from 'next/image';
+import { AlertCircle, BriefcaseBusiness, CheckCircle2, FileText, FolderKanban, Handshake, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
+import { UploadImagens } from '../../components/UploadImagens';
 import { usePainelAuth } from '../../lib/PainelAuthContext';
 import { lerResposta } from '../../lib/api';
 
 type Artigo = { id: string; slug: string; titulo: string; tituloEn?: string | null; resumo: string; resumoEn?: string | null; data: string; dataEn?: string | null; imagem: string; categoria: string; categoriaEn?: string | null; corpo: string[]; corpoEn?: string[] | null; galeria: string[]; publicado: boolean };
 type Projeto = { id: string; slug: string; cliente: string; titulo: string; tituloEn?: string | null; imagem: string; categoria: string; categoriaEn?: string | null; servicoId?: string | null; objectivo: string; objectivoEn?: string | null; solucao: string[]; solucaoEn?: string[] | null; galeria: string[]; publicado: boolean };
+type Servico = { id: string; slug: string; numero: string; titulo: string; tituloEn?: string | null; categoria: string; categoriaEn?: string | null; descricao: string; descricaoEn?: string | null; itens: string[]; itensEn?: string[] | null; acento: string; imagem: string; href: string; needTitle: string; needTitleEn?: string | null; needCategory: string; needCategoryEn?: string | null; serviceTitle: string; serviceTitleEn?: string | null; subtitulo: string; publicado: boolean };
+type Parceiro = { id: string; slug: string; nome: string; logo: string; url: string; categoria: string; categoriaEn?: string | null; descricao: string; descricaoEn?: string | null; contactEmail: string; contactPhone: string; publicado: boolean };
+type Tab = 'artigos' | 'projetos' | 'servicos' | 'parceiros';
+type Confirmar = { tipo: Tab; id: string; titulo: string };
 
-const artigoVazio = (): Artigo => ({ id: '', slug: '', titulo: '', tituloEn: '', resumo: '', resumoEn: '', data: '', dataEn: '', imagem: '', categoria: '', categoriaEn: '', corpo: [''], corpoEn: [], galeria: [''], publicado: true });
+const acentos = ['bg-violet-500', 'bg-sky-500', 'bg-rose-500', 'bg-pink-400', 'bg-orange-500', 'bg-amber-500'];
+
+const artigoVazio = (): Artigo => ({ id: '', slug: '', titulo: '', tituloEn: '', resumo: '', resumoEn: '', data: hojeIso(), dataEn: dataCurta(hojeIso(), 'en'), imagem: '', categoria: '', categoriaEn: '', corpo: [''], corpoEn: [], galeria: [''], publicado: true });
 const projetoVazio = (): Projeto => ({ id: '', slug: '', cliente: '', titulo: '', tituloEn: '', imagem: '', categoria: '', categoriaEn: '', servicoId: '', objectivo: '', objectivoEn: '', solucao: [''], solucaoEn: [], galeria: [''], publicado: true });
+const servicoVazio = (numero: string): Servico => ({ id: '', slug: '', numero, titulo: '', tituloEn: '', categoria: '', categoriaEn: '', descricao: '', descricaoEn: '', itens: [''], itensEn: [], acento: 'bg-violet-500', imagem: '', href: '', needTitle: '', needTitleEn: '', needCategory: '', needCategoryEn: '', serviceTitle: '', serviceTitleEn: '', subtitulo: '', publicado: true });
+const parceiroVazio = (): Parceiro => ({ id: '', slug: '', nome: '', logo: '', url: '', categoria: '', categoriaEn: '', descricao: '', descricaoEn: '', contactEmail: '', contactPhone: '', publicado: true });
 
 function linhas(v: string) { return v.split('\n').map((s) => s.trim()).filter(Boolean); }
 function texto(v?: string[] | null) { return (v ?? []).join('\n'); }
 
+function slugificar(v: string) {
+  return v
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+const MESES_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MESES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function dataCurta(iso: string, idioma: 'pt' | 'en'): string {
+  const [ano, mes] = iso.split('-').map(Number);
+  if (!ano || !mes || mes < 1 || mes > 12) return '';
+  return `${(idioma === 'pt' ? MESES_PT : MESES_EN)[mes - 1]} ${ano}`;
+}
+
+function hojeIso(): string {
+  const agora = new Date();
+  return `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+}
+
+function dataParaCalendario(valor: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor;
+  const [mes, ano] = valor.trim().toLowerCase().split(/\s+/);
+  const idx = MESES_PT.indexOf(mes.replace(/\./g, ''));
+  if (idx >= 0 && /^\d{4}$/.test(ano ?? '')) return `${ano}-${String(idx + 1).padStart(2, '0')}-01`;
+  return hojeIso();
+}
+
+function validarUrl(v: string) {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function validarSlug(slug: string): string | null {
+  return slugificar(slug) !== slug.trim() ? 'O slug deve usar apenas letras sem acento, números e hífen.' : null;
+}
+
+function validarArtigo(a: Artigo): string | null {
+  return validarSlug(a.slug)
+    || (!a.titulo.trim() ? 'Indique o título do artigo.' : null)
+    || (!a.resumo.trim() ? 'Indique o resumo do artigo.' : null)
+    || (!a.data.trim() ? 'Indique a data do artigo.' : null)
+    || (!a.categoria.trim() ? 'Indique a categoria do artigo.' : null)
+    || (!a.imagem.trim() || !validarUrl(a.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null)
+    || (a.corpo.filter(Boolean).length === 0 ? 'Escreva pelo menos um parágrafo no corpo.' : null);
+}
+
+function validarProjeto(p: Projeto): string | null {
+  return validarSlug(p.slug)
+    || (!p.cliente.trim() ? 'Indique o cliente do projecto.' : null)
+    || (!p.titulo.trim() ? 'Indique o título do projecto.' : null)
+    || (!p.categoria.trim() ? 'Indique a categoria do projecto.' : null)
+    || (!p.imagem.trim() || !validarUrl(p.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null)
+    || (!p.objectivo.trim() ? 'Indique o objectivo do projecto.' : null)
+    || (p.solucao.filter(Boolean).length === 0 ? 'Descreva pelo menos um ponto da solução.' : null);
+}
+
+function validarServico(s: Servico): string | null {
+  return validarSlug(s.slug)
+    || (!s.numero.trim() ? 'Indique o número do serviço.' : null)
+    || (!s.titulo.trim() ? 'Indique o título do serviço.' : null)
+    || (!s.categoria.trim() ? 'Indique a categoria do serviço.' : null)
+    || (!s.descricao.trim() ? 'Indique a descrição do serviço.' : null)
+    || (s.itens.filter(Boolean).length === 0 ? 'Indique pelo menos um item do serviço.' : null)
+    || (!s.imagem.trim() || !validarUrl(s.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null)
+    || (!s.needTitle.trim() ? 'Indique o título da secção de necessidades.' : null)
+    || (!s.needCategory.trim() ? 'Indique a categoria da secção de necessidades.' : null)
+    || (!s.serviceTitle.trim() ? 'Indique o título da secção de serviço.' : null)
+    || (!s.subtitulo.trim() ? 'Indique o subtítulo do serviço.' : null);
+}
+
+function validarParceiro(p: Parceiro): string | null {
+  return validarSlug(p.slug)
+    || (!p.nome.trim() ? 'Indique o nome do parceiro.' : null)
+    || (!p.logo.trim() || !validarUrl(p.logo.trim()) ? 'Indique um URL válido para o logótipo.' : null)
+    || (!p.url.trim() || !validarUrl(p.url.trim()) ? 'Indique um URL válido para o site do parceiro.' : null)
+    || (!p.categoria.trim() ? 'Indique a categoria do parceiro.' : null)
+    || (!p.descricao.trim() ? 'Indique a descrição do parceiro.' : null)
+    || (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contactEmail.trim()) ? 'Indique um email de contacto válido.' : null)
+    || (p.contactPhone.trim().length < 5 ? 'Indique o telefone de contacto.' : null);
+}
+
+function PrevisaoImagem({ url, alt }: { url: string; alt: string }) {
+  if (!url.trim() || !validarUrl(url.trim())) return null;
+  return (
+    <div className="relative mt-2 h-28 w-full overflow-hidden rounded-sm border border-black/10 bg-amber-50">
+      <Image src={url.trim()} alt={alt} fill sizes="(max-width: 640px) 100vw, 480px" unoptimized className="object-cover" />
+    </div>
+  );
+}
+
+function Campo({ label, obrigatorio, filhos }: { label: string; obrigatorio?: boolean; filhos: React.ReactNode }) {
+  return <label className="block"><span className="text-xs font-semibold text-black/55">{label}{obrigatorio ? ' *' : ''}</span><div className="mt-1">{filhos}</div></label>;
+}
+
+const inputCls = 'w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600';
+
 export default function ConteudosPage() {
   const { fetchProtegido } = usePainelAuth();
-  const [tab, setTab] = useState<'artigos' | 'projetos'>('artigos');
+  const [tab, setTab] = useState<Tab>('artigos');
   const [artigos, setArtigos] = useState<Artigo[]>([]);
   const [projetos, setProjetos] = useState<Projeto[]>([]);
+  const [servicos, setServicos] = useState<Servico[]>([]);
+  const [parceiros, setParceiros] = useState<Parceiro[]>([]);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const [aGuardar, setAGuardar] = useState(false);
-  const [aApagar, setAApagar] = useState<string | null>(null);
+  const [erroFormulario, setErroFormulario] = useState<string | null>(null);
+  const [confirmar, setConfirmar] = useState<Confirmar | null>(null);
+  const [aApagar, setAApagar] = useState(false);
   const [editarArtigo, setEditarArtigo] = useState<Artigo | null>(null);
   const [editarProjeto, setEditarProjeto] = useState<Projeto | null>(null);
+  const [editarServico, setEditarServico] = useState<Servico | null>(null);
+  const [editarParceiro, setEditarParceiro] = useState<Parceiro | null>(null);
 
   async function carregar() {
     setLoading(true); setErro(null);
     try {
-      const [aRes, pRes] = await Promise.all([fetchProtegido('/api/v1/conteudos/artigos'), fetchProtegido('/api/v1/conteudos/projetos')]);
-      if (!aRes || !pRes) return;
-      const a = await lerResposta<{ dados: Artigo[] }>(aRes);
-      const p = await lerResposta<{ dados: Projeto[] }>(pRes);
+      const [aRes, pRes, sRes, paRes] = await Promise.all([
+        fetchProtegido('/api/v1/conteudos/artigos'),
+        fetchProtegido('/api/v1/conteudos/projetos'),
+        fetchProtegido('/api/v1/conteudos/servicos'),
+        fetchProtegido('/api/v1/conteudos/parceiros'),
+      ]);
+      if (!aRes || !pRes || !sRes || !paRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok) throw new Error('erro');
+      const [a, p, s, pa] = await Promise.all([
+        lerResposta<{ dados: Artigo[] }>(aRes),
+        lerResposta<{ dados: Projeto[] }>(pRes),
+        lerResposta<{ dados: Servico[] }>(sRes),
+        lerResposta<{ dados: Parceiro[] }>(paRes),
+      ]);
       setArtigos(a.dados ?? []);
       setProjetos(p.dados ?? []);
+      setServicos(s.dados ?? []);
+      setParceiros(pa.dados ?? []);
     } catch { setErro('Não foi possível carregar os conteúdos.'); }
     finally { setLoading(false); }
   }
   useEffect(() => { void carregar(); }, []);
 
-  async function guardarArtigo() {
-    if (!editarArtigo) return;
+  function abrirArtigo(a: Artigo | null) {
+    setErroFormulario(null);
+    setEditarArtigo(a ? { ...a, corpo: Array.isArray(a.corpo) ? a.corpo : [], corpoEn: Array.isArray(a.corpoEn) ? a.corpoEn : [], galeria: Array.isArray(a.galeria) ? a.galeria : [] } : artigoVazio());
+  }
+  function abrirProjeto(p: Projeto | null) {
+    setErroFormulario(null);
+    setEditarProjeto(p ? { ...p, solucao: Array.isArray(p.solucao) ? p.solucao : [], solucaoEn: Array.isArray(p.solucaoEn) ? p.solucaoEn : [], galeria: Array.isArray(p.galeria) ? p.galeria : [] } : projetoVazio());
+  }
+  function abrirServico(s: Servico | null) {
+    setErroFormulario(null);
+    const numero = String(servicos.length + 1).padStart(2, '0');
+    setEditarServico(s ? { ...s, itens: Array.isArray(s.itens) ? s.itens : [], itensEn: Array.isArray(s.itensEn) ? s.itensEn : [] } : servicoVazio(numero));
+  }
+  function abrirParceiro(p: Parceiro | null) {
+    setErroFormulario(null);
+    setEditarParceiro(p ? { ...p } : parceiroVazio());
+  }
+
+  async function guardar(tipo: Tab) {
+    const mapa = {
+      artigos: { estado: editarArtigo, validar: validarArtigo, titulo: 'Artigo' },
+      projetos: { estado: editarProjeto, validar: validarProjeto, titulo: 'Projecto' },
+      servicos: { estado: editarServico, validar: validarServico, titulo: 'Serviço' },
+      parceiros: { estado: editarParceiro, validar: validarParceiro, titulo: 'Parceiro' },
+    } as const;
+    const actual = mapa[tipo];
+    const valor = actual.estado as { id: string } | null;
+    if (!valor) return;
+    const invalido = (actual.validar as (v: unknown) => string | null)(valor);
+    if (invalido) { setErroFormulario(invalido); return; }
+    setErroFormulario(null);
     setAGuardar(true);
     try {
-      const novo = !editarArtigo.id;
-      const url = novo ? '/api/v1/conteudos/artigos' : `/api/v1/conteudos/artigos/${editarArtigo.id}`;
-      await lerResposta(await fetchProtegido(url, { method: novo ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...editarArtigo, tituloEn: editarArtigo.tituloEn || undefined, resumoEn: editarArtigo.resumoEn || undefined, dataEn: editarArtigo.dataEn || undefined, categoriaEn: editarArtigo.categoriaEn || undefined, corpoEn: editarArtigo.corpoEn?.length ? editarArtigo.corpoEn : undefined, galeria: editarArtigo.galeria }) }));
-      setEditarArtigo(null); await carregar(); setFeedback({ ok: true, msg: novo ? 'Artigo criado com sucesso.' : 'Artigo actualizado com sucesso.' });
-    } catch (e) { setFeedback({ ok: false, msg: e instanceof Error ? e.message : 'Não foi possível guardar o artigo.' }); }
+      const novo = !valor.id;
+      const url = novo ? `/api/v1/conteudos/${tipo}` : `/api/v1/conteudos/${tipo}/${valor.id}`;
+      const corpo = limparCampos(tipo, valor);
+      await lerResposta(await fetchProtegido(url, { method: novo ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }));
+      setEditarArtigo(null); setEditarProjeto(null); setEditarServico(null); setEditarParceiro(null);
+      await carregar();
+      setFeedback({ ok: true, msg: novo ? `${actual.titulo} criado com sucesso.` : `${actual.titulo} actualizado com sucesso.` });
+    } catch (e) { setErroFormulario(e instanceof Error ? e.message : `Não foi possível guardar o ${actual.titulo.toLowerCase()}.`); }
     finally { setAGuardar(false); }
   }
 
-  async function apagarArtigo(id: string) {
-    setAApagar(id);
-    try { await lerResposta(await fetchProtegido(`/api/v1/conteudos/artigos/${id}`, { method: 'DELETE' })); await carregar(); setFeedback({ ok: true, msg: 'Artigo apagado.' }); }
-    catch (e) { setFeedback({ ok: false, msg: e instanceof Error ? e.message : 'Não foi possível apagar.' }); }
-    finally { setAApagar(null); }
+  function limparCampos(tipo: Tab, valor: Record<string, unknown>) {
+    const copia = { ...valor };
+    delete copia.id;
+    for (const chave of Object.keys(copia)) {
+      if (copia[chave] === '' || copia[chave] === undefined) delete copia[chave];
+    }
+    if (tipo === 'artigos') {
+      copia.corpoEn = (copia.corpoEn as string[])?.length ? copia.corpoEn : undefined;
+      if (!copia.corpoEn) delete copia.corpoEn;
+    }
+    if (tipo === 'projetos') {
+      copia.solucaoEn = (copia.solucaoEn as string[])?.length ? copia.solucaoEn : undefined;
+      if (!copia.solucaoEn) delete copia.solucaoEn;
+      if (!copia.servicoId) delete copia.servicoId;
+    }
+    if (tipo === 'servicos') {
+      copia.itensEn = (copia.itensEn as string[])?.length ? copia.itensEn : undefined;
+      if (!copia.itensEn) delete copia.itensEn;
+      if (!copia.href) copia.href = `/servicos/${String(copia.slug)}`;
+    }
+    return copia;
   }
 
-  async function guardarProjeto() {
-    if (!editarProjeto) return;
-    setAGuardar(true);
+  async function apagar() {
+    if (!confirmar) return;
+    setAApagar(true);
     try {
-      const novo = !editarProjeto.id;
-      const url = novo ? '/api/v1/conteudos/projetos' : `/api/v1/conteudos/projetos/${editarProjeto.id}`;
-      await lerResposta(await fetchProtegido(url, { method: novo ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...editarProjeto, tituloEn: editarProjeto.tituloEn || undefined, categoriaEn: editarProjeto.categoriaEn || undefined, servicoId: editarProjeto.servicoId || undefined, objectivoEn: editarProjeto.objectivoEn || undefined, solucaoEn: editarProjeto.solucaoEn?.length ? editarProjeto.solucaoEn : undefined, galeria: editarProjeto.galeria }) }));
-      setEditarProjeto(null); await carregar(); setFeedback({ ok: true, msg: novo ? 'Projecto criado com sucesso.' : 'Projecto actualizado com sucesso.' });
-    } catch (e) { setFeedback({ ok: false, msg: e instanceof Error ? e.message : 'Não foi possível guardar o projecto.' }); }
-    finally { setAGuardar(false); }
+      await lerResposta(await fetchProtegido(`/api/v1/conteudos/${confirmar.tipo}/${confirmar.id}`, { method: 'DELETE' }));
+      setConfirmar(null);
+      await carregar();
+      const nomes = { artigos: 'Artigo', projetos: 'Projecto', servicos: 'Serviço', parceiros: 'Parceiro' };
+      setFeedback({ ok: true, msg: `${nomes[confirmar.tipo]} apagado.` });
+    } catch (e) {
+      setConfirmar(null);
+      setFeedback({ ok: false, msg: e instanceof Error ? e.message : 'Não foi possível apagar.' });
+    } finally { setAApagar(false); }
   }
 
-  async function apagarProjeto(id: string) {
-    setAApagar(id);
-    try { await lerResposta(await fetchProtegido(`/api/v1/conteudos/projetos/${id}`, { method: 'DELETE' })); await carregar(); setFeedback({ ok: true, msg: 'Projecto apagado.' }); }
-    catch (e) { setFeedback({ ok: false, msg: e instanceof Error ? e.message : 'Não foi possível apagar.' }); }
-    finally { setAApagar(null); }
-  }
+  const tabs: { id: Tab; label: string; icone: React.ReactNode }[] = [
+    { id: 'artigos', label: 'Artigos', icone: <FileText className="h-4 w-4" aria-hidden="true" /> },
+    { id: 'projetos', label: 'Projectos', icone: <FolderKanban className="h-4 w-4" aria-hidden="true" /> },
+    { id: 'servicos', label: 'Serviços', icone: <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" /> },
+    { id: 'parceiros', label: 'Parceiros', icone: <Handshake className="h-4 w-4" aria-hidden="true" /> },
+  ];
+  const nomeNovo = { artigos: 'Novo artigo', projetos: 'Novo projecto', servicos: 'Novo serviço', parceiros: 'Novo parceiro' };
+  const vazio = {
+    artigos: { titulo: 'Sem artigos', mensagem: 'Crie o primeiro artigo do blog.' },
+    projetos: { titulo: 'Sem projectos', mensagem: 'Crie o primeiro projecto do portfólio.' },
+    servicos: { titulo: 'Sem serviços', mensagem: 'Crie o primeiro serviço do site.' },
+    parceiros: { titulo: 'Sem parceiros', mensagem: 'Crie o primeiro parceiro do site.' },
+  };
 
   return (
     <div>
@@ -88,22 +277,33 @@ export default function ConteudosPage() {
         <div>
           <p className="text-xs font-semibold tracking-widest text-black/40">[conteúdos]</p>
           <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Conteúdos do site</h1>
-          <p className="mt-2 text-sm text-black/60">Gerir artigos do blog e projectos do portfólio.</p>
+          <p className="mt-2 text-sm text-black/60">Gerir artigos, projectos, serviços e parceiros.</p>
         </div>
-        <button type="button" onClick={() => (tab === 'artigos' ? setEditarArtigo(artigoVazio()) : setEditarProjeto(projetoVazio()))} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
-          <Plus className="h-4 w-4" aria-hidden="true" /> {tab === 'artigos' ? 'Novo artigo' : 'Novo projecto'}
+        <button type="button" onClick={() => ({ artigos: abrirArtigo, projetos: abrirProjeto, servicos: abrirServico, parceiros: abrirParceiro })[tab](null)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
+          <Plus className="h-4 w-4" aria-hidden="true" /> {nomeNovo[tab]}
         </button>
       </div>
 
-      <div className="mt-6 flex gap-2">
-        <button type="button" onClick={() => setTab('artigos')} className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === 'artigos' ? 'bg-rose-600 text-white' : 'border border-black/15 text-black/70 hover:bg-black/5'}`}><FileText className="h-4 w-4" aria-hidden="true" /> Artigos</button>
-        <button type="button" onClick={() => setTab('projetos')} className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === 'projetos' ? 'bg-rose-600 text-white' : 'border border-black/15 text-black/70 hover:bg-black/5'}`}><FolderKanban className="h-4 w-4" aria-hidden="true" /> Projectos</button>
+      <div className="mt-6 flex flex-wrap gap-2">
+        {tabs.map((item) => (
+          <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === item.id ? 'bg-rose-600 text-white' : 'border border-black/15 text-black/70 hover:bg-black/5'}`}>{item.icone} {item.label}</button>
+        ))}
       </div>
 
       {feedback && (
-        <ModalAcao titulo={feedback.ok ? 'Acção concluída' : 'Não foi possível concluir'} descricao={feedback.ok ? 'A alteração foi guardada.' : 'Verifique a mensagem abaixo.'} icone={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />} onFechar={() => setFeedback(null)}>
+        <ModalAcao titulo={feedback.ok ? 'Acção concluída' : 'Não foi possível concluir'} descricao={feedback.ok ? 'A alteração foi guardada.' : 'Verifique a mensagem abaixo.'} icone={feedback.ok ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <AlertCircle className="h-5 w-5" aria-hidden="true" />} onFechar={() => setFeedback(null)}>
           <EstadoMensagem variante={feedback.ok ? 'sucesso' : 'erro'} titulo={feedback.ok ? 'Tudo certo' : 'Ocorreu um problema'} mensagem={feedback.msg} />
           <div className="mt-6 flex justify-end"><button type="button" onClick={() => setFeedback(null)} className="cursor-pointer rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Fechar</button></div>
+        </ModalAcao>
+      )}
+
+      {confirmar && (
+        <ModalAcao titulo={`Apagar ${confirmar.tipo === 'artigos' ? 'artigo' : confirmar.tipo === 'projetos' ? 'projecto' : confirmar.tipo === 'servicos' ? 'serviço' : 'parceiro'}`} descricao="Esta acção não pode ser anulada." icone={<Trash2 className="h-5 w-5" aria-hidden="true" />} onFechar={() => setConfirmar(null)}>
+          <p className="text-sm text-black/70">Confirmas a remoção de <span className="font-semibold text-black">{confirmar.titulo}</span>?</p>
+          <div className="mt-6 flex justify-end gap-3">
+            <button type="button" onClick={() => setConfirmar(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
+            <button type="button" onClick={() => void apagar()} disabled={aApagar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aApagar && <Loader2 className="h-4 w-4 animate-spin" />} {aApagar ? 'A apagar...' : 'Apagar'}</button>
+          </div>
         </ModalAcao>
       )}
 
@@ -111,106 +311,182 @@ export default function ConteudosPage() {
         <RevelacaoPainel pronto={!loading} variante="tabela">
           {erro ? (
             <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar() }} />
-          ) : tab === 'artigos' ? (
-            artigos.length === 0 ? <EstadoMensagem variante="info" titulo="Sem artigos" mensagem="Crie o primeiro artigo do blog." layout="centro" /> : (
+          ) : (() => {
+            const lista = { artigos, projetos, servicos, parceiros }[tab];
+            const colunas: Record<Tab, string[]> = {
+              artigos: ['Título', 'Categoria', 'Estado'],
+              projetos: ['Cliente', 'Título', 'Estado'],
+              servicos: ['Número', 'Título', 'Estado'],
+              parceiros: ['Nome', 'Categoria', 'Estado'],
+            };
+            const celulas: Record<Tab, (item: never) => { titulo: string; confirma: string; extras: string[]; publicado: boolean }> = {
+              artigos: (a: Artigo) => ({ titulo: a.titulo, confirma: a.titulo, extras: [a.titulo, a.categoria], publicado: a.publicado }),
+              projetos: (p: Projeto) => ({ titulo: p.titulo, confirma: `${p.cliente}: ${p.titulo}`, extras: [p.cliente, p.titulo], publicado: p.publicado }),
+              servicos: (s: Servico) => ({ titulo: s.titulo, confirma: s.titulo, extras: [s.numero, s.titulo], publicado: s.publicado }),
+              parceiros: (p: Parceiro) => ({ titulo: p.nome, confirma: p.nome, extras: [p.nome, p.categoria], publicado: p.publicado }),
+            };
+            if (lista.length === 0) return <EstadoMensagem variante="info" titulo={vazio[tab].titulo} mensagem={vazio[tab].mensagem} layout="centro" />;
+            return (
               <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
                 <table className="min-w-full text-left text-sm">
-                  <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr><th className="whitespace-nowrap px-4 py-3 font-semibold">Título</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Categoria</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Estado</th><th className="px-4 py-3"></th></tr></thead>
+                  <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr>{colunas[tab].map((c) => <th key={c} className="whitespace-nowrap px-4 py-3 font-semibold">{c}</th>)}<th className="px-4 py-3"></th></tr></thead>
                   <tbody>
-                    {artigos.map((a) => (
-                      <tr key={a.id} className="border-b border-black/5 last:border-0">
-                        <td className="whitespace-nowrap px-4 py-3 font-medium text-black">{a.titulo}</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-black/70">{a.categoria}</td>
-                        <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${a.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{a.publicado ? 'Publicado' : 'Rascunho'}</span></td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <div className="flex justify-end gap-2">
-                            <button type="button" onClick={() => setEditarArtigo({ ...a, corpo: Array.isArray(a.corpo) ? a.corpo : [], corpoEn: Array.isArray(a.corpoEn) ? a.corpoEn : [], galeria: Array.isArray(a.galeria) ? a.galeria : [] })} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>
-                            <button type="button" onClick={() => void apagarArtigo(a.id)} disabled={aApagar === a.id} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-60"><Trash2 className="h-3.5 w-3.5" /> {aApagar === a.id ? '...' : 'Apagar'}</button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                    {(lista as unknown[]).map((item) => {
+                      const info = (celulas[tab] as (v: unknown) => { titulo: string; confirma: string; extras: string[]; publicado: boolean })(item);
+                      const id = (item as { id: string }).id;
+                      return (
+                        <tr key={id} className="border-b border-black/5 last:border-0">
+                          {info.extras.map((valor, i) => <td key={i} className={`whitespace-nowrap px-4 py-3 ${i === 0 ? 'font-medium text-black' : 'text-black/70'}`}>{valor}</td>)}
+                          <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${info.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{info.publicado ? 'Publicado' : 'Rascunho'}</span></td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <div className="flex justify-end gap-2">
+                              {tab === 'artigos' && <button type="button" onClick={() => abrirArtigo(item as Artigo)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              {tab === 'projetos' && <button type="button" onClick={() => abrirProjeto(item as Projeto)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              {tab === 'servicos' && <button type="button" onClick={() => abrirServico(item as Servico)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              {tab === 'parceiros' && <button type="button" onClick={() => abrirParceiro(item as Parceiro)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              <button type="button" onClick={() => setConfirmar({ tipo: tab, id, titulo: info.confirma })} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /> Apagar</button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
-            )
-          ) : (
-            projetos.length === 0 ? <EstadoMensagem variante="info" titulo="Sem projectos" mensagem="Crie o primeiro projecto do portfólio." layout="centro" /> : (
-              <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr><th className="whitespace-nowrap px-4 py-3 font-semibold">Cliente</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Título</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Estado</th><th className="px-4 py-3"></th></tr></thead>
-                  <tbody>
-                    {projetos.map((p) => (
-                      <tr key={p.id} className="border-b border-black/5 last:border-0">
-                        <td className="whitespace-nowrap px-4 py-3 font-medium text-black">{p.cliente}</td>
-                        <td className="whitespace-nowrap px-4 py-3 text-black/70">{p.titulo}</td>
-                        <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${p.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{p.publicado ? 'Publicado' : 'Rascunho'}</span></td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <div className="flex justify-end gap-2">
-                            <button type="button" onClick={() => setEditarProjeto({ ...p, solucao: Array.isArray(p.solucao) ? p.solucao : [], solucaoEn: Array.isArray(p.solucaoEn) ? p.solucaoEn : [], galeria: Array.isArray(p.galeria) ? p.galeria : [] })} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>
-                            <button type="button" onClick={() => void apagarProjeto(p.id)} disabled={aApagar === p.id} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 disabled:opacity-60"><Trash2 className="h-3.5 w-3.5" /> {aApagar === p.id ? '...' : 'Apagar'}</button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )
-          )}
+            );
+          })()}
         </RevelacaoPainel>
       </div>
 
       {editarArtigo && (
-        <ModalAcao titulo={editarArtigo.id ? 'Editar artigo' : 'Novo artigo'} descricao="Preencha os campos do artigo." icone={<FileText className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarArtigo(null)}>
+        <ModalAcao titulo={editarArtigo.id ? 'Editar artigo' : 'Novo artigo'} descricao="Preencha os campos do artigo." icone={<FileText className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarArtigo(null)} largo>
           <div className="grid gap-4 text-sm">
+            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
+            <Campo label="Título" obrigatorio filhos={<input value={editarArtigo.titulo} onChange={(e) => setEditarArtigo({ ...editarArtigo, titulo: e.target.value, slug: editarArtigo.id ? editarArtigo.slug : slugificar(e.target.value) })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="text-xs font-semibold text-black/55">Slug *</span><input value={editarArtigo.slug} onChange={(e) => setEditarArtigo({ ...editarArtigo, slug: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-              <label className="block"><span className="text-xs font-semibold text-black/55">Data *</span><input value={editarArtigo.data} onChange={(e) => setEditarArtigo({ ...editarArtigo, data: e.target.value })} placeholder="jan 2026" className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+              <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarArtigo.slug} readOnly placeholder="titulo-do-artigo" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarArtigo.id && <button type="button" onClick={() => setEditarArtigo({ ...editarArtigo, slug: slugificar(editarArtigo.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+              <Campo label="Data" obrigatorio filhos={<input type="date" value={dataParaCalendario(editarArtigo.data)} onChange={(e) => { if (!e.target.value) return; setEditarArtigo({ ...editarArtigo, data: e.target.value, dataEn: dataCurta(e.target.value, 'en') }); }} className={inputCls} />} />
             </div>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Título *</span><input value={editarArtigo.titulo} onChange={(e) => setEditarArtigo({ ...editarArtigo, titulo: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Título (EN)</span><input value={editarArtigo.tituloEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, tituloEn: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Resumo *</span><textarea value={editarArtigo.resumo} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumo: e.target.value })} rows={2} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Resumo (EN)</span><textarea value={editarArtigo.resumoEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumoEn: e.target.value })} rows={2} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+            <Campo label="Título (EN)" filhos={<input value={editarArtigo.tituloEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, tituloEn: e.target.value })} className={inputCls} />} />
+            <Campo label="Resumo" obrigatorio filhos={<textarea value={editarArtigo.resumo} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumo: e.target.value })} rows={2} className={inputCls} />} />
+            <Campo label="Resumo (EN)" filhos={<textarea value={editarArtigo.resumoEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumoEn: e.target.value })} rows={2} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="text-xs font-semibold text-black/55">Categoria *</span><input value={editarArtigo.categoria} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoria: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-              <label className="block"><span className="text-xs font-semibold text-black/55">Categoria (EN)</span><input value={editarArtigo.categoriaEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoriaEn: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+              <Campo label="Categoria" obrigatorio filhos={<input value={editarArtigo.categoria} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoria: e.target.value })} className={inputCls} />} />
+              <Campo label="Categoria (EN)" filhos={<input value={editarArtigo.categoriaEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Imagem (URL) *</span><input value={editarArtigo.imagem} onChange={(e) => setEditarArtigo({ ...editarArtigo, imagem: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Corpo (um parágrafo por linha) *</span><textarea value={texto(editarArtigo.corpo)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpo: linhas(e.target.value) })} rows={5} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Corpo (EN, um parágrafo por linha)</span><textarea value={texto(editarArtigo.corpoEn)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpoEn: linhas(e.target.value) })} rows={4} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Galeria (um URL por linha)</span><textarea value={texto(editarArtigo.galeria)} onChange={(e) => setEditarArtigo({ ...editarArtigo, galeria: linhas(e.target.value) })} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+            <Campo label="Imagem principal (URL)" obrigatorio filhos={<input value={editarArtigo.imagem} onChange={(e) => setEditarArtigo({ ...editarArtigo, imagem: e.target.value })} className={inputCls} />} />
+            <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarArtigo((a) => a ? { ...a, imagem: urls[0] } : a)} />
+            <PrevisaoImagem url={editarArtigo.imagem} alt="Pré-visualização da imagem do artigo" />
+            <Campo label="Corpo (um parágrafo por linha)" obrigatorio filhos={<textarea value={texto(editarArtigo.corpo)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpo: linhas(e.target.value) })} rows={5} className={inputCls} />} />
+            <Campo label="Corpo (EN, um parágrafo por linha)" filhos={<textarea value={texto(editarArtigo.corpoEn)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarArtigo.galeria)} onChange={(e) => setEditarArtigo({ ...editarArtigo, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
+            <UploadImagens rotulo="Adicionar imagens à galeria" aoConcluir={(urls) => setEditarArtigo((a) => a ? { ...a, galeria: [...a.galeria.filter(Boolean), ...urls] } : a)} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarArtigo.publicado} onChange={(e) => setEditarArtigo({ ...editarArtigo, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarArtigo(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardarArtigo()} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('artigos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
       )}
 
       {editarProjeto && (
-        <ModalAcao titulo={editarProjeto.id ? 'Editar projecto' : 'Novo projecto'} descricao="Preencha os campos do projecto." icone={<FolderKanban className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarProjeto(null)}>
+        <ModalAcao titulo={editarProjeto.id ? 'Editar projecto' : 'Novo projecto'} descricao="Preencha os campos do projecto." icone={<FolderKanban className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarProjeto(null)} largo>
           <div className="grid gap-4 text-sm">
+            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
+            <Campo label="Cliente" obrigatorio filhos={<input value={editarProjeto.cliente} onChange={(e) => setEditarProjeto({ ...editarProjeto, cliente: e.target.value })} className={inputCls} />} />
+            <Campo label="Título" obrigatorio filhos={<input value={editarProjeto.titulo} onChange={(e) => setEditarProjeto({ ...editarProjeto, titulo: e.target.value, slug: editarProjeto.id || editarProjeto.slug ? editarProjeto.slug : slugificar(e.target.value) })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="text-xs font-semibold text-black/55">Slug *</span><input value={editarProjeto.slug} onChange={(e) => setEditarProjeto({ ...editarProjeto, slug: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-              <label className="block"><span className="text-xs font-semibold text-black/55">Cliente *</span><input value={editarProjeto.cliente} onChange={(e) => setEditarProjeto({ ...editarProjeto, cliente: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+              <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarProjeto.slug} readOnly placeholder="titulo-do-projecto" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarProjeto.id && <button type="button" onClick={() => setEditarProjeto({ ...editarProjeto, slug: slugificar(editarProjeto.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+              <Campo label="Serviço" filhos={<select value={editarProjeto.servicoId ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, servicoId: e.target.value })} className={inputCls}><option value="">Sem serviço associado</option>{servicos.map((s) => <option key={s.id} value={s.slug}>{s.titulo}</option>)}</select>} />
             </div>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Título *</span><input value={editarProjeto.titulo} onChange={(e) => setEditarProjeto({ ...editarProjeto, titulo: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+            <Campo label="Título (EN)" filhos={<input value={editarProjeto.tituloEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, tituloEn: e.target.value })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block"><span className="text-xs font-semibold text-black/55">Categoria *</span><input value={editarProjeto.categoria} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoria: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-              <label className="block"><span className="text-xs font-semibold text-black/55">Imagem (URL) *</span><input value={editarProjeto.imagem} onChange={(e) => setEditarProjeto({ ...editarProjeto, imagem: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+              <Campo label="Categoria" obrigatorio filhos={<input value={editarProjeto.categoria} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoria: e.target.value })} className={inputCls} />} />
+              <Campo label="Categoria (EN)" filhos={<input value={editarProjeto.categoriaEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Título (EN)</span><input value={editarProjeto.tituloEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, tituloEn: e.target.value })} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Objectivo *</span><textarea value={editarProjeto.objectivo} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivo: e.target.value })} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Objectivo (EN)</span><textarea value={editarProjeto.objectivoEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivoEn: e.target.value })} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Solução (um ponto por linha) *</span><textarea value={texto(editarProjeto.solucao)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucao: linhas(e.target.value) })} rows={4} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Solução (EN, um ponto por linha)</span><textarea value={texto(editarProjeto.solucaoEn)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucaoEn: linhas(e.target.value) })} rows={4} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
-            <label className="block"><span className="text-xs font-semibold text-black/55">Galeria (um URL por linha)</span><textarea value={texto(editarProjeto.galeria)} onChange={(e) => setEditarProjeto({ ...editarProjeto, galeria: linhas(e.target.value) })} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" /></label>
+            <Campo label="Imagem principal (URL)" obrigatorio filhos={<input value={editarProjeto.imagem} onChange={(e) => setEditarProjeto({ ...editarProjeto, imagem: e.target.value })} className={inputCls} />} />
+            <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarProjeto((p) => p ? { ...p, imagem: urls[0] } : p)} />
+            <PrevisaoImagem url={editarProjeto.imagem} alt="Pré-visualização da imagem do projecto" />
+            <Campo label="Objectivo" obrigatorio filhos={<textarea value={editarProjeto.objectivo} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivo: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo label="Objectivo (EN)" filhos={<textarea value={editarProjeto.objectivoEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivoEn: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo label="Solução (um ponto por linha)" obrigatorio filhos={<textarea value={texto(editarProjeto.solucao)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucao: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo label="Solução (EN, um ponto por linha)" filhos={<textarea value={texto(editarProjeto.solucaoEn)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucaoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarProjeto.galeria)} onChange={(e) => setEditarProjeto({ ...editarProjeto, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
+            <UploadImagens rotulo="Adicionar imagens à galeria" aoConcluir={(urls) => setEditarProjeto((p) => p ? { ...p, galeria: [...p.galeria.filter(Boolean), ...urls] } : p)} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarProjeto.publicado} onChange={(e) => setEditarProjeto({ ...editarProjeto, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarProjeto(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardarProjeto()} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('projetos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+            </div>
+          </div>
+        </ModalAcao>
+      )}
+
+      {editarServico && (
+        <ModalAcao titulo={editarServico.id ? 'Editar serviço' : 'Novo serviço'} descricao="Preencha os campos do serviço." icone={<BriefcaseBusiness className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarServico(null)} largo>
+          <div className="grid gap-4 text-sm">
+            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo label="Número" obrigatorio filhos={<input value={editarServico.numero} onChange={(e) => setEditarServico({ ...editarServico, numero: e.target.value })} placeholder="01" className={inputCls} />} />
+              <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarServico.slug} readOnly placeholder="nome-do-servico" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarServico.id && <button type="button" onClick={() => setEditarServico({ ...editarServico, slug: slugificar(editarServico.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+            </div>
+            <Campo label="Título" obrigatorio filhos={<input value={editarServico.titulo} onChange={(e) => setEditarServico({ ...editarServico, titulo: e.target.value, slug: editarServico.id || editarServico.slug ? editarServico.slug : slugificar(e.target.value), href: editarServico.id || editarServico.href ? editarServico.href : `/servicos/${slugificar(e.target.value)}` })} className={inputCls} />} />
+            <Campo label="Título (EN)" filhos={<input value={editarServico.tituloEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, tituloEn: e.target.value })} className={inputCls} />} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo label="Categoria" obrigatorio filhos={<input value={editarServico.categoria} onChange={(e) => setEditarServico({ ...editarServico, categoria: e.target.value })} className={inputCls} />} />
+              <Campo label="Categoria (EN)" filhos={<input value={editarServico.categoriaEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, categoriaEn: e.target.value })} className={inputCls} />} />
+            </div>
+            <Campo label="Descrição" obrigatorio filhos={<textarea value={editarServico.descricao} onChange={(e) => setEditarServico({ ...editarServico, descricao: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo label="Descrição (EN)" filhos={<textarea value={editarServico.descricaoEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, descricaoEn: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo label="Itens (um por linha)" obrigatorio filhos={<textarea value={texto(editarServico.itens)} onChange={(e) => setEditarServico({ ...editarServico, itens: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo label="Itens (EN, um por linha)" filhos={<textarea value={texto(editarServico.itensEn)} onChange={(e) => setEditarServico({ ...editarServico, itensEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo label="Cor de acento" filhos={<select value={editarServico.acento} onChange={(e) => setEditarServico({ ...editarServico, acento: e.target.value })} className={inputCls}>{acentos.map((c) => <option key={c} value={c}>{c.replace('bg-', '')}</option>)}</select>} />
+            <Campo label="Imagem (URL)" obrigatorio filhos={<input value={editarServico.imagem} onChange={(e) => setEditarServico({ ...editarServico, imagem: e.target.value })} className={inputCls} />} />
+            <UploadImagens multiplos={false} rotulo="Enviar imagem do serviço" aoConcluir={(urls) => setEditarServico((s) => s ? { ...s, imagem: urls[0] } : s)} />
+            <PrevisaoImagem url={editarServico.imagem} alt="Pré-visualização da imagem do serviço" />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo label="Título da necessidade" obrigatorio filhos={<input value={editarServico.needTitle} onChange={(e) => setEditarServico({ ...editarServico, needTitle: e.target.value })} className={inputCls} />} />
+              <Campo label="Título da necessidade (EN)" filhos={<input value={editarServico.needTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needTitleEn: e.target.value })} className={inputCls} />} />
+              <Campo label="Categoria da necessidade" obrigatorio filhos={<input value={editarServico.needCategory} onChange={(e) => setEditarServico({ ...editarServico, needCategory: e.target.value })} className={inputCls} />} />
+              <Campo label="Categoria da necessidade (EN)" filhos={<input value={editarServico.needCategoryEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needCategoryEn: e.target.value })} className={inputCls} />} />
+              <Campo label="Título da secção de serviço" obrigatorio filhos={<input value={editarServico.serviceTitle} onChange={(e) => setEditarServico({ ...editarServico, serviceTitle: e.target.value })} className={inputCls} />} />
+              <Campo label="Título da secção de serviço (EN)" filhos={<input value={editarServico.serviceTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, serviceTitleEn: e.target.value })} className={inputCls} />} />
+            </div>
+            <Campo label="Subtítulo" obrigatorio filhos={<input value={editarServico.subtitulo} onChange={(e) => setEditarServico({ ...editarServico, subtitulo: e.target.value })} className={inputCls} />} />
+            <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarServico.publicado} onChange={(e) => setEditarServico({ ...editarServico, publicado: e.target.checked })} /> Publicado no site</label>
+            <div className="flex justify-end gap-3 pt-2">
+              <button type="button" onClick={() => setEditarServico(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
+              <button type="button" onClick={() => void guardar('servicos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+            </div>
+          </div>
+        </ModalAcao>
+      )}
+
+      {editarParceiro && (
+        <ModalAcao titulo={editarParceiro.id ? 'Editar parceiro' : 'Novo parceiro'} descricao="Preencha os campos do parceiro." icone={<Handshake className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarParceiro(null)} largo>
+          <div className="grid gap-4 text-sm">
+            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
+            <Campo label="Nome" obrigatorio filhos={<input value={editarParceiro.nome} onChange={(e) => setEditarParceiro({ ...editarParceiro, nome: e.target.value, slug: editarParceiro.id || editarParceiro.slug ? editarParceiro.slug : slugificar(e.target.value) })} className={inputCls} />} />
+            <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarParceiro.slug} readOnly placeholder="nome-do-parceiro" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarParceiro.id && <button type="button" onClick={() => setEditarParceiro({ ...editarParceiro, slug: slugificar(editarParceiro.nome) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo label="Categoria" obrigatorio filhos={<input value={editarParceiro.categoria} onChange={(e) => setEditarParceiro({ ...editarParceiro, categoria: e.target.value })} className={inputCls} />} />
+              <Campo label="Categoria (EN)" filhos={<input value={editarParceiro.categoriaEn ?? ''} onChange={(e) => setEditarParceiro({ ...editarParceiro, categoriaEn: e.target.value })} className={inputCls} />} />
+            </div>
+            <Campo label="Descrição" obrigatorio filhos={<textarea value={editarParceiro.descricao} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricao: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo label="Descrição (EN)" filhos={<textarea value={editarParceiro.descricaoEn ?? ''} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricaoEn: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo label="Logótipo (URL)" obrigatorio filhos={<input value={editarParceiro.logo} onChange={(e) => setEditarParceiro({ ...editarParceiro, logo: e.target.value })} className={inputCls} />} />
+            <UploadImagens multiplos={false} rotulo="Enviar logótipo" aoConcluir={(urls) => setEditarParceiro((p) => p ? { ...p, logo: urls[0] } : p)} />
+            <PrevisaoImagem url={editarParceiro.logo} alt="Pré-visualização do logótipo" />
+            <Campo label="Site do parceiro (URL)" obrigatorio filhos={<input value={editarParceiro.url} onChange={(e) => setEditarParceiro({ ...editarParceiro, url: e.target.value })} className={inputCls} />} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo label="Email de contacto" obrigatorio filhos={<input type="email" value={editarParceiro.contactEmail} onChange={(e) => setEditarParceiro({ ...editarParceiro, contactEmail: e.target.value })} className={inputCls} />} />
+              <Campo label="Telefone de contacto" obrigatorio filhos={<input value={editarParceiro.contactPhone} onChange={(e) => setEditarParceiro({ ...editarParceiro, contactPhone: e.target.value })} className={inputCls} />} />
+            </div>
+            <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarParceiro.publicado} onChange={(e) => setEditarParceiro({ ...editarParceiro, publicado: e.target.checked })} /> Publicado no site</label>
+            <div className="flex justify-end gap-3 pt-2">
+              <button type="button" onClick={() => setEditarParceiro(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
+              <button type="button" onClick={() => void guardar('parceiros')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>

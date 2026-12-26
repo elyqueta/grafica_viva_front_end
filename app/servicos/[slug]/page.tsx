@@ -1,5 +1,4 @@
-import { SERVICES } from '../../data/servicos';
-import { PROJECTS } from '../../data/portfolio';
+import { fetchProjetos, fetchServicos } from '../../lib/cms';
 import ServicoDetailClient from './ServicoDetailClient';
 
 type ServicePageProps = {
@@ -8,15 +7,12 @@ type ServicePageProps = {
   };
 };
 
-export async function generateStaticParams() {
-  return SERVICES.map((service) => ({
-    slug: service.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: ServicePageProps) {
   const { slug } = await params;
-  const service = SERVICES.find((item) => item.slug === slug);
+  const services = await fetchServicos();
+  const service = services.find((item) => item.slug === slug);
 
   if (!service) {
     return {
@@ -39,17 +35,15 @@ export async function generateMetadata({ params }: ServicePageProps) {
 
 export default async function ServicoPage({ params }: ServicePageProps) {
   const { slug } = await params;
-  const service = SERVICES.find((item) => item.slug === slug);
+  const [services, projects] = await Promise.all([fetchServicos(), fetchProjetos()]);
+  const service = services.find((item) => item.slug === slug);
 
   if (!service) {
     return <ServicoDetailClient service={null as any} relatedProjects={[]} relatedServices={[]} notFound />;
   }
 
-  const relatedProjects = PROJECTS.filter(
-    (project) => project.serviceId === service.id,
-  );
-
-  const relatedServices = SERVICES.filter((item) => item.id !== service.id);
+  const relatedProjects = projects.filter((project) => project.serviceId === service.id);
+  const relatedServices = services.filter((item) => item.id !== service.id);
 
   return (
     <ServicoDetailClient

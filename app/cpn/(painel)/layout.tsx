@@ -70,7 +70,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
       </div>
       <div className="flex-1 space-y-1 p-3">
         {[
-          ...links,
+          ...links.filter((l) => sessao.user?.role === 'ADMIN' || l.href !== '/cpn/orcamentos'),
           ...(sessao.user?.role === 'ADMIN'
             ? [{ href: '/cpn/utilizadores', label: 'Utilizadores', icon: Users }]
             : []),
@@ -127,7 +127,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
       {menu && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={() => setMenu(false)} />}
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-black/10 bg-amber-50 transition-transform lg:translate-x-0 ${menu ? 'translate-x-0' : '-translate-x-full'}`}>{Nav}</aside>
       <main className="min-h-screen min-w-0 lg:pl-64">
-        <PainelAuthProvider>
+        <PainelAuthProvider papel={sessao.user?.role}>
           <div className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
             <TransicaoPagina>{children}</TransicaoPagina>
           </div>

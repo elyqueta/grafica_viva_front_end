@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SERVICES, localizeService } from '../../data/servicos';
-import { PROJECTS } from '../../data/portfolio';
+import { SERVICES, localizeService, type ServiceItem } from '../../data/servicos';
+import { PROJECTS, type PortfolioCard } from '../../data/portfolio';
+import { fetchProjetos, fetchServicos } from '../../lib/cms';
 import RelatedProjects from './RelatedProjects';
 import CardArrow from '../CardArrow';
 import { useI18n } from '../../lib/LanguageContext';
@@ -25,7 +26,13 @@ const HEIGHT_PATTERN = [
 export default function ServicosGrid() {
   const sectionRef = useRef<HTMLElement>(null);
   const { t, locale } = useI18n();
-  const services = SERVICES.map((s) => localizeService(s, locale));
+  const [baseServices, setBaseServices] = useState<ServiceItem[]>(SERVICES);
+  const [baseProjects, setBaseProjects] = useState<PortfolioCard[]>(PROJECTS);
+  useEffect(() => {
+    fetchServicos().then(setBaseServices).catch(() => undefined);
+    fetchProjetos().then(setBaseProjects).catch(() => undefined);
+  }, []);
+  const services = baseServices.map((s) => localizeService(s, locale));
 
   useEffect(() => {
     if (!sectionRef.current) return;
@@ -85,7 +92,7 @@ export default function ServicosGrid() {
       >
         {services.map((service, index) => {
           const pattern = index % SPAN_PATTERN.length;
-          const relatedProjects = PROJECTS.filter(
+          const relatedProjects = baseProjects.filter(
             (project) => project.serviceId === service.id,
           );
 

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PARTNERS } from '../../data/partners';
+import { PARTNERS, type Partner } from '../../data/partners';
+import { fetchParceiros } from '../../lib/cms';
 import { useI18n } from '../../lib/LanguageContext';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -18,9 +19,12 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const loopTweenRef = useRef<gsap.core.Tween | null>(null);
   const { t } = useI18n();
+  const [basePartners, setBasePartners] = useState<Partner[]>(PARTNERS);
+
+  useEffect(() => { fetchParceiros().then(setBasePartners).catch(() => undefined); }, []);
 
   useEffect(() => {
-    if (!sectionRef.current || PARTNERS.length === 0) return;
+    if (!sectionRef.current || basePartners.length === 0) return;
 
     const ctx = gsap.context(() => {
       gsap.from('[data-partners-reveal]', {
@@ -48,11 +52,11 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [basePartners]);
 
-  if (PARTNERS.length === 0) return null;
+  if (basePartners.length === 0) return null;
 
-  const loopItems = [...PARTNERS, ...PARTNERS];
+  const loopItems = [...basePartners, ...basePartners];
 
   return (
     <section
@@ -83,7 +87,7 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
 
         <div ref={trackRef} className="flex w-max items-center gap-12 sm:gap-16">
           {loopItems.map((partner, i) => {
-            const isDuplicate = i >= PARTNERS.length;
+            const isDuplicate = i >= basePartners.length;
             return (
               <a
                 key={`${partner.name}-${i}`}

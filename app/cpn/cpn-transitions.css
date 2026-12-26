@@ -264,6 +264,31 @@
 .t-dropzone-file[data-done] .t-dropzone-check { opacity: 1; scale: 1; filter: blur(0); }
 .t-dropzone-file[data-done] .t-dropzone-pct { opacity: 0; scale: 0.5; filter: blur(2px); }
 
+/* Várias linhas independentes (um ficheiro por requisição) */
+.t-dropzone-lista {
+  position: static;
+  height: auto;
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.t-dropzone-lista .t-dropzone-file { position: relative; inset: auto; }
+.t-dropzone-status .t-dropzone-erro {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(2px);
+}
+.t-dropzone-file[data-estado="erro"] .t-dropzone-row {
+  box-shadow: 0 0 0 1px rgba(225, 29, 72, 0.35), 0 2px 3px rgba(225, 29, 72, 0.06);
+}
+.t-dropzone-file[data-estado="erro"] .t-dropzone-erro {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+.t-dropzone-file[data-estado="erro"] .t-dropzone-check { opacity: 0; scale: 0.5; filter: blur(2px); }
+
 /* ── Dropdown menu ──────────────────────────────────────────────── */
 .t-dropdown {
   transform-origin: top left;

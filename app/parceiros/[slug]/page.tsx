@@ -1,4 +1,4 @@
-import { PARTNERS } from '../../data/partners';
+import { fetchParceiros } from '../../lib/cms';
 import PartnerDetailClient from './PartnerDetailClient';
 
 type ParceiroPageProps = {
@@ -7,15 +7,12 @@ type ParceiroPageProps = {
   };
 };
 
-export async function generateStaticParams() {
-  return PARTNERS.map((partner) => ({
-    slug: partner.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: ParceiroPageProps) {
   const { slug } = await params;
-  const partner = PARTNERS.find((item) => item.slug === slug);
+  const partners = await fetchParceiros();
+  const partner = partners.find((item) => item.slug === slug);
 
   if (!partner) {
     return {
@@ -38,7 +35,8 @@ export async function generateMetadata({ params }: ParceiroPageProps) {
 
 export default async function ParceiroPage({ params }: ParceiroPageProps) {
   const { slug } = await params;
-  const partner = PARTNERS.find((item) => item.slug === slug);
+  const partners = await fetchParceiros();
+  const partner = partners.find((item) => item.slug === slug);
   if (!partner) return <PartnerDetailClient partner={null} notFound />;
   return <PartnerDetailClient partner={partner} />;
 }

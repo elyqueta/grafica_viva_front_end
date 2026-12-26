@@ -1,4 +1,4 @@
-import { BLOG_POSTS } from '../../data/blog';
+import { fetchArtigo, fetchArtigos } from '../../lib/cms';
 import BlogDetailClient from './BlogDetailClient';
 
 type BlogPostPageProps = {
@@ -7,15 +7,11 @@ type BlogPostPageProps = {
   };
 };
 
-export async function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({
-    slug: post.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = BLOG_POSTS.find((item) => item.slug === slug);
+  const post = await fetchArtigo(slug);
 
   if (!post) {
     return {
@@ -38,19 +34,20 @@ export async function generateMetadata({ params }: BlogPostPageProps) {
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = BLOG_POSTS.find((item) => item.slug === slug);
-  const currentIndex = BLOG_POSTS.findIndex((item) => item.slug === slug);
-  const previousPost = currentIndex > 0 ? BLOG_POSTS[currentIndex - 1] : null;
-  const nextPost = currentIndex < BLOG_POSTS.length - 1 ? BLOG_POSTS[currentIndex + 1] : null;
+  const posts = await fetchArtigos();
+  const post = posts.find((item) => item.slug === slug);
+  const currentIndex = posts.findIndex((item) => item.slug === slug);
+  const previousPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
+  const nextPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 
   if (!post) {
     return <BlogDetailClient post={null} relatedPosts={[]} previousPost={null} nextPost={null} notFound />;
   }
 
-  const relatedPosts = BLOG_POSTS.filter(
+  const relatedPosts = posts.filter(
     (item) => item.slug !== post.slug && item.category === post.category,
   );
-  const fallbackRelated = BLOG_POSTS.filter(
+  const fallbackRelated = posts.filter(
     (item) => item.slug !== post.slug && !relatedPosts.includes(item),
   );
   const finalRelated = relatedPosts.length > 0 ? relatedPosts.slice(0, 3) : fallbackRelated.slice(0, 3);

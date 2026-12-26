@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SERVICES, localizeService } from '../../data/servicos';
+import { SERVICES, localizeService, type ServiceItem } from '../../data/servicos';
+import { fetchServicos } from '../../lib/cms';
 import CardArrow from '../CardArrow';
 import { useI18n } from '../../lib/LanguageContext';
 
@@ -14,8 +15,10 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Needs() {
   const sectionRef = useRef<HTMLElement>(null);
   const { t, locale } = useI18n();
+  const [baseServices, setBaseServices] = useState<ServiceItem[]>(SERVICES);
+  useEffect(() => { fetchServicos().then(setBaseServices).catch(() => undefined); }, []);
 
-  const needs = SERVICES.map((s) => {
+  const needs = baseServices.map((s) => {
     const service = localizeService(s, locale);
     return {
       slug: service.slug,

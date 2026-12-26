@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
 import MediaReveal from '../components/MediaReveal';
-import { PARTNERS, localizePartner } from '../data/partners';
+import { PARTNERS, localizePartner, type Partner } from '../data/partners';
+import { fetchParceiros } from '../lib/cms';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -14,7 +16,9 @@ const PARCEIROS_HERO_VIDEO = '/videos/parceiros.mp4';
 
 export default function ParceirosPage() {
   const { locale } = useI18n();
-  const partners = PARTNERS.map((p) => localizePartner(p, locale));
+  const [basePartners, setBasePartners] = useState<Partner[]>(PARTNERS);
+  useEffect(() => { fetchParceiros().then(setBasePartners).catch(() => undefined); }, []);
+  const partners = basePartners.map((p) => localizePartner(p, locale));
   const copy = locale === 'en' ? {
     label: '[partners]',
     title: 'Brands that trust Gráfica Viva',

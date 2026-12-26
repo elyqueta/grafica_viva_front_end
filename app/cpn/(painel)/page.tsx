@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { FileText } from 'lucide-react';
 import { EstadoMensagem } from '../components/EstadoMensagem';
 import { RevelacaoPainel } from '../components/EsqueletoPainel';
 import { usePainelAuth } from '../lib/PainelAuthContext';
@@ -72,20 +73,50 @@ function Barras({ dados }: { dados: Contagem['dados'] }) {
   );
 }
 
+type ListaConteudos = { dados: Array<{ publicado: boolean }> };
+type ResumoEditor = { artigos: number; artigosPublicados: number; projectos: number; projectosPublicados: number; servicos: number; parceiros: number };
+
 export default function CpnInicio() {
-  const { fetchProtegido } = usePainelAuth();
+  const { fetchProtegido, papel } = usePainelAuth();
   const [data, setData] = useState<Contagem | null>(null);
+  const [resumo, setResumo] = useState<ResumoEditor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const eEditor = papel === 'EDITOR';
 
   async function carregar() {
     setLoading(true);
     setErro(null);
     try {
-      const res = await fetchProtegido('/api/v1/orcamentos/contagem');
-      if (!res) return;
-      if (!res.ok) throw new Error('erro');
-      setData(await res.json());
+      if (eEditor) {
+        const [aRes, pRes, sRes, paRes] = await Promise.all([
+          fetchProtegido('/api/v1/conteudos/artigos'),
+          fetchProtegido('/api/v1/conteudos/projetos'),
+          fetchProtegido('/api/v1/conteudos/servicos'),
+          fetchProtegido('/api/v1/conteudos/parceiros'),
+        ]);
+        if (!aRes || !pRes || !sRes || !paRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok) throw new Error('erro');
+        const [a, p, s, pa] = await Promise.all([
+          aRes.json() as Promise<ListaConteudos>,
+          pRes.json() as Promise<ListaConteudos>,
+          sRes.json() as Promise<ListaConteudos>,
+          paRes.json() as Promise<ListaConteudos>,
+        ]);
+        const artigos = a.dados ?? [];
+        const projectos = p.dados ?? [];
+        setResumo({
+          artigos: artigos.length,
+          artigosPublicados: artigos.filter((x) => x.publicado).length,
+          projectos: projectos.length,
+          projectosPublicados: projectos.filter((x) => x.publicado).length,
+          servicos: (s.dados ?? []).length,
+          parceiros: (pa.dados ?? []).length,
+        });
+      } else {
+        const res = await fetchProtegido('/api/v1/orcamentos/contagem');
+        if (!res || !res.ok) throw new Error('erro');
+        setData(await res.json());
+      }
     } catch {
       setErro('Não foi possível carregar os dados.');
     } finally {
@@ -93,18 +124,48 @@ export default function CpnInicio() {
     }
   }
 
-  useEffect(() => { void carregar(); }, []);
+  useEffect(() => { void carregar(); }, [eEditor]);
 
   return (
     <div>
       <p className="text-xs font-semibold tracking-widest text-black/40">[início]</p>
       <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Olá</h1>
-      <p className="mt-2 text-sm text-black/60">Resumo da caixa de orçamentos.</p>
+      <p className="mt-2 text-sm text-black/60">{eEditor ? 'Resumo dos conteúdos do site.' : 'Resumo da caixa de orçamentos.'}</p>
 
       <div className="mt-8">
         <RevelacaoPainel pronto={!loading} variante="resumo">
           {erro ? (
             <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: carregar }} />
+          ) : eEditor ? (
+            resumo ? (
+              <div className="space-y-6">
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {([
+                    ['Artigos', resumo.artigos],
+                    ['Artigos publicados', resumo.artigosPublicados],
+                    ['Artigos em rascunho', resumo.artigos - resumo.artigosPublicados],
+                    ['Projectos', resumo.projectos],
+                    ['Projectos publicados', resumo.projectosPublicados],
+                    ['Projectos em rascunho', resumo.projectos - resumo.projectosPublicados],
+                    ['Serviços', resumo.servicos],
+                    ['Parceiros', resumo.parceiros],
+                  ] as const).map(([label, value]) => (
+                    <Link key={label} href="/cpn/conteudos" className="rounded-sm border border-black/10 bg-white p-4 hover:border-rose-600/30">
+                      <p className="text-xs font-semibold tracking-widest text-black/40">{label}</p>
+                      <p className="mt-2 text-3xl font-extrabold text-black">{value}</p>
+                    </Link>
+                  ))}
+                </div>
+                <div className="rounded-sm border border-black/10 bg-white px-6 py-10 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/10 text-rose-600">
+                    <FileText className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <p className="mt-4 text-base font-semibold text-black">Gerir conteúdos do site</p>
+                  <p className="mx-auto mt-2 max-w-md text-sm text-black/60">Cria, edita e publica artigos, projectos, serviços e parceiros do site.</p>
+                  <Link href="/cpn/conteudos" className="mt-6 inline-flex rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Abrir conteúdos</Link>
+                </div>
+              </div>
+            ) : null
           ) : data ? (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">

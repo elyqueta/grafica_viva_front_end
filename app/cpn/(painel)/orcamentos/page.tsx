@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { CheckCircle2, ChevronRight, Download, Loader2, Mail, Search, Trash2, X } from 'lucide-react';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { RevelacaoPainel } from '../../components/EsqueletoPainel';
@@ -24,7 +25,9 @@ function csvEscape(v: string) {
 }
 
 export default function OrcamentosPage() {
-  const { fetchProtegido } = usePainelAuth();
+  const { fetchProtegido, papel } = usePainelAuth();
+  const router = useRouter();
+  const eEditor = papel === 'EDITOR';
   const [items, setItems] = useState<Item[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -63,7 +66,10 @@ export default function OrcamentosPage() {
     finally { setLoading(false); setACarregarMais(false); }
   }
 
-  useEffect(() => { void carregar({ estado: filtroEstado, pesquisa: pesquisaAplicada }); }, [filtroEstado, pesquisaAplicada]);
+  useEffect(() => {
+    if (eEditor) return;
+    void carregar({ estado: filtroEstado, pesquisa: pesquisaAplicada });
+  }, [filtroEstado, pesquisaAplicada, eEditor]);
 
   function aplicarPesquisa(e: React.FormEvent) {
     e.preventDefault();
@@ -116,6 +122,24 @@ export default function OrcamentosPage() {
   }
 
   const temFiltros = !!filtroEstado || !!pesquisaAplicada;
+
+  if (eEditor) {
+    return (
+      <div>
+        <p className="text-xs font-semibold tracking-widest text-black/40">[caixa]</p>
+        <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Pedidos de orçamento</h1>
+        <div className="mt-8">
+          <EstadoMensagem
+            variante="aviso"
+            titulo="Sem permissão"
+            mensagem="Apenas administradores podem gerir orçamentos."
+            layout="centro"
+            acao={{ label: 'Voltar ao início', onClick: () => router.push('/cpn') }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

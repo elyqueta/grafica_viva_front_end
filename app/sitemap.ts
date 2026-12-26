@@ -1,11 +1,8 @@
 import { MetadataRoute } from "next";
-import { SERVICES } from "./data/servicos";
-import { PROJECTS } from "./data/portfolio";
-import { BLOG_POSTS } from "./data/blog";
-import { PARTNERS } from "./data/partners";
+import { fetchArtigos, fetchParceiros, fetchProjetos, fetchServicos } from "./lib/cms";
 import { SITE_URL } from "./lib/constants";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages = [
     "",
     "/servicos",
@@ -18,10 +15,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/parceiros",
   ];
 
-  const servicePaths = SERVICES.map((service) => `/servicos/${service.slug}`);
-  const projectPaths = PROJECTS.map((project) => `/portfolio/${project.slug}`);
-  const blogPaths = BLOG_POSTS.map((post) => `/blog/${post.slug}`);
-  const partnerPaths = PARTNERS.map((partner) => `/parceiros/${partner.slug}`);
+  const [services, projects, posts, partners] = await Promise.all([
+    fetchServicos(),
+    fetchProjetos(),
+    fetchArtigos(),
+    fetchParceiros(),
+  ]);
+
+  const servicePaths = services.map((service) => `/servicos/${service.slug}`);
+  const projectPaths = projects.map((project) => `/portfolio/${project.slug}`);
+  const blogPaths = posts.map((post) => `/blog/${post.slug}`);
+  const partnerPaths = partners.map((partner) => `/parceiros/${partner.slug}`);
 
   const urls = [
     ...staticPages.map((path) => ({

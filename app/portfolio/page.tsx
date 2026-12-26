@@ -1,10 +1,12 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
 import MediaReveal from '../components/MediaReveal';
-import { PROJECTS, localizeProject } from '../data/portfolio';
+import { PROJECTS, localizeProject, type PortfolioCard } from '../data/portfolio';
+import { fetchProjetos } from '../lib/cms';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -14,7 +16,9 @@ const PORTFOLIO_HERO_VIDEO = '/videos/portfolio.mp4';
 
 export default function PortfolioPage() {
   const { t, locale } = useI18n();
-  const projects = PROJECTS.map((p) => localizeProject(p, locale));
+  const [baseProjects, setBaseProjects] = useState<PortfolioCard[]>(PROJECTS);
+  useEffect(() => { fetchProjetos().then(setBaseProjects).catch(() => undefined); }, []);
+  const projects = baseProjects.map((p) => localizeProject(p, locale));
 
   return (
     <PageShell footer={<Footer />}>

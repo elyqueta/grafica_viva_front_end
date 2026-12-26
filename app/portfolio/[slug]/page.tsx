@@ -1,5 +1,5 @@
-import { PROJECTS } from '../../data/portfolio';
 import { SERVICES } from '../../data/servicos';
+import { fetchProjeto, fetchProjetos } from '../../lib/cms';
 import ProjectDetailClient from './ProjectDetailClient';
 
 type ProjectPageProps = {
@@ -8,15 +8,11 @@ type ProjectPageProps = {
   };
 };
 
-export async function generateStaticParams() {
-  return PROJECTS.map((project) => ({
-    slug: project.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = PROJECTS.find((item) => item.slug === slug);
+  const project = await fetchProjeto(slug);
 
   if (!project) {
     return {
@@ -39,7 +35,8 @@ export async function generateMetadata({ params }: ProjectPageProps) {
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = PROJECTS.find((item) => item.slug === slug);
+  const projects = await fetchProjetos();
+  const project = projects.find((item) => item.slug === slug);
   const service = project?.serviceId
     ? SERVICES.find((item) => item.id === project.serviceId)
     : undefined;
@@ -48,11 +45,11 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     return <ProjectDetailClient project={null} relatedProjects={[]} notFound />;
   }
 
-  const relatedProjects = PROJECTS.filter(
+  const relatedProjects = projects.filter(
     (item) => item.slug !== project.slug && item.serviceId === project.serviceId,
   );
 
-  const fallbackRelated = PROJECTS.filter(
+  const fallbackRelated = projects.filter(
     (item) => item.slug !== project.slug && !relatedProjects.includes(item),
   );
 

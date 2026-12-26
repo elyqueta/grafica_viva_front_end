@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { PROJECTS, localizeProject } from '../../data/portfolio';
+import { PROJECTS, localizeProject, type PortfolioCard } from '../../data/portfolio';
+import { fetchProjetos } from '../../lib/cms';
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import AccordionGallery from '../AccordionGallery/AccordionGallery';
 import { useI18n } from '../../lib/LanguageContext';
@@ -9,7 +11,9 @@ import { useI18n } from '../../lib/LanguageContext';
 
 export default function Services() {
   const { t, locale } = useI18n();
-  const items = PROJECTS.slice(0, 5).map((p) => {
+  const [baseProjects, setBaseProjects] = useState<PortfolioCard[]>(PROJECTS);
+  useEffect(() => { fetchProjetos().then(setBaseProjects).catch(() => undefined); }, []);
+  const items = baseProjects.slice(0, 5).map((p) => {
     const project = localizeProject(p, locale);
     return {
       image: project.image,

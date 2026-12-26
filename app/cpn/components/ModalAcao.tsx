@@ -11,12 +11,14 @@ export function ModalAcao({
   icone,
   children,
   onFechar,
+  largo = false,
 }: {
   titulo: string;
   descricao?: string;
   icone: React.ReactNode;
   children: React.ReactNode;
   onFechar: () => void;
+  largo?: boolean;
 }) {
   const [montado, setMontado] = useState(false);
 
@@ -46,8 +48,9 @@ export function ModalAcao({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-acao-titulo"
+      onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}
     >
-      <div className="t-resize t-modal-card max-h-[90vh] w-full max-w-md overflow-y-auto rounded-sm border border-black/10 bg-white p-6 shadow-xl">
+      <div className={`t-resize t-modal-card max-h-[90vh] w-full overflow-y-auto rounded-sm border border-black/10 bg-white p-6 shadow-xl ${largo ? 'max-w-3xl' : 'max-w-md'}`}>
         <div>
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-rose-600/10 text-rose-600">

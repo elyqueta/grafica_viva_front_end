@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { BLOG_POSTS, BLOG_CATEGORIES, localizeBlogPost } from "../data/blog";
+import { BLOG_POSTS, localizeBlogPost, type BlogPost } from "../data/blog";
+import { fetchArtigos } from "../lib/cms";
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
 import PageShell from "../components/homeComponents/PageShell";
@@ -15,8 +16,11 @@ const BLOG_HERO_VIDEO = '/videos/blog.mp4';
 
 export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [basePosts, setBasePosts] = useState<BlogPost[]>(BLOG_POSTS);
   const { t, locale } = useI18n();
-  const posts = BLOG_POSTS.map((p) => localizeBlogPost(p, locale));
+  useEffect(() => { fetchArtigos().then(setBasePosts).catch(() => undefined); }, []);
+  const posts = basePosts.map((p) => localizeBlogPost(p, locale));
+  const categories = Array.from(new Set(basePosts.map((p) => p.category)));
 
   const filteredPosts = activeCategory
     ? posts.filter((post) => post.category === activeCategory)
@@ -55,8 +59,8 @@ export default function BlogPage() {
           >
             {t.pages.blog.all}
           </button>
-          {BLOG_CATEGORIES.map((category) => {
-            const label = locale === 'en' ? (BLOG_POSTS.find((p) => p.category === category)?.categoryEn ?? category) : category;
+          {categories.map((category) => {
+            const label = locale === 'en' ? (basePosts.find((p) => p.category === category)?.categoryEn ?? category) : category;
             return (
             <button
               key={category}
