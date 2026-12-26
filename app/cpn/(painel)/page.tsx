@@ -74,7 +74,7 @@ function Barras({ dados }: { dados: Contagem['dados'] }) {
 }
 
 type ListaConteudos = { dados: Array<{ publicado: boolean }> };
-type ResumoEditor = { artigos: number; artigosPublicados: number; projectos: number; projectosPublicados: number; servicos: number; parceiros: number };
+type ResumoEditor = { artigos: number; artigosPublicados: number; projectos: number; projectosPublicados: number; servicos: number; parceiros: number; textos: number };
 
 export default function CpnInicio() {
   const { fetchProtegido, papel } = usePainelAuth();
@@ -89,18 +89,20 @@ export default function CpnInicio() {
     setErro(null);
     try {
       if (eEditor) {
-        const [aRes, pRes, sRes, paRes] = await Promise.all([
+        const [aRes, pRes, sRes, paRes, tRes] = await Promise.all([
           fetchProtegido('/api/v1/conteudos/artigos'),
           fetchProtegido('/api/v1/conteudos/projetos'),
           fetchProtegido('/api/v1/conteudos/servicos'),
           fetchProtegido('/api/v1/conteudos/parceiros'),
+          fetchProtegido('/api/v1/conteudos/textos'),
         ]);
-        if (!aRes || !pRes || !sRes || !paRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok) throw new Error('erro');
-        const [a, p, s, pa] = await Promise.all([
+        if (!aRes || !pRes || !sRes || !paRes || !tRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok || !tRes.ok) throw new Error('erro');
+        const [a, p, s, pa, t] = await Promise.all([
           aRes.json() as Promise<ListaConteudos>,
           pRes.json() as Promise<ListaConteudos>,
           sRes.json() as Promise<ListaConteudos>,
           paRes.json() as Promise<ListaConteudos>,
+          tRes.json() as Promise<ListaConteudos>,
         ]);
         const artigos = a.dados ?? [];
         const projectos = p.dados ?? [];
@@ -111,6 +113,7 @@ export default function CpnInicio() {
           projectosPublicados: projectos.filter((x) => x.publicado).length,
           servicos: (s.dados ?? []).length,
           parceiros: (pa.dados ?? []).length,
+          textos: (t.dados ?? []).length,
         });
       } else {
         const res = await fetchProtegido('/api/v1/orcamentos/contagem');
@@ -149,6 +152,7 @@ export default function CpnInicio() {
                     ['Projectos em rascunho', resumo.projectos - resumo.projectosPublicados],
                     ['Serviços', resumo.servicos],
                     ['Parceiros', resumo.parceiros],
+                    ['Textos do site', resumo.textos],
                   ] as const).map(([label, value]) => (
                     <Link key={label} href="/cpn/conteudos" className="rounded-sm border border-black/10 bg-white p-4 hover:border-rose-600/30">
                       <p className="text-xs font-semibold tracking-widest text-black/40">{label}</p>
@@ -161,7 +165,7 @@ export default function CpnInicio() {
                     <FileText className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <p className="mt-4 text-base font-semibold text-black">Gerir conteúdos do site</p>
-                  <p className="mx-auto mt-2 max-w-md text-sm text-black/60">Cria, edita e publica artigos, projectos, serviços e parceiros do site.</p>
+                  <p className="mx-auto mt-2 max-w-md text-sm text-black/60">Cria, edita e publica artigos, projectos, serviços, parceiros e textos institucionais do site.</p>
                   <Link href="/cpn/conteudos" className="mt-6 inline-flex rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Abrir conteúdos</Link>
                 </div>
               </div>

@@ -1,8 +1,32 @@
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import type { EstadoCms } from '../components/EstadoConteudo';
 
 export type Locale = 'pt' | 'en';
+
+type TextoApi = { chave: string; texto?: string | null; textoEn?: string | null };
+type Overrides = Record<string, { pt: string; en: string }>;
+
+/** Aplica valores editados no painel sobre o dicionário estático, sem perder chaves inexistentes. */
+function aplicarOverrides<T>(base: T, overrides: Overrides, locale: Locale): T {
+  const copia = JSON.parse(JSON.stringify(base)) as Record<string, unknown>;
+  for (const [chave, valor] of Object.entries(overrides)) {
+    const texto = valor[locale];
+    if (!texto) continue;
+    const partes = chave.split('.');
+    let alvo: Record<string, unknown> = copia;
+    for (let i = 0; i < partes.length - 1; i++) {
+      const proximo = alvo[partes[i]];
+      if (!proximo || typeof proximo !== 'object') { alvo = {}; break; }
+      alvo = proximo as Record<string, unknown>;
+    }
+    if (alvo && typeof alvo === 'object' && typeof alvo[partes[partes.length - 1]] === 'string') {
+      alvo[partes[partes.length - 1]] = texto;
+    }
+  }
+  return copia as T;
+}
 
 type Dictionary = {
   nav: {
@@ -605,6 +629,9 @@ type LanguageContextValue = {
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
   t: Dictionary;
+  texto: (chave: string, reserva?: string) => string;
+  estadoTextos: EstadoCms;
+  recarregarTextos: () => void;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -613,6 +640,9 @@ const STORAGE_KEY = 'gv-lang';
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>('pt');
+  const [overrides, setOverrides] = useState<Overrides>({});
+  const [estadoTextos, setEstadoTextos] = useState<EstadoCms>('carregando');
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -621,6 +651,28 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.lang = stored === 'en' ? 'en' : 'pt-PT';
     }
   }, []);
+
+  useEffect(() => {
+    let activo = true;
+    fetch('/api/v1/publico/conteudos/textos', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('resposta inválida');
+        return (await res.json()) as { dados: TextoApi[] };
+      })
+      .then(({ dados }) => {
+        if (!activo) return;
+        const mapa: Overrides = {};
+        for (const item of dados ?? []) {
+          if (item.chave) mapa[item.chave] = { pt: item.texto ?? '', en: item.textoEn ?? '' };
+        }
+        setOverrides(mapa);
+        setEstadoTextos(Object.keys(mapa).length > 0 ? 'sucesso' : 'vazio');
+      })
+      .catch(() => { if (activo) setEstadoTextos('parcial'); });
+    return () => { activo = false; };
+  }, [tentativa]);
+
+  const recarregarTextos = useCallback(() => setTentativa((n) => n + 1), []);
 
   const setLocale = (next: Locale) => {
     setLocaleState(next);
@@ -632,9 +684,19 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setLocale(locale === 'pt' ? 'en' : 'pt');
   };
 
+  const texto = useCallback((chave: string, reserva = '') => overrides[chave]?.[locale] || reserva, [overrides, locale]);
+
   const value = useMemo(
-    () => ({ locale, setLocale, toggleLocale, t: dictionaries[locale] }),
-    [locale]
+    () => ({
+      locale,
+      setLocale,
+      toggleLocale,
+      t: aplicarOverrides(dictionaries[locale], overrides, locale),
+      texto,
+      estadoTextos,
+      recarregarTextos,
+    }),
+    [locale, overrides, texto, estadoTextos, recarregarTextos]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

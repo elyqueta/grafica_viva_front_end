@@ -68,12 +68,16 @@ function descreverActividade(action: string): { titulo: string; detalhe: string 
     case 'CONTEUDO_SERVICO_APAGADO':
     case 'CONTEUDO_PARCEIRO_CRIADO':
     case 'CONTEUDO_PARCEIRO_ACTUALIZADO':
-    case 'CONTEUDO_PARCEIRO_APAGADO': {
+    case 'CONTEUDO_PARCEIRO_APAGADO':
+    case 'CONTEUDO_TEXTO_CRIADO':
+    case 'CONTEUDO_TEXTO_ACTUALIZADO':
+    case 'CONTEUDO_TEXTO_APAGADO': {
       const acao = prefixo.toLowerCase().includes('criado') ? 'Criou'
         : prefixo.toLowerCase().includes('actualizado') ? 'Actualizou' : 'Apagou';
       const tipo = prefixo.includes('ARTIGO') ? 'artigo'
         : prefixo.includes('PROJETO') ? 'projecto'
-        : prefixo.includes('SERVICO') ? 'serviço' : 'parceiro';
+        : prefixo.includes('SERVICO') ? 'serviço'
+        : prefixo.includes('PARCEIRO') ? 'parceiro' : 'texto';
       const nome = bruto.split(':').slice(1).join(':').trim() || bruto.split(':')[0];
       return {
         titulo: `${tipo.charAt(0).toUpperCase() + tipo.slice(1)} ${acao.toLowerCase()}`,

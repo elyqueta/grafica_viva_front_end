@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { BLOG_POSTS, localizeBlogPost, type BlogPost } from "../data/blog";
 import { fetchArtigos } from "../lib/cms";
+import { useCmsLista } from "../lib/useCms";
+import { AvisoReserva, EstadoConteudo } from "../components/EstadoConteudo";
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
 import PageShell from "../components/homeComponents/PageShell";
@@ -16,9 +18,8 @@ const BLOG_HERO_VIDEO = '/videos/blog.mp4';
 
 export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [basePosts, setBasePosts] = useState<BlogPost[]>(BLOG_POSTS);
   const { t, locale } = useI18n();
-  useEffect(() => { fetchArtigos().then(setBasePosts).catch(() => undefined); }, []);
+  const { estado, dados: basePosts, recarregar } = useCmsLista<BlogPost>(fetchArtigos, BLOG_POSTS);
   const posts = basePosts.map((p) => localizeBlogPost(p, locale));
   const categories = Array.from(new Set(basePosts.map((p) => p.category)));
 
@@ -78,7 +79,13 @@ export default function BlogPage() {
       </section>
 
       <div key={activeCategory ?? 'all'} className="fade-up-soft">
-      {featuredPost && (
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
+        {estado === 'carregando' && <EstadoConteudo estado="carregando" titulo="A carregar artigos" mensagem="Estamos a preparar os artigos do blog." />}
+        {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os artigos" mensagem="Ocorreu um problema ao ligar à base de conteúdos. Tente novamente." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
+        {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há artigos publicados" mensagem="Quando houver artigos no blog, eles vão aparecer aqui." />}
+        {estado === 'parcial' && <AvisoReserva mensagem="Não foi possível ligar ao servidor. Estamos a mostrar os artigos de reserva." />}
+      </div>
+      {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && featuredPost && (
         <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
           <div className="mx-auto max-w-7xl">
             <Link
@@ -113,7 +120,7 @@ export default function BlogPage() {
         </section>
       )}
 
-      {remainingPosts.length > 0 && (
+      {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && remainingPosts.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {remainingPosts.map((post) => (

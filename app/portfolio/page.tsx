@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
 import MediaReveal from '../components/MediaReveal';
 import { PROJECTS, localizeProject, type PortfolioCard } from '../data/portfolio';
 import { fetchProjetos } from '../lib/cms';
+import { useCmsLista } from '../lib/useCms';
+import { AvisoReserva, EstadoConteudo } from '../components/EstadoConteudo';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -16,8 +17,7 @@ const PORTFOLIO_HERO_VIDEO = '/videos/portfolio.mp4';
 
 export default function PortfolioPage() {
   const { t, locale } = useI18n();
-  const [baseProjects, setBaseProjects] = useState<PortfolioCard[]>(PROJECTS);
-  useEffect(() => { fetchProjetos().then(setBaseProjects).catch(() => undefined); }, []);
+  const { estado, dados: baseProjects, recarregar } = useCmsLista<PortfolioCard>(fetchProjetos, PROJECTS);
   const projects = baseProjects.map((p) => localizeProject(p, locale));
 
   return (
@@ -52,6 +52,11 @@ export default function PortfolioPage() {
 
       <section className="relative w-full bg-amber-50 px-6 pt-16 pb-16 lg:px-10 lg:pt-24 lg:pb-24">
         <div className="mx-auto max-w-7xl">
+          {estado === 'carregando' && <EstadoConteudo estado="carregando" titulo="A carregar projectos" mensagem="Estamos a preparar o portfólio." />}
+          {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os projectos" mensagem="Ocorreu um problema ao ligar à base de conteúdos." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
+          {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há projectos publicados" mensagem="Quando houver projectos no portfólio, eles vão aparecer aqui." />}
+          {estado === 'parcial' && <AvisoReserva mensagem="Não foi possível ligar ao servidor. Estamos a mostrar os projectos de reserva." />}
+          {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
               <Link
@@ -78,6 +83,7 @@ export default function PortfolioPage() {
               </Link>
             ))}
           </div>
+          )}
         </div>
       </section>
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { AlertCircle, BriefcaseBusiness, CheckCircle2, FileText, FolderKanban, Handshake, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, BriefcaseBusiness, CheckCircle2, FileText, FolderKanban, Handshake, Loader2, Pencil, Plus, Trash2, Type } from 'lucide-react';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
@@ -14,7 +14,8 @@ type Artigo = { id: string; slug: string; titulo: string; tituloEn?: string | nu
 type Projeto = { id: string; slug: string; cliente: string; titulo: string; tituloEn?: string | null; imagem: string; categoria: string; categoriaEn?: string | null; servicoId?: string | null; objectivo: string; objectivoEn?: string | null; solucao: string[]; solucaoEn?: string[] | null; galeria: string[]; publicado: boolean };
 type Servico = { id: string; slug: string; numero: string; titulo: string; tituloEn?: string | null; categoria: string; categoriaEn?: string | null; descricao: string; descricaoEn?: string | null; itens: string[]; itensEn?: string[] | null; acento: string; imagem: string; href: string; needTitle: string; needTitleEn?: string | null; needCategory: string; needCategoryEn?: string | null; serviceTitle: string; serviceTitleEn?: string | null; subtitulo: string; publicado: boolean };
 type Parceiro = { id: string; slug: string; nome: string; logo: string; url: string; categoria: string; categoriaEn?: string | null; descricao: string; descricaoEn?: string | null; contactEmail: string; contactPhone: string; publicado: boolean };
-type Tab = 'artigos' | 'projetos' | 'servicos' | 'parceiros';
+type TextoPagina = { id: string; chave: string; pagina: string; titulo: string; texto?: string | null; textoEn?: string | null; imagem?: string | null; publicado: boolean };
+type Tab = 'artigos' | 'projetos' | 'servicos' | 'parceiros' | 'textos';
 type Confirmar = { tipo: Tab; id: string; titulo: string };
 
 const acentos = ['bg-violet-500', 'bg-sky-500', 'bg-rose-500', 'bg-pink-400', 'bg-orange-500', 'bg-amber-500'];
@@ -23,6 +24,7 @@ const artigoVazio = (): Artigo => ({ id: '', slug: '', titulo: '', tituloEn: '',
 const projetoVazio = (): Projeto => ({ id: '', slug: '', cliente: '', titulo: '', tituloEn: '', imagem: '', categoria: '', categoriaEn: '', servicoId: '', objectivo: '', objectivoEn: '', solucao: [''], solucaoEn: [], galeria: [''], publicado: true });
 const servicoVazio = (numero: string): Servico => ({ id: '', slug: '', numero, titulo: '', tituloEn: '', categoria: '', categoriaEn: '', descricao: '', descricaoEn: '', itens: [''], itensEn: [], acento: 'bg-violet-500', imagem: '', href: '', needTitle: '', needTitleEn: '', needCategory: '', needCategoryEn: '', serviceTitle: '', serviceTitleEn: '', subtitulo: '', publicado: true });
 const parceiroVazio = (): Parceiro => ({ id: '', slug: '', nome: '', logo: '', url: '', categoria: '', categoriaEn: '', descricao: '', descricaoEn: '', contactEmail: '', contactPhone: '', publicado: true });
+const textoVazio = (): TextoPagina => ({ id: '', chave: '', pagina: 'home', titulo: '', texto: '', textoEn: '', imagem: '', publicado: true });
 
 function linhas(v: string) { return v.split('\n').map((s) => s.trim()).filter(Boolean); }
 function texto(v?: string[] | null) { return (v ?? []).join('\n'); }
@@ -116,6 +118,14 @@ function validarParceiro(p: Parceiro): string | null {
     || (p.contactPhone.trim().length < 5 ? 'Indique o telefone de contacto.' : null);
 }
 
+function validarTexto(t: TextoPagina): string | null {
+  return (!/^[a-z0-9]+(?:\.[a-zA-Z0-9_]+)*$/.test(t.chave.trim()) ? 'A chave deve usar letras sem acento, números e pontos.' : null)
+    || (!t.pagina.trim() ? 'Indique a página.' : null)
+    || (!t.titulo.trim() ? 'Indique um rótulo para o texto.' : null)
+    || (!t.texto?.trim() && !t.textoEn?.trim() ? 'Escreva o texto em português ou em inglês.' : null)
+    || (t.imagem?.trim() && !validarUrl(t.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null);
+}
+
 function PrevisaoImagem({ url, alt }: { url: string; alt: string }) {
   if (!url.trim() || !validarUrl(url.trim())) return null;
   return (
@@ -138,6 +148,9 @@ export default function ConteudosPage() {
   const [projetos, setProjetos] = useState<Projeto[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [parceiros, setParceiros] = useState<Parceiro[]>([]);
+  const [textos, setTextos] = useState<TextoPagina[]>([]);
+  const [pesquisaTexto, setPesquisaTexto] = useState('');
+  const [paginaTexto, setPaginaTexto] = useState('');
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -149,27 +162,31 @@ export default function ConteudosPage() {
   const [editarProjeto, setEditarProjeto] = useState<Projeto | null>(null);
   const [editarServico, setEditarServico] = useState<Servico | null>(null);
   const [editarParceiro, setEditarParceiro] = useState<Parceiro | null>(null);
+  const [editarTexto, setEditarTexto] = useState<TextoPagina | null>(null);
 
   async function carregar() {
     setLoading(true); setErro(null);
     try {
-      const [aRes, pRes, sRes, paRes] = await Promise.all([
+      const [aRes, pRes, sRes, paRes, txRes] = await Promise.all([
         fetchProtegido('/api/v1/conteudos/artigos'),
         fetchProtegido('/api/v1/conteudos/projetos'),
         fetchProtegido('/api/v1/conteudos/servicos'),
         fetchProtegido('/api/v1/conteudos/parceiros'),
+        fetchProtegido('/api/v1/conteudos/textos'),
       ]);
-      if (!aRes || !pRes || !sRes || !paRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok) throw new Error('erro');
-      const [a, p, s, pa] = await Promise.all([
+      if (!aRes || !pRes || !sRes || !paRes || !txRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok || !txRes.ok) throw new Error('erro');
+      const [a, p, s, pa, tx] = await Promise.all([
         lerResposta<{ dados: Artigo[] }>(aRes),
         lerResposta<{ dados: Projeto[] }>(pRes),
         lerResposta<{ dados: Servico[] }>(sRes),
         lerResposta<{ dados: Parceiro[] }>(paRes),
+        lerResposta<{ dados: TextoPagina[] }>(txRes),
       ]);
       setArtigos(a.dados ?? []);
       setProjetos(p.dados ?? []);
       setServicos(s.dados ?? []);
       setParceiros(pa.dados ?? []);
+      setTextos(tx.dados ?? []);
     } catch { setErro('Não foi possível carregar os conteúdos.'); }
     finally { setLoading(false); }
   }
@@ -192,6 +209,10 @@ export default function ConteudosPage() {
     setErroFormulario(null);
     setEditarParceiro(p ? { ...p } : parceiroVazio());
   }
+  function abrirTexto(t: TextoPagina | null) {
+    setErroFormulario(null);
+    setEditarTexto(t ? { ...t, texto: t.texto ?? '', textoEn: t.textoEn ?? '', imagem: t.imagem ?? '' } : textoVazio());
+  }
 
   async function guardar(tipo: Tab) {
     const mapa = {
@@ -199,6 +220,7 @@ export default function ConteudosPage() {
       projetos: { estado: editarProjeto, validar: validarProjeto, titulo: 'Projecto' },
       servicos: { estado: editarServico, validar: validarServico, titulo: 'Serviço' },
       parceiros: { estado: editarParceiro, validar: validarParceiro, titulo: 'Parceiro' },
+      textos: { estado: editarTexto, validar: validarTexto, titulo: 'Texto' },
     } as const;
     const actual = mapa[tipo];
     const valor = actual.estado as { id: string } | null;
@@ -212,7 +234,7 @@ export default function ConteudosPage() {
       const url = novo ? `/api/v1/conteudos/${tipo}` : `/api/v1/conteudos/${tipo}/${valor.id}`;
       const corpo = limparCampos(tipo, valor);
       await lerResposta(await fetchProtegido(url, { method: novo ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }));
-      setEditarArtigo(null); setEditarProjeto(null); setEditarServico(null); setEditarParceiro(null);
+      setEditarArtigo(null); setEditarProjeto(null); setEditarServico(null); setEditarParceiro(null); setEditarTexto(null);
       await carregar();
       setFeedback({ ok: true, msg: novo ? `${actual.titulo} criado com sucesso.` : `${actual.titulo} actualizado com sucesso.` });
     } catch (e) { setErroFormulario(e instanceof Error ? e.message : `Não foi possível guardar o ${actual.titulo.toLowerCase()}.`); }
@@ -239,6 +261,9 @@ export default function ConteudosPage() {
       if (!copia.itensEn) delete copia.itensEn;
       if (!copia.href) copia.href = `/servicos/${String(copia.slug)}`;
     }
+    if (tipo === 'textos') {
+      if (!copia.imagem) delete copia.imagem;
+    }
     return copia;
   }
 
@@ -249,7 +274,7 @@ export default function ConteudosPage() {
       await lerResposta(await fetchProtegido(`/api/v1/conteudos/${confirmar.tipo}/${confirmar.id}`, { method: 'DELETE' }));
       setConfirmar(null);
       await carregar();
-      const nomes = { artigos: 'Artigo', projetos: 'Projecto', servicos: 'Serviço', parceiros: 'Parceiro' };
+      const nomes = { artigos: 'Artigo', projetos: 'Projecto', servicos: 'Serviço', parceiros: 'Parceiro', textos: 'Texto' };
       setFeedback({ ok: true, msg: `${nomes[confirmar.tipo]} apagado.` });
     } catch (e) {
       setConfirmar(null);
@@ -262,13 +287,15 @@ export default function ConteudosPage() {
     { id: 'projetos', label: 'Projectos', icone: <FolderKanban className="h-4 w-4" aria-hidden="true" /> },
     { id: 'servicos', label: 'Serviços', icone: <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" /> },
     { id: 'parceiros', label: 'Parceiros', icone: <Handshake className="h-4 w-4" aria-hidden="true" /> },
+    { id: 'textos', label: 'Textos', icone: <Type className="h-4 w-4" aria-hidden="true" /> },
   ];
-  const nomeNovo = { artigos: 'Novo artigo', projetos: 'Novo projecto', servicos: 'Novo serviço', parceiros: 'Novo parceiro' };
+  const nomeNovo = { artigos: 'Novo artigo', projetos: 'Novo projecto', servicos: 'Novo serviço', parceiros: 'Novo parceiro', textos: 'Novo texto' };
   const vazio = {
     artigos: { titulo: 'Sem artigos', mensagem: 'Crie o primeiro artigo do blog.' },
     projetos: { titulo: 'Sem projectos', mensagem: 'Crie o primeiro projecto do portfólio.' },
     servicos: { titulo: 'Sem serviços', mensagem: 'Crie o primeiro serviço do site.' },
     parceiros: { titulo: 'Sem parceiros', mensagem: 'Crie o primeiro parceiro do site.' },
+    textos: { titulo: 'Sem textos', mensagem: 'Crie ou publique textos institucionais para as páginas do site.' },
   };
 
   return (
@@ -277,9 +304,9 @@ export default function ConteudosPage() {
         <div>
           <p className="text-xs font-semibold tracking-widest text-black/40">[conteúdos]</p>
           <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Conteúdos do site</h1>
-          <p className="mt-2 text-sm text-black/60">Gerir artigos, projectos, serviços e parceiros.</p>
+          <p className="mt-2 text-sm text-black/60">Gerir artigos, projectos, serviços, parceiros e textos institucionais.</p>
         </div>
-        <button type="button" onClick={() => ({ artigos: abrirArtigo, projetos: abrirProjeto, servicos: abrirServico, parceiros: abrirParceiro })[tab](null)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
+        <button type="button" onClick={() => ({ artigos: abrirArtigo, projetos: abrirProjeto, servicos: abrirServico, parceiros: abrirParceiro, textos: abrirTexto })[tab](null)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
           <Plus className="h-4 w-4" aria-hidden="true" /> {nomeNovo[tab]}
         </button>
       </div>
@@ -290,6 +317,22 @@ export default function ConteudosPage() {
         ))}
       </div>
 
+      {tab === 'textos' && !loading && !erro && (
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs font-semibold text-black/55">Pesquisar texto</span>
+            <input value={pesquisaTexto} onChange={(e) => setPesquisaTexto(e.target.value)} placeholder="Chave, página ou conteúdo" className={`${inputCls} mt-1`} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold text-black/55">Filtrar por página</span>
+            <select value={paginaTexto} onChange={(e) => setPaginaTexto(e.target.value)} className={`${inputCls} mt-1`}>
+              <option value="">Todas as páginas</option>
+              {[...new Set(textos.map((t) => t.pagina))].sort().map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
+
       {feedback && (
         <ModalAcao titulo={feedback.ok ? 'Acção concluída' : 'Não foi possível concluir'} descricao={feedback.ok ? 'A alteração foi guardada.' : 'Verifique a mensagem abaixo.'} icone={feedback.ok ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" /> : <AlertCircle className="h-5 w-5" aria-hidden="true" />} onFechar={() => setFeedback(null)}>
           <EstadoMensagem variante={feedback.ok ? 'sucesso' : 'erro'} titulo={feedback.ok ? 'Tudo certo' : 'Ocorreu um problema'} mensagem={feedback.msg} />
@@ -298,7 +341,7 @@ export default function ConteudosPage() {
       )}
 
       {confirmar && (
-        <ModalAcao titulo={`Apagar ${confirmar.tipo === 'artigos' ? 'artigo' : confirmar.tipo === 'projetos' ? 'projecto' : confirmar.tipo === 'servicos' ? 'serviço' : 'parceiro'}`} descricao="Esta acção não pode ser anulada." icone={<Trash2 className="h-5 w-5" aria-hidden="true" />} onFechar={() => setConfirmar(null)}>
+        <ModalAcao titulo={`Apagar ${{ artigos: 'artigo', projetos: 'projecto', servicos: 'serviço', parceiros: 'parceiro', textos: 'texto' }[confirmar.tipo]}`} descricao="Esta acção não pode ser anulada." icone={<Trash2 className="h-5 w-5" aria-hidden="true" />} onFechar={() => setConfirmar(null)}>
           <p className="text-sm text-black/70">Confirmas a remoção de <span className="font-semibold text-black">{confirmar.titulo}</span>?</p>
           <div className="mt-6 flex justify-end gap-3">
             <button type="button" onClick={() => setConfirmar(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
@@ -312,27 +355,58 @@ export default function ConteudosPage() {
           {erro ? (
             <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar() }} />
           ) : (() => {
-            const lista = { artigos, projetos, servicos, parceiros }[tab];
-            const colunas: Record<Tab, string[]> = {
+            if (tab === 'textos') {
+              const q = pesquisaTexto.trim().toLowerCase();
+              const lista = textos.filter((t) => (!paginaTexto || t.pagina === paginaTexto) && (!q || [t.chave, t.pagina, t.titulo, t.texto ?? '', t.textoEn ?? ''].some((v) => v.toLowerCase().includes(q))));
+              if (lista.length === 0) {
+                return <EstadoMensagem variante="info" titulo={textos.length === 0 ? 'Sem textos' : 'Nenhum texto encontrado'} mensagem={textos.length === 0 ? 'Os textos institucionais do site aparecem aqui quando estiverem publicados na base de dados.' : 'Ajuste a pesquisa ou o filtro para encontrar o texto pretendido.'} layout="centro" />;
+              }
+              return (
+                <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
+                  <table className="min-w-full text-left text-sm">
+                    <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr><th className="whitespace-nowrap px-4 py-3 font-semibold">Página</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Chave</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Texto (PT)</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Estado</th><th className="px-4 py-3"></th></tr></thead>
+                    <tbody>
+                      {lista.map((t) => (
+                        <tr key={t.id} className="border-b border-black/5 last:border-0">
+                          <td className="whitespace-nowrap px-4 py-3 text-black/70">{t.pagina}</td>
+                          <td className="whitespace-nowrap px-4 py-3 font-medium text-black">{t.chave}</td>
+                          <td className="max-w-md px-4 py-3 text-black/70"><span className="line-clamp-2">{t.texto || <span className="text-black/35">(sem texto em português)</span>}</span></td>
+                          <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${t.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{t.publicado ? 'Publicado' : 'Rascunho'}</span></td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <div className="flex justify-end gap-2">
+                              <button type="button" onClick={() => abrirTexto(t)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>
+                              <button type="button" onClick={() => setConfirmar({ tipo: 'textos', id: t.id, titulo: t.chave })} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /> Apagar</button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            }
+            const tabConteudo = tab as Exclude<Tab, 'textos'>;
+            const lista = { artigos, projetos, servicos, parceiros }[tabConteudo];
+            const colunas: Record<Exclude<Tab, 'textos'>, string[]> = {
               artigos: ['Título', 'Categoria', 'Estado'],
               projetos: ['Cliente', 'Título', 'Estado'],
               servicos: ['Número', 'Título', 'Estado'],
               parceiros: ['Nome', 'Categoria', 'Estado'],
             };
-            const celulas: Record<Tab, (item: never) => { titulo: string; confirma: string; extras: string[]; publicado: boolean }> = {
+            const celulas: Record<Exclude<Tab, 'textos'>, (item: never) => { titulo: string; confirma: string; extras: string[]; publicado: boolean }> = {
               artigos: (a: Artigo) => ({ titulo: a.titulo, confirma: a.titulo, extras: [a.titulo, a.categoria], publicado: a.publicado }),
               projetos: (p: Projeto) => ({ titulo: p.titulo, confirma: `${p.cliente}: ${p.titulo}`, extras: [p.cliente, p.titulo], publicado: p.publicado }),
               servicos: (s: Servico) => ({ titulo: s.titulo, confirma: s.titulo, extras: [s.numero, s.titulo], publicado: s.publicado }),
               parceiros: (p: Parceiro) => ({ titulo: p.nome, confirma: p.nome, extras: [p.nome, p.categoria], publicado: p.publicado }),
             };
-            if (lista.length === 0) return <EstadoMensagem variante="info" titulo={vazio[tab].titulo} mensagem={vazio[tab].mensagem} layout="centro" />;
+            if ((lista as unknown[]).length === 0) return <EstadoMensagem variante="info" titulo={vazio[tab].titulo} mensagem={vazio[tab].mensagem} layout="centro" />;
             return (
               <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
                 <table className="min-w-full text-left text-sm">
                   <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr>{colunas[tab].map((c) => <th key={c} className="whitespace-nowrap px-4 py-3 font-semibold">{c}</th>)}<th className="px-4 py-3"></th></tr></thead>
                   <tbody>
                     {(lista as unknown[]).map((item) => {
-                      const info = (celulas[tab] as (v: unknown) => { titulo: string; confirma: string; extras: string[]; publicado: boolean })(item);
+                      const info = (celulas[tabConteudo] as (v: unknown) => { titulo: string; confirma: string; extras: string[]; publicado: boolean })(item);
                       const id = (item as { id: string }).id;
                       return (
                         <tr key={id} className="border-b border-black/5 last:border-0">
@@ -340,11 +414,11 @@ export default function ConteudosPage() {
                           <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${info.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{info.publicado ? 'Publicado' : 'Rascunho'}</span></td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <div className="flex justify-end gap-2">
-                              {tab === 'artigos' && <button type="button" onClick={() => abrirArtigo(item as Artigo)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              {tab === 'projetos' && <button type="button" onClick={() => abrirProjeto(item as Projeto)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              {tab === 'servicos' && <button type="button" onClick={() => abrirServico(item as Servico)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              {tab === 'parceiros' && <button type="button" onClick={() => abrirParceiro(item as Parceiro)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              <button type="button" onClick={() => setConfirmar({ tipo: tab, id, titulo: info.confirma })} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /> Apagar</button>
+                              {tabConteudo === 'artigos' && <button type="button" onClick={() => abrirArtigo(item as Artigo)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              {tabConteudo === 'projetos' && <button type="button" onClick={() => abrirProjeto(item as Projeto)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              {tabConteudo === 'servicos' && <button type="button" onClick={() => abrirServico(item as Servico)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              {tabConteudo === 'parceiros' && <button type="button" onClick={() => abrirParceiro(item as Parceiro)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
+                              <button type="button" onClick={() => setConfirmar({ tipo: tabConteudo, id, titulo: info.confirma })} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /> Apagar</button>
                             </div>
                           </td>
                         </tr>
@@ -487,6 +561,29 @@ export default function ConteudosPage() {
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarParceiro(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
               <button type="button" onClick={() => void guardar('parceiros')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+            </div>
+          </div>
+        </ModalAcao>
+      )}
+
+      {editarTexto && (
+        <ModalAcao titulo={editarTexto.id ? 'Editar texto' : 'Novo texto'} descricao="Edite o texto institucional apresentado no site. A chave identifica o local onde o texto é usado." icone={<Type className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarTexto(null)} largo>
+          <div className="grid gap-4 text-sm">
+            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo label="Página" obrigatorio filhos={<input value={editarTexto.pagina} onChange={(e) => setEditarTexto({ ...editarTexto, pagina: e.target.value })} placeholder="home, manifesto, orcamento..." className={inputCls} />} />
+              <Campo label="Chave (identificador)" obrigatorio filhos={<input value={editarTexto.chave} onChange={(e) => setEditarTexto({ ...editarTexto, chave: e.target.value })} placeholder="home.hero.title" className={inputCls} />} />
+            </div>
+            <Campo label="Rótulo interno" obrigatorio filhos={<input value={editarTexto.titulo} onChange={(e) => setEditarTexto({ ...editarTexto, titulo: e.target.value })} placeholder="Título do herói" className={inputCls} />} />
+            <Campo label="Texto (PT)" obrigatorio filhos={<textarea value={editarTexto.texto ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, texto: e.target.value })} rows={5} className={inputCls} />} />
+            <Campo label="Texto (EN)" filhos={<textarea value={editarTexto.textoEn ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, textoEn: e.target.value })} rows={5} className={inputCls} />} />
+            <Campo label="Imagem (URL, opcional)" filhos={<input value={editarTexto.imagem ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, imagem: e.target.value })} className={inputCls} />} />
+            <UploadImagens multiplos={false} rotulo="Enviar imagem (opcional)" aoConcluir={(urls) => setEditarTexto((t) => t ? { ...t, imagem: urls[0] } : t)} />
+            <PrevisaoImagem url={editarTexto.imagem ?? ''} alt="Pré-visualização da imagem do texto" />
+            <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarTexto.publicado} onChange={(e) => setEditarTexto({ ...editarTexto, publicado: e.target.checked })} /> Publicado no site</label>
+            <div className="flex justify-end gap-3 pt-2">
+              <button type="button" onClick={() => setEditarTexto(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
+              <button type="button" onClick={() => void guardar('textos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>

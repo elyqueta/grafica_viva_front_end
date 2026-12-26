@@ -208,3 +208,22 @@ export async function fetchProjeto(slug: string): Promise<PortfolioCard | null> 
   if (dados?.dados) return mapearProjeto(dados.dados);
   return reachable ? null : PROJECTS.find((p) => p.slug === slug) ?? null;
 }
+
+export type TextoPaginaApi = {
+  chave: string;
+  pagina: string;
+  titulo: string;
+  tituloEn?: string | null;
+  subtitulo?: string | null;
+  subtituloEn?: string | null;
+  texto?: string | null;
+  textoEn?: string | null;
+  itens?: string[] | null;
+  itensEn?: string[] | null;
+  imagem?: string | null;
+};
+
+export async function fetchTextos(): Promise<TextoPaginaApi[]> {
+  const { dados } = await getJson<{ dados: TextoPaginaApi[] }>(`${base}/api/v1/publico/conteudos/textos`);
+  return Array.isArray(dados?.dados) ? dados.dados : [];
+}

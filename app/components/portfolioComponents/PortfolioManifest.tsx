@@ -45,7 +45,7 @@ function ManifestSection({
   children,
 }: ManifestSectionProps) {
   const [expanded, setExpanded] = useState(false);
-  const { locale } = useI18n();
+  const { locale, texto } = useI18n();
 
   return (
     <section
@@ -580,6 +580,7 @@ export default function PortfolioManifest() {
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { texto } = useI18n();
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -637,16 +638,16 @@ export default function PortfolioManifest() {
             data-manifest-intro
             className="text-sm font-semibold tracking-widest text-black/40"
           >
-            [manifesto]
+            {texto('manifesto.intro.label', '[manifesto]')}
           </p>
           <p
             data-manifest-intro
             className="mt-8 text-2xl leading-relaxed text-black sm:text-3xl lg:text-4xl"
           >
-            Não vemos o design como decoração. Tiramos o que é desnecessário de uma peça gráfica, de uma frase, de um dia inteiro de trabalho. O que fica não é menos, é mais claro.
+            {texto('manifesto.intro.text', 'Não vemos o design como decoração. Tiramos o que é desnecessário de uma peça gráfica, de uma frase, de um dia inteiro de trabalho. O que fica não é menos, é mais claro.')}
           </p>
           <p data-manifest-intro className="mt-12 text-sm text-black/40">
-            As ideias começam abaixo, desliza
+            {texto('manifesto.intro.scroll', 'As ideias começam abaixo, desliza')}
           </p>
         </div>
       </section>
@@ -673,7 +674,7 @@ export default function PortfolioManifest() {
                         {item.number}
                       </span>
                       <span className="text-sm font-semibold text-black">
-                        {item.title}
+                        {texto(`manifesto.nav.${item.number}`, item.title)}
                       </span>
                     </span>
                   )}
@@ -689,9 +690,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[0] = el;
             }}
-            label="[antes da tinta]"
-            text="          Todo o trabalho começa aqui. Uma folha sem marcas é pura possibilidade, mas também o maior risco: o primeiro traço decide tudo o que vem a seguir."
-            more="          Às vezes a decisão mais difícil de um projecto é não desenhar nada."
+            label={texto('manifesto.01.label', '[antes da tinta]')}
+            text={texto('manifesto.01.text', 'Todo o trabalho começa aqui. Uma folha sem marcas é pura possibilidade, mas também o maior risco: o primeiro traço decide tudo o que vem a seguir.')}
+            more={texto('manifesto.01.more', 'Às vezes a decisão mais difícil de um projecto é não desenhar nada.')}
           >
             <VisualBranco />
           </ManifestSection>
@@ -700,9 +701,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[1] = el;
             }}
-            label="[o rascunho]"
-            text="          Uma ideia nasce dispersa, feita de referências, recortes e notas soltas. O nosso trabalho é dar ordem a esse caos antes de ele chegar à máquina."
-            more="          A máquina só recebe o ficheiro depois de a ideia ganhar forma."
+            label={texto('manifesto.02.label', '[o rascunho]')}
+            text={texto('manifesto.02.text', 'Uma ideia nasce dispersa, feita de referências, recortes e notas soltas. O nosso trabalho é dar ordem a esse caos antes de ele chegar à máquina.')}
+            more={texto('manifesto.02.more', 'A máquina só recebe o ficheiro depois de a ideia ganhar forma.')}
           >
             <VisualEntropia />
           </ManifestSection>
@@ -711,9 +712,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[2] = el;
             }}
-            label="[a tirania dos poucos]"
-            text="          O valor não se reparte de forma igual. Um pequeno grupo de clientes e produtos sustenta quase tudo o resto. Escolher bem esse grupo é o verdadeiro ofício."
-            more="          Por isso preferimos poucos clientes bem tratados a muitos mal servidos."
+            label={texto('manifesto.03.label', '[a tirania dos poucos]')}
+            text={texto('manifesto.03.text', 'O valor não se reparte de forma igual. Um pequeno grupo de clientes e produtos sustenta quase tudo o resto. Escolher bem esse grupo é o verdadeiro ofício.')}
+            more={texto('manifesto.03.more', 'Por isso preferimos poucos clientes bem tratados a muitos mal servidos.')}
           >
             <VisualPareto />
           </ManifestSection>
@@ -722,9 +723,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[3] = el;
             }}
-            label="[o olhar final]"
-            text="          Uma prova de impressão guarda todos os erros e todos os acertos ao mesmo tempo, até alguém a observar. É o nosso olhar treinado que decide o que sai da gráfica."
-            more="          Nenhuma tiragem sai sem essa aprovação final."
+            label={texto('manifesto.04.label', '[o olhar final]')}
+            text={texto('manifesto.04.text', 'Uma prova de impressão guarda todos os erros e todos os acertos ao mesmo tempo, até alguém a observar. É o nosso olhar treinado que decide o que sai da gráfica.')}
+            more={texto('manifesto.04.more', 'Nenhuma tiragem sai sem essa aprovação final.')}
           >
             <VisualObservador />
           </ManifestSection>
@@ -733,9 +734,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[4] = el;
             }}
-            label="[o ofício]"
-            text="          Um lado mede, calcula e verifica margens. O outro lado sente o que funciona visualmente antes de saber explicar porquê. Os dois vivem no mesmo processo."
-            more="          Um bom impresso nunca escolhe só um dos dois lados."
+            label={texto('manifesto.05.label', '[o ofício]')}
+            text={texto('manifesto.05.text', 'Um lado mede, calcula e verifica margens. O outro lado sente o que funciona visualmente antes de saber explicar porquê. Os dois vivem no mesmo processo.')}
+            more={texto('manifesto.05.more', 'Um bom impresso nunca escolhe só um dos dois lados.')}
           >
             <VisualDicotomia />
           </ManifestSection>
@@ -744,9 +745,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[5] = el;
             }}
-            label="[o peso do sim]"
-            text="          Escolher é a arte de subtrair. Cada papel e cada acabamento escolhido fecha a porta a todos os outros. Cinco portas, abre só uma."
-            more="          Por isso perguntamos sempre antes de decidir por ti."
+            label={texto('manifesto.06.label', '[o peso do sim]')}
+            text={texto('manifesto.06.text', 'Escolher é a arte de subtrair. Cada papel e cada acabamento escolhido fecha a porta a todos os outros. Cinco portas, abre só uma.')}
+            more={texto('manifesto.06.more', 'Por isso perguntamos sempre antes de decidir por ti.')}
           >
             <VisualEscolha />
           </ManifestSection>
@@ -755,9 +756,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[6] = el;
             }}
-            label="[o que fica para trás]"
-            text="          Uma folha desperdiçada pesa mais do que uma folha ganha. Por isso conferimos duas vezes antes de qualquer máquina arrancar."
-            more="          Prevenir custa sempre menos do que reimprimir."
+            label={texto('manifesto.07.label', '[o que fica para trás]')}
+            text={texto('manifesto.07.text', 'Uma folha desperdiçada pesa mais do que uma folha ganha. Por isso conferimos duas vezes antes de qualquer máquina arrancar.')}
+            more={texto('manifesto.07.more', 'Prevenir custa sempre menos do que reimprimir.')}
           >
             <VisualPerda />
           </ManifestSection>
@@ -766,9 +767,9 @@ export default function PortfolioManifest() {
             sectionRef={(el) => {
               sectionRefs.current[7] = el;
             }}
-            label="[confiar antes de imprimir]"
-            text="          Confiar não é um sentimento, é uma estratégia. Voltamos a trabalhar com quem cumpre, e recomeçamos sempre sem guardar rancor."
-            more="          Um fornecedor de confiança poupa tempo a toda a gente."
+            label={texto('manifesto.08.label', '[confiar antes de imprimir]')}
+            text={texto('manifesto.08.text', 'Confiar não é um sentimento, é uma estratégia. Voltamos a trabalhar com quem cumpre, e recomeçamos sempre sem guardar rancor.')}
+            more={texto('manifesto.08.more', 'Um fornecedor de confiança poupa tempo a toda a gente.')}
           >
             <VisualConfianca />
           </ManifestSection>
@@ -784,13 +785,13 @@ export default function PortfolioManifest() {
               data-manifest-reveal
               className="text-3xl font-semibold text-black sm:text-4xl"
             >
-              É tudo isto. E é suficiente.
+              {texto('manifesto.final.text', 'É tudo isto. E é suficiente.')}
             </p>
             <p
               data-manifest-reveal
               className="text-base tracking-widest text-black/40"
             >
-              [gráfica viva]
+              {texto('manifesto.final.brand', '[gráfica viva]')}
             </p>
             <a
               data-manifest-reveal
@@ -800,7 +801,7 @@ export default function PortfolioManifest() {
               className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-8 py-4 text-base font-semibold text-white transition-colors hover:bg-rose-700"
             >
               <span className="h-2 w-2 rounded-full bg-white" />
-              Se algo disto falou contigo, fala connosco
+              {texto('manifesto.final.cta', 'Se algo disto falou contigo, fala connosco')}
             </a>
           </section>
         </div>
