@@ -6,15 +6,21 @@ import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useI18n } from '../../lib/LanguageContext';
+import { useEditor } from '../editor/ContentProvider';
+import EditableText from '../editor/EditableText';
+import PlaceholderImagem from '../editor/PlaceholderImagem';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const { t } = useI18n();
+  const editor = useEditor();
+  const modoEmbutido = editor?.modoEmbutido ?? false;
+  const modoEdicao = editor?.modoEdicao ?? false;
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || modoEmbutido) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -75,7 +81,7 @@ export default function About() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [modoEmbutido]);
 
   return (
     <section
@@ -85,12 +91,8 @@ export default function About() {
     >
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-12 lg:items-center lg:justify-between lg:gap-8">
         <div data-about-label className="w-full text-center lg:w-1/4 lg:text-left">
-          <p className="text-xs font-semibold tracking-widest text-black/40">
-            {t.home.about.label}
-          </p>
-          <p className="mt-1 text-sm font-semibold text-black/70">
-            {t.home.about.brand}
-          </p>
+          <EditableText id="home.about.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.about.label}</EditableText>
+          <EditableText id="home.about.brand" as="p" className="mt-1 text-sm font-semibold text-black/70">{t.home.about.brand}</EditableText>
         </div>
 
         <div className='flex flex-col gap-10 lg:items-center lg:flex-row lg:justify-between lg:gap-10'>
@@ -99,24 +101,33 @@ export default function About() {
           data-about-image
           className="w-full shrink-0 sm:w-64 lg:w-110"
           >
-          <div className="overflow-hidden">
-            <Image
-              src="https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&q=80"
-              alt={t.home.about.imageAlt}
-              width={600}
-              height={750}
-              className="h-auto w-full object-cover"
+          <div className="relative overflow-hidden">
+            {(() => {
+              const img = editor?.obterImagem('home.about.image');
+              const url = img && 'url' in img ? (img.url as string | null | undefined) : undefined;
+              const src = url === null ? null : (url || 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&q=80');
+              if (src === null) {
+                return <div className="relative aspect-[4/5] w-full"><PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector('[data-editor-image="home.about.image"]') as HTMLElement | null; if (el) editor?.seleccionar('home.about.image','imagem',el); }} /></div>;
+              }
+              return <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className="h-auto w-full object-cover" />;
+            })()}
+            {modoEdicao && (
+              <button
+                type="button"
+                data-editor-allow="true"
+                data-editor-image="home.about.image"
+                aria-label="Editar imagem"
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar('home.about.image','imagem', e.currentTarget as HTMLElement); }}
+                className="absolute inset-0 cursor-pointer transition-all hover:ring-2 hover:ring-dashed hover:ring-rose-600/70"
+                title="Editar imagem"
               />
+            )}
           </div>
         </div>
 
         <div data-about-text className="w-full lg:w-1/3">
-          <h2 className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">
-            {t.home.about.title}
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-black/70 sm:text-lg">
-            {t.home.about.description}
-          </p>
+          <EditableText id="home.about.title" as="h2" className="text-2xl font-extrabold leading-tight text-black sm:text-3xl" tamanhos={{P:'text-xl sm:text-2xl',M:'text-2xl sm:text-3xl',G:'text-3xl sm:text-4xl'}} classNameTamanho="text-2xl sm:text-3xl">{t.home.about.title}</EditableText>
+          <EditableText id="home.about.description" as="p" className="mt-4 text-base leading-relaxed text-black/70 sm:text-lg" tamanhos={{P:'text-sm sm:text-base',M:'text-base sm:text-lg',G:'text-lg sm:text-xl'}} classNameTamanho="text-base sm:text-lg">{t.home.about.description}</EditableText>
         </div>  
       </div>
     </div>
@@ -128,7 +139,7 @@ export default function About() {
           className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-2.5 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-          {t.home.about.cta}
+          <EditableText id="home.about.cta" as="span" tipo="botao">{t.home.about.cta}</EditableText>
         </Link>
       </div>
     </section>

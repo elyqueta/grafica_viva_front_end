@@ -57,19 +57,20 @@ export default function Preloader() {
   const containerRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
-  const [skip, setSkip] = useState(false);
+  const [skip, setSkip] = useState<boolean | null>(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const hasShown = sessionStorage.getItem('preloaderShown');
-    if (hasShown) {
-      setSkip(true);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('editar') === '1' || sessionStorage.getItem('preloaderShown')) {
       const heroEls = document.querySelectorAll('[data-hero-fade]');
-      heroEls.forEach((el) => {
-        gsap.set(el, { opacity: 1 });
-      });
+      heroEls.forEach((el) => { gsap.set(el, { opacity: 1 }); });
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSkip(true);
       return;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSkip(false);
     document.body.style.overflow = 'hidden';
 
     const ctx = gsap.context(() => {
@@ -175,7 +176,7 @@ export default function Preloader() {
     return () => ctx.revert();
   }, []);
 
-  if (skip || done) return null;
+  if (skip === null || skip || done) return null;
 
   return (
     <div ref={containerRef} className="fixed inset-0 z-100 flex items-center justify-center bg-amber-50">

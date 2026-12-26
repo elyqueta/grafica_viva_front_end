@@ -1,36 +1,33 @@
+import type { Metadata } from 'next';
 import { SERVICES } from '../../data/servicos';
 import { fetchProjeto, fetchProjetos } from '../../lib/cms';
+import { criarMetadata } from '../../lib/seo';
 import ProjectDetailClient from './ProjectDetailClient';
 
 type ProjectPageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: ProjectPageProps) {
+export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = await fetchProjeto(slug);
 
   if (!project) {
-    return {
-      title: 'Projecto | Gráfica Viva',
+    return criarMetadata({
+      title: 'Projecto',
       description: 'Projectos de impressão, branding e digital da Gráfica Viva.',
-    };
+      path: `/portfolio/${slug}`,
+    });
   }
 
-  return {
-    title: `${project.title} | ${project.client} | Gráfica Viva`,
+  return criarMetadata({
+    title: project.title,
     description: project.objective,
-    openGraph: {
-      title: `${project.title} | ${project.client} | Gráfica Viva`,
-      description: project.objective,
-      images: [{ url: project.image }],
-      type: 'article',
-    },
-  };
+    path: `/portfolio/${project.slug}`,
+    image: project.image || '/og.png',
+  });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

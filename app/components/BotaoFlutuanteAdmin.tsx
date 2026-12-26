@@ -10,8 +10,17 @@ export function BotaoFlutuanteAdmin() {
   const [sessao, setSessao] = useState<Sessao>(null);
   const [aberto, setAberto] = useState(false);
   const [aFechar, setAFechar] = useState(false);
+  const [escondido, setEscondido] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   const closeMs = 150;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('editar') === '1') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEscondido(true);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -33,7 +42,7 @@ export function BotaoFlutuanteAdmin() {
   function abrir() { setAFechar(false); setAberto(true); }
   function fechar() { setAberto(false); setAFechar(true); window.setTimeout(() => setAFechar(false), closeMs); }
 
-  if (!sessao?.user) return null;
+  if (escondido || !sessao?.user) return null;
 
   return (
     <div ref={ref} className="fixed bottom-5 right-5 z-[70]">

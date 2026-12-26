@@ -5,6 +5,9 @@ import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useI18n } from '../../lib/LanguageContext';
+import { useEditor } from '../editor/ContentProvider';
+import EditableText from '../editor/EditableText';
+import PlaceholderImagem from '../editor/PlaceholderImagem';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -19,6 +22,9 @@ const REASON_IMAGES = [
 export default function WhyUs() {
   const sectionRef = useRef<HTMLElement>(null);
   const { t } = useI18n();
+  const editor = useEditor();
+  const modoEmbutido = editor?.modoEmbutido ?? false;
+  const modoEdicao = editor?.modoEdicao ?? false;
 
   const reasons = t.home.why.reasons.map((reason, index) => ({
     ...reason,
@@ -26,7 +32,7 @@ export default function WhyUs() {
   }));
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || modoEmbutido) return;
 
     const ctx = gsap.context(() => {
       gsap.from('[data-why-us-reveal]', {
@@ -58,7 +64,7 @@ export default function WhyUs() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [modoEmbutido]);
 
   return (
     <section
@@ -66,37 +72,52 @@ export default function WhyUs() {
       className="relative w-full bg-amber-50 px-6 py-24 lg:px-10 lg:py-32"
     >
       <div className="mx-auto max-w-3xl text-center">
-        <p data-why-us-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          {t.home.why.label}
-        </p>
-        <h2 data-why-us-reveal className="mt-2 text-3xl font-extrabold text-black sm:text-4xl">
-          {t.home.why.title}
-        </h2>
+        <EditableText id="home.why.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.why.label}</EditableText>
+        <EditableText id="home.why.title" as="h2" className="mt-2 text-3xl font-extrabold text-black sm:text-4xl" tamanhos={{P:'text-2xl sm:text-3xl',M:'text-3xl sm:text-4xl',G:'text-4xl sm:text-5xl'}} classNameTamanho="text-3xl sm:text-4xl">{t.home.why.title}</EditableText>
       </div>
 
       <div
         data-why-us-grid
         className="mt-14 grid max-w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-5"
       >
-        {reasons.map((reason) => (
-          <div key={reason.title} data-why-us-card>
+        {reasons.map((reason, index) => {
+          const imgOverride = editor?.obterImagem(`home.why.${index}.image`);
+          const url = imgOverride && 'url' in imgOverride ? (imgOverride.url as string | null | undefined) : undefined;
+          const src = url === null ? null : (url || reason.image);
+          return (
+          <div key={index} data-why-us-card>
             <div className="group relative h-64 w-full overflow-hidden sm:h-72 lg:h-150">
-              <Image
-                src={reason.image}
-                alt={reason.title}
-                fill
-                sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {src === null ? (
+                <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector(`[data-editor-image="home.why.${index}.image"]`) as HTMLElement | null; if (el) editor?.seleccionar(`home.why.${index}.image`,'imagem',el); }} />
+              ) : (
+                <Image
+                  src={src}
+                  alt={reason.title}
+                  fill
+                  sizes="(min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              )}
               <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/25" />
+              {modoEdicao && (
+                <button
+                  type="button"
+                  data-editor-allow="true"
+                  data-editor-image={`home.why.${index}.image`}
+                  aria-label={`Editar imagem ${index + 1}`}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar(`home.why.${index}.image`,'imagem', e.currentTarget as HTMLElement); }}
+                  className="absolute inset-0 z-10 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
+                  title="Editar imagem"
+                />
+              )}
             </div>
 
             <div data-why-us-caption className="px-1 py-4">
-              <p className="text-base font-semibold text-black">{reason.title}</p>
-              <p className="mt-1 text-sm text-black/45">{reason.description}</p>
+              <EditableText id={`home.why.reasons.${index}.title`} as="p" className="text-base font-semibold text-black">{reason.title}</EditableText>
+              <EditableText id={`home.why.reasons.${index}.description`} as="p" className="mt-1 text-sm text-black/45">{reason.description}</EditableText>
             </div>
           </div>
-        ))}
+        ); })}
       </div>
     </section>
   );

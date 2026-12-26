@@ -1,36 +1,33 @@
+import type { Metadata } from 'next';
 import { fetchParceiros } from '../../lib/cms';
+import { criarMetadata } from '../../lib/seo';
 import PartnerDetailClient from './PartnerDetailClient';
 
 type ParceiroPageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: ParceiroPageProps) {
+export async function generateMetadata({ params }: ParceiroPageProps): Promise<Metadata> {
   const { slug } = await params;
   const partners = await fetchParceiros();
   const partner = partners.find((item) => item.slug === slug);
 
   if (!partner) {
-    return {
-      title: 'Parceiro | Gráfica Viva',
+    return criarMetadata({
+      title: 'Parceiro',
       description: 'Parceiros da Gráfica Viva.',
-    };
+      path: `/parceiros/${slug}`,
+    });
   }
 
-  return {
-    title: `${partner.name} | Gráfica Viva`,
+  return criarMetadata({
+    title: partner.name,
     description: partner.description,
-    openGraph: {
-      title: `${partner.name} | Gráfica Viva`,
-      description: partner.description,
-      images: [{ url: partner.logo }],
-      type: 'website',
-    },
-  };
+    path: `/parceiros/${partner.slug}`,
+    image: partner.logo || '/og.png',
+  });
 }
 
 export default async function ParceiroPage({ params }: ParceiroPageProps) {

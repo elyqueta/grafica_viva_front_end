@@ -9,27 +9,36 @@ import { SERVICES, localizeService, type ServiceItem } from '../../data/servicos
 import { fetchServicos } from '../../lib/cms';
 import CardArrow from '../CardArrow';
 import { useI18n } from '../../lib/LanguageContext';
+import { useEditor } from '../editor/ContentProvider';
+import EditableText from '../editor/EditableText';
+import PlaceholderImagem from '../editor/PlaceholderImagem';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Needs() {
   const sectionRef = useRef<HTMLElement>(null);
   const { t, locale } = useI18n();
+  const editor = useEditor();
+  const modoEmbutido = editor?.modoEmbutido ?? false;
+  const modoEdicao = editor?.modoEdicao ?? false;
   const [baseServices, setBaseServices] = useState<ServiceItem[]>(SERVICES);
   useEffect(() => { fetchServicos().then(setBaseServices).catch(() => undefined); }, []);
 
   const needs = baseServices.map((s) => {
     const service = localizeService(s, locale);
+    const override = editor?.obterImagemRegisto('servicos', service.slug, 'imagem');
+    const imagem = override === null ? null : (override || service.image);
     return {
       slug: service.slug,
       category: service.needCategory,
       title: service.needTitle,
-      image: service.image,
+      image: imagem,
+      originalImage: service.image,
     };
   });
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || modoEmbutido) return;
 
     const ctx = gsap.context(() => {
       gsap.from('[data-needs-reveal]', {
@@ -61,7 +70,7 @@ export default function Needs() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [modoEmbutido]);
 
   return (
     <section
@@ -69,15 +78,9 @@ export default function Needs() {
       className="relative w-full bg-amber-50 py-24 lg:px-10 lg:py-32"
     >
       <div className="mx-auto max-w-3xl text-center">
-        <p data-needs-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          {t.home.needs.label}
-        </p>
-        <h2 data-needs-reveal className="mt-2 text-3xl font-extrabold text-black sm:text-4xl">
-          {t.home.needs.title}
-        </h2>
-        <p data-needs-reveal className="mt-4 text-base text-black/60 sm:text-lg">
-          {t.home.needs.subtitle}
-        </p>
+        <EditableText id="home.needs.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.needs.label}</EditableText>
+        <EditableText id="home.needs.title" as="h2" className="mt-2 text-3xl font-extrabold text-black sm:text-4xl" tamanhos={{P:'text-2xl sm:text-3xl',M:'text-3xl sm:text-4xl',G:'text-4xl sm:text-5xl'}} classNameTamanho="text-3xl sm:text-4xl">{t.home.needs.title}</EditableText>
+        <EditableText id="home.needs.subtitle" as="p" className="mt-4 text-base text-black/60 sm:text-lg" tamanhos={{P:'text-sm sm:text-base',M:'text-base sm:text-lg',G:'text-lg sm:text-xl'}} classNameTamanho="text-base sm:text-lg">{t.home.needs.subtitle}</EditableText>
       </div>
 
       <div
@@ -90,15 +93,30 @@ export default function Needs() {
               href="/servicos"
               className="group relative block h-74 w-full overflow-hidden sm:h-72 lg:h-90"
             >
-              <Image
-                src={need.image}
-                alt={need.title}
-                fill
-                sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {need.image ? (
+                <Image
+                  src={need.image}
+                  alt={need.title}
+                  fill
+                  sizes="(min-width: 1024px) 34vw, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              ) : (
+                <PlaceholderImagem modoEdicao={modoEdicao} />
+              )}
 
               <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/25" />
+
+              {modoEdicao && (
+                <button
+                  type="button"
+                  data-editor-allow="true"
+                  aria-label={`Editar imagem de ${need.title}`}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarImagemRegisto('servicos', need.slug, 'imagem', `Serviço › ${need.title}`, e.currentTarget as HTMLElement); }}
+                  className="absolute inset-0 z-20 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
+                  title="Editar imagem"
+                />
+              )}
 
               <CardArrow />
             </Link>

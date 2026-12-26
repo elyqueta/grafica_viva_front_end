@@ -4,11 +4,14 @@ import Navbar from "../../components/NavBar";
 import Footer from "../../components/Footer";
 import PageShell from "../../components/homeComponents/PageShell";
 import { ConsultarHero, ConsultarOrcamento } from "./ConsultarOrcamento";
+import { criarMetadata } from "../../lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = criarMetadata({
   title: "Consultar pedido",
   description: "Consulte o estado do seu pedido de orçamento na Gráfica Viva.",
-};
+  path: "/orcamento/consultar",
+  noIndex: true,
+});
 
 export default function ConsultarOrcamentoPage() {
   return (

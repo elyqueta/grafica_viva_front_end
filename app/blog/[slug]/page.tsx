@@ -1,35 +1,32 @@
+import type { Metadata } from 'next';
 import { fetchArtigo, fetchArtigos } from '../../lib/cms';
+import { criarMetadata } from '../../lib/seo';
 import BlogDetailClient from './BlogDetailClient';
 
 type BlogPostPageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: BlogPostPageProps) {
+export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = await fetchArtigo(slug);
 
   if (!post) {
-    return {
-      title: 'Artigo | Gráfica Viva',
+    return criarMetadata({
+      title: 'Artigo',
       description: 'Artigos sobre impressão, branding e digital da Gráfica Viva.',
-    };
+      path: `/blog/${slug}`,
+    });
   }
 
-  return {
-    title: `${post.title} | Gráfica Viva`,
+  return criarMetadata({
+    title: post.title,
     description: post.excerpt,
-    openGraph: {
-      title: `${post.title} | Gráfica Viva`,
-      description: post.excerpt,
-      images: [{ url: post.image }],
-      type: 'article',
-    },
-  };
+    path: `/blog/${post.slug}`,
+    image: post.image || '/og.png',
+  });
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {

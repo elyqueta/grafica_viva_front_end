@@ -12,6 +12,8 @@ gsap.registerPlugin(Flip);
 
 import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../lib/constants';
 import { useI18n } from '../lib/LanguageContext';
+import { useEditor } from './editor/ContentProvider';
+import EditableText from './editor/EditableText';
 
 const isActiveLink = (linkHref: string, pathname: string) => {
   if (linkHref.startsWith('#')) return false;
@@ -24,6 +26,8 @@ export default function Navbar() {
   const lastScrollRef = useRef(0);
   const pathname = usePathname();
   const { locale, toggleLocale, t } = useI18n();
+  const editor = useEditor();
+  const modoEdicao = editor?.modoEdicao ?? false;
 
   const navLinks = [
     { label: t.nav.home, href: "/" },
@@ -337,8 +341,14 @@ export default function Navbar() {
             href="/"
             id="nav-logo-target"
             className="relative z-10 hidden shrink-0 lg:block"
+            onClick={(e) => {
+              if (modoEdicao) {
+                e.preventDefault();
+                editor?.seleccionar('site.logo', 'imagem', e.currentTarget as HTMLElement);
+              }
+            }}
           >
-            <img src="/logo.png" alt="Gráfica Viva" className="h-20 w-auto" />
+            <img src={(editor?.obterImagem('site.logo')?.url as string) || '/logo.png'} alt="Gráfica Viva" className="h-20 w-auto" />
           </Link>
 
           <button
@@ -394,10 +404,11 @@ export default function Navbar() {
 
             <Link
               href={ORCAMENTO_LINK}
+              onClick={(e) => { if (modoEdicao) e.preventDefault(); }}
               className="flex items-center gap-2 rounded-full bg-rose-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
-              {t.nav.requestQuote}
+              <EditableText id="nav.requestQuote" as="span" tipo="botao">{t.nav.requestQuote}</EditableText>
             </Link>
           </div>
         </nav>

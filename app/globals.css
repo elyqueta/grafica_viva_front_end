@@ -53,6 +53,15 @@ html::-webkit-scrollbar-thumb:hover {
   background-color: rgba(0,0,0,0.42);
 }
 
+@media (max-width: 767px) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 .page-transition {
   animation: page-enter var(--page-slide-dur) var(--page-slide-ease);
 }

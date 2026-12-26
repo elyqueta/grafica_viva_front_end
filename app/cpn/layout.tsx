@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: {
     absolute: 'Gestão',
   },
+  description: null,
+  openGraph: null,
+  twitter: null,
   robots: {
     index: false,
     follow: false,

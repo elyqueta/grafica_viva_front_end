@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
+import { criarMetadata } from '../lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = criarMetadata({
   title: 'Parceiros',
-  description: 'Marcas e parceiros que confiam na Gráfica Viva.',
-  openGraph: {
-    title: 'Parceiros | Gráfica Viva',
-    description: 'Marcas e parceiros que confiam na Gráfica Viva.',
-    type: 'website',
-  },
-};
+  description: 'Conheça as marcas e parceiros que trabalham com a Gráfica Viva.',
+  path: '/parceiros',
+});
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function ParceirosLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

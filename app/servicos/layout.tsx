@@ -1,14 +1,11 @@
 import type { Metadata } from 'next';
+import { criarMetadata } from '../lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = criarMetadata({
   title: 'Serviços',
-  description: 'Serviços de impressão, branding, sinalética, brindes e soluções digitais da Gráfica Viva.',
-  openGraph: {
-    title: 'Serviços | Gráfica Viva',
-    description: 'Serviços de impressão, branding, sinalética, brindes e soluções digitais da Gráfica Viva.',
-    type: 'website',
-  },
-};
+  description: 'Serviços de impressão, branding, design digital e materiais promocionais da Gráfica Viva em Luanda.',
+  path: '/servicos',
+});
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

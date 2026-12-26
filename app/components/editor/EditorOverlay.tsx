@@ -1,0 +1,537 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { X, Upload, Trash2, RotateCcw, ImagePlus } from 'lucide-react';
+import { etiquetaCampo } from './editor-labels';
+import { dictionaries } from '../../lib/LanguageContext';
+import type { CampoImagem, CampoTexto } from '../../lib/editor-types';
+import type { Seleccao, TipoRegistoCms } from './ContentProvider';
+
+function obterOriginalTexto(id: string, dicionario: unknown): string {
+  const partes = id.split('.');
+  let actual: unknown = dicionario;
+  for (const p of partes) {
+    if (!actual || typeof actual !== 'object') return '';
+    actual = (actual as Record<string, unknown>)[p];
+  }
+  return typeof actual === 'string' ? actual : '';
+}
+
+export default function EditorOverlay({ seleccao, aoFechar, obterTexto, actualizarCampo, reporCampo, obterImagem, actualizarCampoImagem, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto }: {
+  seleccao: Seleccao;
+  aoFechar: () => void;
+  obterTexto: (id: string) => CampoTexto | undefined;
+  actualizarCampo: (id: string, valor: CampoTexto) => void;
+  reporCampo: (id: string) => void;
+  obterImagem: (id: string) => CampoImagem | undefined;
+  actualizarCampoImagem: (id: string, valor: CampoImagem) => void;
+  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => string | null | undefined;
+  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => void;
+  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => void;
+}) {
+  if (seleccao.tipo === 'imagem') {
+    return <EditorImagemModal seleccao={seleccao} aoFechar={aoFechar} obterImagem={obterImagem} actualizarCampoImagem={actualizarCampoImagem} reporCampo={reporCampo} />;
+  }
+  if (seleccao.tipo === 'imagem-registo') {
+    return <EditorImagemRegistoModal seleccao={seleccao} aoFechar={aoFechar} obterImagemRegisto={obterImagemRegisto} actualizarImagemRegisto={actualizarImagemRegisto} reporImagemRegisto={reporImagemRegisto} />;
+  }
+  return <EditorTextoModal seleccao={seleccao} aoFechar={aoFechar} obterTexto={obterTexto} actualizarCampo={actualizarCampo} reporCampo={reporCampo} />;
+}
+
+function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, reporCampo }: {
+  seleccao: Seleccao;
+  aoFechar: () => void;
+  obterTexto: (id: string) => CampoTexto | undefined;
+  actualizarCampo: (id: string, valor: CampoTexto) => void;
+  reporCampo: (id: string) => void;
+}) {
+  const dicionarioPt = dictionaries.pt;
+  const dicionarioEn = dictionaries.en;
+  const originalPt = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioPt), [seleccao.id, dicionarioPt]);
+  const originalEn = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioEn), [seleccao.id, dicionarioEn]);
+  const inicial = useMemo(() => obterTexto(seleccao.id), [seleccao.id, obterTexto]);
+  const [pt, setPt] = useState(inicial?.pt ?? originalPt);
+  const [en, setEn] = useState(inicial?.en ?? originalEn);
+  const [tamanho, setTamanho] = useState<'P' | 'M' | 'G' | ''>((inicial?.tamanho as 'P'|'M'|'G') ?? '');
+  const [peso, setPeso] = useState<'normal' | 'negrito' | ''>((inicial?.peso as 'normal'|'negrito') ?? '');
+  const [italico, setItalico] = useState(inicial?.italico ?? false);
+  const snapshotRef = useRef<CampoTexto | undefined>(inicial ? { ...inicial } : undefined);
+  const caixaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') aoFechar(); }
+    function onPointerDown(e: MouseEvent) {
+      const alvo = e.target as Node | null;
+      if (caixaRef.current && alvo && !caixaRef.current.contains(alvo)) aoFechar();
+    }
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('click', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onPointerDown);
+    };
+  }, [aoFechar]);
+
+  if (!seleccao || (seleccao.tipo !== 'texto' && seleccao.tipo !== 'botao')) return null;
+
+  const rect = seleccao.rect;
+  const mobile = window.innerWidth < 640;
+  const larguraModal = mobile ? window.innerWidth : 440;
+  const margem = 12;
+  const espacoDireita = window.innerWidth - (rect.left + rect.width);
+  const espacoEsquerda = rect.left;
+  const abrirDireita = espacoDireita >= (larguraModal + margem) || espacoDireita >= espacoEsquerda;
+  const left = mobile ? 0 : (abrirDireita
+    ? Math.min(window.innerWidth - larguraModal - margem, rect.left + rect.width + margem)
+    : Math.max(margem, rect.left - larguraModal - margem));
+  const maxH = mobile ? Math.floor(window.innerHeight * 0.78) : (window.innerHeight - margem * 2);
+  const top = mobile ? undefined : Math.max(margem, Math.min(window.innerHeight - maxH - margem, rect.top - 20));
+
+  function aplicar(parcial?: Partial<CampoTexto>) {
+    if (!seleccao) return;
+    const actual = obterTexto(seleccao.id) ?? {};
+    const proximo: CampoTexto = {
+      ...actual,
+      pt,
+      en,
+      ...(tamanho ? { tamanho } : {}),
+      ...(peso ? { peso } : {}),
+      italico,
+      ...parcial,
+    };
+    actualizarCampo(seleccao.id, proximo);
+  }
+
+  function cancelar() {
+    if (!seleccao) return;
+    const snap = snapshotRef.current;
+    if (snap) actualizarCampo(seleccao.id, snap);
+    else reporCampo(seleccao.id);
+    aoFechar();
+  }
+
+  function repor() {
+    if (!seleccao) return;
+    reporCampo(seleccao.id);
+    setPt(originalPt);
+    setEn(originalEn);
+    setTamanho('');
+    setPeso('');
+    setItalico(false);
+  }
+
+  // live preview enquanto escreve
+  function onChangePt(v: string) { setPt(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt: v, en, ...(tamanho ? { tamanho } : {}), ...(peso ? { peso } : {}), italico }); }
+  function onChangeEn(v: string) { setEn(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en: v, ...(tamanho ? { tamanho } : {}), ...(peso ? { peso } : {}), italico }); }
+  function onTamanho(v: 'P'|'M'|'G') { setTamanho(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en, tamanho: v, ...(peso ? { peso } : {}), italico }); }
+  function onPeso(v: 'normal'|'negrito') { setPeso(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en, ...(tamanho ? { tamanho } : {}), peso: v, italico }); }
+  function onItalico() { const nv = !italico; setItalico(nv); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en, ...(tamanho ? { tamanho } : {}), ...(peso ? { peso } : {}), italico: nv }); }
+
+  return (
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar texto">
+      <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
+        <div className="flex items-start justify-between gap-3 border-b border-black/10 px-4 py-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/35">Editar texto</p>
+            <p className="mt-1 text-sm font-semibold text-black">{etiquetaCampo(seleccao.id)}</p>
+          </div>
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <label className="block">
+            <span className="text-xs font-semibold text-black/55">Português</span>
+            <textarea data-editor-allow="true" value={pt} onChange={(e) => onChangePt(e.target.value)} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm outline-none focus:border-rose-600" />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold text-black/55">English</span>
+            <textarea data-editor-allow="true" value={en} onChange={(e) => onChangeEn(e.target.value)} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm outline-none focus:border-rose-600" />
+          </label>
+
+          <div>
+            <p className="text-xs font-semibold text-black/55">Tamanho</p>
+            <div className="mt-1 flex gap-1">
+              {(['P','M','G'] as const).map((v) => (
+                <button key={v} type="button" data-editor-allow="true" onClick={() => onTamanho(v)} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${tamanho===v ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{v}</button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <div>
+              <p className="text-xs font-semibold text-black/55">Peso</p>
+              <div className="mt-1 flex gap-1">
+                <button type="button" data-editor-allow="true" onClick={() => onPeso('normal')} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${peso==='normal' ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>Normal</button>
+                <button type="button" data-editor-allow="true" onClick={() => onPeso('negrito')} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${peso==='negrito' ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>Negrito</button>
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-black/55">Itálico</p>
+              <button type="button" data-editor-allow="true" onClick={onItalico} className={`mt-1 rounded-sm px-3 py-1.5 text-xs font-semibold ${italico ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{italico ? 'Ligado' : 'Desligado'}</button>
+            </div>
+          </div>
+        </div>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
+          <button type="button" data-editor-allow="true" onClick={repor} className="text-xs font-semibold text-black/50 hover:text-black">Repor original</button>
+          <div className="flex gap-2">
+            <button type="button" data-editor-allow="true" onClick={cancelar} className="rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5">Cancelar</button>
+            <button type="button" data-editor-allow="true" onClick={() => { aplicar(); if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto }: {
+  seleccao: Extract<Seleccao, { tipo: 'imagem-registo' }>;
+  aoFechar: () => void;
+  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => string | null | undefined;
+  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => void;
+  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => void;
+}) {
+  const { tipo, id: idRegisto, campo, rotulo } = seleccao.registo;
+  const actual = obterImagemRegisto(tipo, idRegisto, campo);
+  const [url, setUrl] = useState<string | null | undefined>(actual);
+  const [erro, setErro] = useState<string | null>(null);
+  const [progresso, setProgresso] = useState<number | null>(null);
+  const caixaRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') aoFechar(); }
+    function onPointerDown(e: MouseEvent) {
+      const alvo = e.target as Node | null;
+      if (caixaRef.current && alvo && !caixaRef.current.contains(alvo)) aoFechar();
+    }
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('click', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onPointerDown);
+    };
+  }, [aoFechar]);
+
+  async function enviar(ficheiro: File) {
+    setErro(null);
+    setProgresso(0);
+    try {
+      const form = new FormData();
+      form.append('ficheiro', ficheiro);
+      const xhr = new XMLHttpRequest();
+      const promessa = new Promise<{ url: string; publicId?: string }>((resolve, reject) => {
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(Math.round((e.loaded / e.total) * 100)); };
+        xhr.onload = () => {
+          try {
+            const json = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300 && json?.dados?.url) resolve({ url: json.dados.url as string, publicId: json?.dados?.publicId as string | undefined });
+            else reject(new Error(json?.mensagem || 'Não foi possível enviar a imagem.'));
+          } catch { reject(new Error('Não foi possível enviar a imagem.')); }
+        };
+        xhr.onerror = () => reject(new Error('Não foi possível enviar a imagem.'));
+        xhr.open('POST', '/api/v1/conteudos/imagens');
+        xhr.withCredentials = true;
+        xhr.send(form);
+      });
+      const res = await promessa;
+      setUrl(res.url);
+      actualizarImagemRegisto(tipo, idRegisto, campo, res.url);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível enviar a imagem.');
+    } finally {
+      setProgresso(null);
+    }
+  }
+
+  function apagar() {
+    setUrl(null);
+    actualizarImagemRegisto(tipo, idRegisto, campo, null);
+  }
+  function repor() {
+    reporImagemRegisto(tipo, idRegisto, campo);
+    setUrl(undefined);
+    setErro(null);
+  }
+
+  const rect = seleccao.rect;
+  const mobile = window.innerWidth < 640;
+  const larguraModal = mobile ? window.innerWidth : 460;
+  const margem = 12;
+  const espacoDireita = window.innerWidth - (rect.left + rect.width);
+  const espacoEsquerda = rect.left;
+  const abrirDireita = espacoDireita >= (larguraModal + margem) || espacoDireita >= espacoEsquerda;
+  const left = mobile ? 0 : (abrirDireita ? Math.min(window.innerWidth - larguraModal - margem, rect.left + rect.width + margem) : Math.max(margem, rect.left - larguraModal - margem));
+  const maxH = mobile ? Math.floor(window.innerHeight * 0.78) : (window.innerHeight - margem * 2);
+  const top = mobile ? undefined : Math.max(margem, Math.min(window.innerHeight - maxH - margem, rect.top - 20));
+
+  const preview = url === null ? null : (url || null);
+
+  return (
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar imagem">
+      <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
+        <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/45">Editar imagem</p>
+            <p className="mt-0.5 text-sm font-semibold text-black">{rotulo}</p>
+          </div>
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100">
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={preview} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-black/35">
+                <ImagePlus className="h-8 w-8" />
+                <span className="text-xs font-medium">{url === null ? 'Imagem removida (ficará sem imagem)' : 'Sem imagem definida'}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
+              <Upload className="h-3.5 w-3.5" />
+              {progresso !== null ? `A enviar ${progresso}%` : 'Carregar imagem'}
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="hidden" data-editor-allow="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviar(f); e.currentTarget.value = ''; }} />
+            </label>
+            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-sm border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
+              <Trash2 className="h-3.5 w-3.5" /> Apagar
+            </button>
+          </div>
+
+          {erro && <p className="text-xs text-rose-700">{erro}</p>}
+          <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">Esta imagem também será actualizada na zona de Conteúdos quando publicar.</p>
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
+          <button type="button" data-editor-allow="true" onClick={repor} className="inline-flex items-center gap-1 text-xs font-semibold text-black/50 hover:text-black"><RotateCcw className="h-3.5 w-3.5" /> Repor original</button>
+          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoImagem, reporCampo }: {
+  seleccao: Seleccao;
+  aoFechar: () => void;
+  obterImagem: (id: string) => CampoImagem | undefined;
+  actualizarCampoImagem: (id: string, valor: CampoImagem) => void;
+  reporCampo: (id: string) => void;
+}) {
+  const inicial = obterImagem(seleccao.id);
+  const [url, setUrl] = useState<string | null | undefined>(inicial?.url);
+  const [publicId, setPublicId] = useState<string | undefined>(inicial?.publicId);
+  const [altura, setAltura] = useState<'P' | 'M' | 'G' | ''>((inicial?.altura as any) ?? '');
+  const [largura, setLargura] = useState<'P' | 'M' | 'G' | ''>((inicial?.largura as any) ?? '');
+  const [semVideo, setSemVideo] = useState<boolean>(inicial?.semVideo ?? false);
+  const [erro, setErro] = useState<string | null>(null);
+  const [progresso, setProgresso] = useState<number | null>(null);
+  const caixaRef = useRef<HTMLDivElement | null>(null);
+
+  async function apagarImagemCloudinary(id?: string) {
+    if (!id) return;
+    try {
+      await fetch('/api/v1/conteudos/imagens', {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publicId: id }),
+      });
+    } catch {
+      // melhor esforço: não bloquear a edição se a remoção falhar
+    }
+  }
+
+  const eHero = seleccao.id === 'home.hero.image';
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') aoFechar(); }
+    function onPointerDown(e: MouseEvent) {
+      const alvo = e.target as Node | null;
+      if (caixaRef.current && alvo && !caixaRef.current.contains(alvo)) aoFechar();
+    }
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('click', onPointerDown);
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('click', onPointerDown); };
+  }, [aoFechar]);
+
+  function aplicar(proximo: CampoImagem) {
+    actualizarCampoImagem(seleccao.id, proximo);
+  }
+
+  function onAltura(v: 'P'|'M'|'G') { setAltura(v); aplicar({ ...(obterImagem(seleccao.id) ?? {}), url, ...(publicId ? { publicId } : {}), altura: v, ...(largura ? { largura } : {}), semVideo: eHero ? (semVideo || url !== undefined) : semVideo }); }
+  function onLargura(v: 'P'|'M'|'G') { setLargura(v); aplicar({ ...(obterImagem(seleccao.id) ?? {}), url, ...(publicId ? { publicId } : {}), ...(altura ? { altura } : {}), largura: v, semVideo }); }
+
+  function apagar() {
+    const actual = obterImagem(seleccao.id);
+    void apagarImagemCloudinary(actual?.publicId ?? publicId);
+    setUrl(null);
+    setPublicId(undefined);
+    const prox: CampoImagem = { ...(obterImagem(seleccao.id) ?? {}), url: null, publicId: undefined, ...(altura ? { altura } : {}), ...(largura ? { largura } : {}), semVideo: eHero ? true : semVideo };
+    setSemVideo(eHero ? true : semVideo);
+    aplicar(prox);
+  }
+
+  function repor() {
+    const actual = obterImagem(seleccao.id);
+    void apagarImagemCloudinary(actual?.publicId ?? publicId);
+    reporCampo(seleccao.id);
+    setUrl(undefined);
+    setPublicId(undefined);
+    setAltura('');
+    setLargura('');
+    setSemVideo(false);
+    setErro(null);
+  }
+
+  async function enviarFicheiro(file: File) {
+    setErro(null);
+    const tipos = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+    if (!tipos.includes(file.type)) { setErro('Formato não suportado. Use JPG, PNG, WebP, GIF ou AVIF.'); return; }
+    if (file.size > 5 * 1024 * 1024) { setErro('A imagem deve ter no máximo 5 MB.'); return; }
+
+    setProgresso(0);
+    try {
+      const form = new FormData();
+      form.set('ficheiro', file);
+      const xhr = new XMLHttpRequest();
+      const promessa = new Promise<{ url: string; publicId?: string }>((resolve, reject) => {
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(Math.round((e.loaded / e.total) * 100)); };
+        xhr.onload = () => {
+          try {
+            const json = JSON.parse(xhr.responseText);
+            if (xhr.status >= 200 && xhr.status < 300 && json?.dados?.url) resolve({ url: json.dados.url as string, publicId: json?.dados?.publicId as string | undefined });
+            else reject(new Error(json?.mensagem || 'Não foi possível enviar a imagem.'));
+          } catch { reject(new Error('Não foi possível enviar a imagem.')); }
+        };
+        xhr.onerror = () => reject(new Error('Não foi possível enviar a imagem.'));
+        xhr.open('POST', '/api/v1/conteudos/imagens');
+        xhr.withCredentials = true;
+        xhr.send(form);
+      });
+      const res = await promessa;
+      const anterior = obterImagem(seleccao.id);
+      void apagarImagemCloudinary(anterior?.publicId ?? publicId);
+      setUrl(res.url);
+      setPublicId(res.publicId);
+      const prox: CampoImagem = { ...(obterImagem(seleccao.id) ?? {}), url: res.url, publicId: res.publicId, ...(altura ? { altura } : {}), ...(largura ? { largura } : {}), semVideo: eHero ? true : semVideo };
+      if (eHero) setSemVideo(true);
+      aplicar(prox);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível enviar a imagem.');
+    } finally {
+      setProgresso(null);
+    }
+  }
+
+  const rect = seleccao.rect;
+  const mobile = window.innerWidth < 640;
+  const larguraModal = mobile ? window.innerWidth : 460;
+  const margem = 12;
+  const espacoDireita = window.innerWidth - (rect.left + rect.width);
+  const espacoEsquerda = rect.left;
+  const abrirDireita = espacoDireita >= (larguraModal + margem) || espacoDireita >= espacoEsquerda;
+  const left = mobile ? 0 : (abrirDireita ? Math.min(window.innerWidth - larguraModal - margem, rect.left + rect.width + margem) : Math.max(margem, rect.left - larguraModal - margem));
+  const maxH = mobile ? Math.floor(window.innerHeight * 0.78) : (window.innerHeight - margem * 2);
+  const top = mobile ? undefined : Math.max(margem, Math.min(window.innerHeight - maxH - margem, rect.top - 20));
+
+  const preview = url === null ? '' : (url || '');
+
+  return (
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar imagem">
+      <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
+        <div className="flex items-start justify-between gap-3 border-b border-black/10 px-4 py-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/35">Editar imagem</p>
+            <p className="mt-1 text-sm font-semibold text-black">{etiquetaCampo(seleccao.id)}</p>
+          </div>
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100">
+            {preview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={preview} alt="Imagem actual" className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-amber-100 via-stone-100 to-rose-100 text-black/45">
+                <ImagePlus className="h-7 w-7 text-black/25" />
+                <span className="text-sm font-medium">Sem imagem</span>
+              </div>
+            )}
+          </div>
+
+          {eHero && (
+            <div className="space-y-2 rounded-sm bg-amber-50 px-3 py-2">
+              <p className="text-xs text-black/60">No hero, o vídeo cobre a imagem. Se trocar ou apagar a imagem, o vídeo é desligado.</p>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-black/65">Vídeo de fundo</span>
+                <button
+                  type="button"
+                  data-editor-allow="true"
+                  onClick={() => {
+                    const imagemAlterada = url !== undefined;
+                    if (imagemAlterada) return;
+                    const nv = !semVideo;
+                    setSemVideo(nv);
+                    aplicar({ ...(obterImagem(seleccao.id) ?? {}), ...(url !== undefined ? { url } : {}), ...(altura ? { altura } : {}), ...(largura ? { largura } : {}), semVideo: nv });
+                  }}
+                  className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${semVideo ? 'bg-black/5 text-black/65 hover:bg-black/10' : 'bg-black text-white'} ${url !== undefined ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  aria-pressed={!semVideo}
+                >
+                  {semVideo ? 'Desligado' : 'Ligado'}
+                </button>
+              </div>
+              {url !== undefined && <p className="text-[11px] text-black/45">Para voltar a ligar o vídeo, use "Repor original".</p>}
+            </div>
+          )}
+
+          {erro && <p className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{erro}</p>}
+          {progresso !== null && (
+            <div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/10"><div className="h-full bg-rose-600 transition-all" style={{ width: `${progresso}%` }} /></div>
+              <p className="mt-1 text-xs text-black/45">A enviar... {progresso}%</p>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
+              <Upload className="h-3.5 w-3.5" /> Trocar imagem
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarFicheiro(f); e.target.value = ''; }} />
+            </label>
+            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5"><Trash2 className="h-3.5 w-3.5" /> Apagar imagem</button>
+          </div>
+
+          <div>
+            <p className="text-xs font-semibold text-black/55">Altura</p>
+            <div className="mt-1 flex gap-1">
+              {(['P','M','G'] as const).map((v) => (
+                <button key={v} type="button" data-editor-allow="true" onClick={() => onAltura(v)} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${altura===v ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{v}</button>
+              ))}
+            </div>
+          </div>
+
+          {!eHero && (
+            <div>
+              <p className="text-xs font-semibold text-black/55">Largura</p>
+              <div className="mt-1 flex gap-1">
+                {(['P','M','G'] as const).map((v) => (
+                  <button key={v} type="button" data-editor-allow="true" onClick={() => onLargura(v)} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${largura===v ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{v}</button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
+          <button type="button" data-editor-allow="true" onClick={repor} className="inline-flex items-center gap-1 text-xs font-semibold text-black/50 hover:text-black"><RotateCcw className="h-3.5 w-3.5" /> Repor original</button>
+          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+        </div>
+      </div>
+    </div>
+  );
+}

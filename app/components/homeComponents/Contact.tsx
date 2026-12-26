@@ -6,15 +6,19 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { WHATSAPP_LINK, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_ADDRESS } from "../../lib/constants";
 import { useI18n } from "../../lib/LanguageContext";
+import { useEditor } from '../editor/ContentProvider';
+import EditableText from '../editor/EditableText';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function Contact({ sectionId }: { sectionId?: string } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
   const { t } = useI18n();
+  const editor = useEditor();
+  const modoEmbutido = editor?.modoEmbutido ?? false;
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || modoEmbutido) return;
 
     const ctx = gsap.context(() => {
       gsap.from("[data-contact-reveal]", {
@@ -31,7 +35,7 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [modoEmbutido]);
 
   return (
     <section
@@ -40,26 +44,9 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
       className="relative w-full overflow-hidden bg-amber-50 px-6 py-24 lg:px-10 lg:py-32"
     >
       <div className="relative mx-auto max-w-3xl text-center">
-        <p
-          data-contact-reveal
-          className="text-xs font-semibold tracking-widest text-black/40"
-        >
-          {t.home.contact.label}
-        </p>
-
-        <h2
-          data-contact-reveal
-          className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl"
-        >
-          {t.home.contact.title}
-        </h2>
-
-        <p
-          data-contact-reveal
-          className="mt-4 text-base text-black/60 sm:text-lg"
-        >
-          {t.home.contact.subtitle}
-        </p>
+        <EditableText id="home.contact.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.contact.label}</EditableText>
+        <EditableText id="home.contact.title" as="h2" className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl" tamanhos={{P:'text-2xl sm:text-3xl lg:text-4xl',M:'text-3xl sm:text-4xl lg:text-5xl',G:'text-4xl sm:text-5xl lg:text-6xl'}} classNameTamanho="text-3xl sm:text-4xl lg:text-5xl">{t.home.contact.title}</EditableText>
+        <EditableText id="home.contact.subtitle" as="p" className="mt-4 text-base text-black/60 sm:text-lg" tamanhos={{P:'text-sm sm:text-base',M:'text-base sm:text-lg',G:'text-lg sm:text-xl'}} classNameTamanho="text-base sm:text-lg">{t.home.contact.subtitle}</EditableText>
 
         <div data-contact-reveal className="mt-10">
           <a
@@ -69,7 +56,7 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
-            {t.home.contact.cta}
+            <EditableText id="home.contact.cta" as="span" tipo="botao">{t.home.contact.cta}</EditableText>
           </a>
         </div>
 
@@ -81,9 +68,9 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             <Mail className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
               <p className="text-xs text-black/40">{t.home.contact.email}</p>
-              <p className="text-sm font-medium text-black/80">
+              <EditableText id="home.contact.emailValue" as="p" className="text-sm font-medium text-black/80">
                 {CONTACT_EMAIL}
-              </p>
+              </EditableText>
             </div>
           </div>
 
@@ -91,9 +78,9 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             <Phone className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
               <p className="text-xs text-black/40">{t.home.contact.phone}</p>
-              <p className="text-sm font-medium text-black/80">
+              <EditableText id="home.contact.phoneValue" as="p" className="text-sm font-medium text-black/80">
                 {CONTACT_PHONE}
-              </p>
+              </EditableText>
             </div>
           </div>
 
@@ -101,9 +88,9 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
               <p className="text-xs text-black/40">{t.home.contact.address}</p>
-              <p className="text-sm font-medium text-black/80">
+              <EditableText id="home.contact.addressValue" as="p" className="text-sm font-medium text-black/80">
                 {CONTACT_ADDRESS}
-              </p>
+              </EditableText>
             </div>
           </div>
         </div>

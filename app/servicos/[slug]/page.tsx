@@ -1,36 +1,33 @@
+import type { Metadata } from 'next';
 import { fetchProjetos, fetchServicos } from '../../lib/cms';
+import { criarMetadata } from '../../lib/seo';
 import ServicoDetailClient from './ServicoDetailClient';
 
 type ServicePageProps = {
-  params: {
-    slug: string;
-  };
+  params: Promise<{ slug: string }>;
 };
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: ServicePageProps) {
+export async function generateMetadata({ params }: ServicePageProps): Promise<Metadata> {
   const { slug } = await params;
   const services = await fetchServicos();
   const service = services.find((item) => item.slug === slug);
 
   if (!service) {
-    return {
-      title: 'Serviço | Gráfica Viva',
+    return criarMetadata({
+      title: 'Serviço',
       description: 'Serviços de impressão, branding e digital da Gráfica Viva.',
-    };
+      path: `/servicos/${slug}`,
+    });
   }
 
-  return {
-    title: `${service.title} | Gráfica Viva`,
+  return criarMetadata({
+    title: service.title,
     description: service.description,
-    openGraph: {
-      title: `${service.title} | Gráfica Viva`,
-      description: service.description,
-      images: [{ url: service.image }],
-      type: 'website',
-    },
-  };
+    path: `/servicos/${service.slug}`,
+    image: service.image || '/og.png',
+  });
 }
 
 export default async function ServicoPage({ params }: ServicePageProps) {
@@ -39,7 +36,7 @@ export default async function ServicoPage({ params }: ServicePageProps) {
   const service = services.find((item) => item.slug === slug);
 
   if (!service) {
-    return <ServicoDetailClient service={null as any} relatedProjects={[]} relatedServices={[]} notFound />;
+    return <ServicoDetailClient service={null} relatedProjects={[]} relatedServices={[]} notFound />;
   }
 
   const relatedProjects = projects.filter((project) => project.serviceId === service.id);

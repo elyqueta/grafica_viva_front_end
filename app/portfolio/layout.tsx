@@ -1,15 +1,12 @@
 import type { Metadata } from 'next';
+import { criarMetadata } from '../lib/seo';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = criarMetadata({
   title: 'Portfólio',
-  description: 'Projectos reais de impressão, branding e comunicação visual da Gráfica Viva.',
-  openGraph: {
-    title: 'Portfólio | Gráfica Viva',
-    description: 'Projectos reais de impressão, branding e comunicação visual da Gráfica Viva.',
-    type: 'website',
-  },
-};
+  description: 'Projectos de impressão, branding e design desenvolvidos pela Gráfica Viva.',
+  path: '/portfolio',
+});
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default function PortfolioLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

@@ -567,14 +567,21 @@ export default function ConteudosPage() {
       )}
 
       {editarTexto && (
-        <ModalAcao titulo={editarTexto.id ? 'Editar texto' : 'Novo texto'} descricao="Edite o texto institucional apresentado no site. A chave identifica o local onde o texto é usado." icone={<Type className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarTexto(null)} largo>
+        <ModalAcao titulo={editarTexto.id ? 'Editar texto' : 'Novo texto'} descricao="Edite o texto apresentado no site." icone={<Type className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarTexto(null)} largo>
           <div className="grid gap-4 text-sm">
             {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Página" obrigatorio filhos={<input value={editarTexto.pagina} onChange={(e) => setEditarTexto({ ...editarTexto, pagina: e.target.value })} placeholder="home, manifesto, orcamento..." className={inputCls} />} />
-              <Campo label="Chave (identificador)" obrigatorio filhos={<input value={editarTexto.chave} onChange={(e) => setEditarTexto({ ...editarTexto, chave: e.target.value })} placeholder="home.hero.title" className={inputCls} />} />
+              <Campo label="Página" obrigatorio filhos={<input value={editarTexto.pagina} onChange={(e) => {
+                const pagina = e.target.value;
+                const chave = editarTexto.id ? editarTexto.chave : [slugificar(pagina || 'pagina'), slugificar(editarTexto.titulo || 'texto')].filter(Boolean).join('.');
+                setEditarTexto({ ...editarTexto, pagina, chave });
+              }} placeholder="home" className={inputCls} />} />
+              <Campo label="Nome (só para si)" obrigatorio filhos={<input value={editarTexto.titulo} onChange={(e) => {
+                const titulo = e.target.value;
+                const chave = editarTexto.id ? editarTexto.chave : [slugificar(editarTexto.pagina || 'pagina'), slugificar(titulo || 'texto')].filter(Boolean).join('.');
+                setEditarTexto({ ...editarTexto, titulo, chave });
+              }} placeholder="Título do herói" className={inputCls} />} />
             </div>
-            <Campo label="Rótulo interno" obrigatorio filhos={<input value={editarTexto.titulo} onChange={(e) => setEditarTexto({ ...editarTexto, titulo: e.target.value })} placeholder="Título do herói" className={inputCls} />} />
             <Campo label="Texto (PT)" obrigatorio filhos={<textarea value={editarTexto.texto ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, texto: e.target.value })} rows={5} className={inputCls} />} />
             <Campo label="Texto (EN)" filhos={<textarea value={editarTexto.textoEn ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, textoEn: e.target.value })} rows={5} className={inputCls} />} />
             <Campo label="Imagem (URL, opcional)" filhos={<input value={editarTexto.imagem ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, imagem: e.target.value })} className={inputCls} />} />

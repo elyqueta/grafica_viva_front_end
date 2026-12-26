@@ -28,7 +28,7 @@ function aplicarOverrides<T>(base: T, overrides: Overrides, locale: Locale): T {
   return copia as T;
 }
 
-type Dictionary = {
+export type Dictionary = {
   nav: {
     home: string;
     services: string;
@@ -203,7 +203,7 @@ type Dictionary = {
   };
 };
 
-const dictionaries: Record<Locale, Dictionary> = {
+export const dictionaries: Record<Locale, Dictionary> = {
   pt: {
     nav: {
       home: 'Início',
@@ -638,18 +638,19 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const STORAGE_KEY = 'gv-lang';
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
+export function LanguageProvider({ children, overridesIniciais }: { children: React.ReactNode; overridesIniciais?: Overrides }) {
   const [locale, setLocaleState] = useState<Locale>('pt');
-  const [overrides, setOverrides] = useState<Overrides>({});
+  const [overrides, setOverrides] = useState<Overrides>(overridesIniciais ?? {});
   const [estadoTextos, setEstadoTextos] = useState<EstadoCms>('carregando');
   const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const langParam = params.get('lang');
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === 'pt' || stored === 'en') {
-      setLocaleState(stored);
-      document.documentElement.lang = stored === 'en' ? 'en' : 'pt-PT';
-    }
+    const inicial = (langParam === 'pt' || langParam === 'en') ? langParam : (stored === 'pt' || stored === 'en' ? stored : 'pt');
+    setLocaleState(inicial);
+    document.documentElement.lang = inicial === 'en' ? 'en' : 'pt-PT';
   }, []);
 
   useEffect(() => {
@@ -665,12 +666,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         for (const item of dados ?? []) {
           if (item.chave) mapa[item.chave] = { pt: item.texto ?? '', en: item.textoEn ?? '' };
         }
+        // o editor publicado (servidor) tem prioridade sobre os textos antigos
+        for (const [k, v] of Object.entries(overridesIniciais ?? {})) {
+          mapa[k] = { pt: v.pt || mapa[k]?.pt || '', en: v.en || mapa[k]?.en || '' };
+        }
         setOverrides(mapa);
         setEstadoTextos(Object.keys(mapa).length > 0 ? 'sucesso' : 'vazio');
       })
       .catch(() => { if (activo) setEstadoTextos('parcial'); });
     return () => { activo = false; };
-  }, [tentativa]);
+  }, [tentativa, overridesIniciais]);
 
   const recarregarTextos = useCallback(() => setTentativa((n) => n + 1), []);
 

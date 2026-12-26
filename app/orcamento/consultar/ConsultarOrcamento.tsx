@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useI18n } from '../../lib/LanguageContext';
 
@@ -45,16 +45,11 @@ export function ConsultarHero() {
 export function ConsultarOrcamento() {
   const params = useSearchParams();
   const { texto } = useI18n();
-  const [referencia, setReferencia] = useState(params.get('referencia') ?? '');
+  const [referencia, setReferencia] = useState(() => params.get('referencia') ?? '');
   const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [resultado, setResultado] = useState<Resultado | null>(null);
-
-  useEffect(() => {
-    const ref = params.get('referencia');
-    if (ref) setReferencia(ref);
-  }, [params]);
 
   async function consultar(e: React.FormEvent) {
     e.preventDefault();

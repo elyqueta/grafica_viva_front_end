@@ -7,6 +7,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BLOG_POSTS, localizeBlogPost, type BlogPost } from "../../data/blog";
 import { fetchArtigos } from "../../lib/cms";
 import { useI18n } from "../../lib/LanguageContext";
+import { useEditor } from '../editor/ContentProvider';
+import EditableText from '../editor/EditableText';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,6 +17,8 @@ export default function Blog() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [basePosts, setBasePosts] = useState<BlogPost[]>(BLOG_POSTS);
   const { t, locale } = useI18n();
+  const editor = useEditor();
+  const modoEmbutido = editor?.modoEmbutido ?? false;
   useEffect(() => { fetchArtigos().then(setBasePosts).catch(() => undefined); }, []);
   const posts = basePosts.map((p) => localizeBlogPost(p, locale));
 
@@ -31,7 +35,7 @@ export default function Blog() {
   };
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || modoEmbutido) return;
 
     const ctx = gsap.context(() => {
       gsap.from("[data-blog-reveal]", {
@@ -48,7 +52,7 @@ export default function Blog() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [modoEmbutido]);
 
   return (
     <section
@@ -58,12 +62,8 @@ export default function Blog() {
     >
       <div className="mx-auto max-w-3xl">
         <div data-blog-reveal className="text-center">
-          <p className="text-xs font-semibold tracking-widest text-black/40">
-            {t.home.blog.label}
-          </p>
-          <h2 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">
-            {t.home.blog.title}
-          </h2>
+          <EditableText id="home.blog.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.blog.label}</EditableText>
+          <EditableText id="home.blog.title" as="h2" className="mt-2 text-2xl font-extrabold text-black sm:text-3xl" tamanhos={{P:'text-xl sm:text-2xl',M:'text-2xl sm:text-3xl',G:'text-3xl sm:text-4xl'}} classNameTamanho="text-2xl sm:text-3xl">{t.home.blog.title}</EditableText>
         </div>
 
         <div className="mt-10 divide-y divide-black/10 border-y border-black/10">
@@ -116,7 +116,7 @@ export default function Blog() {
             className="inline-flex items-center gap-2 rounded-full bg-black/5 px-5 py-2.5 text-sm font-semibold text-black/80 transition-colors hover:bg-black/10"
           >
             <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-            {t.home.blog.cta}
+            <EditableText id="home.blog.cta" as="span" tipo="botao">{t.home.blog.cta}</EditableText>
           </Link>
         </div>
       </div>

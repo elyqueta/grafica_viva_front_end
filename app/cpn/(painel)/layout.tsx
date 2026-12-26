@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BarChart3, FileText, LogOut, Menu, MessageSquare, Users, X, Activity } from 'lucide-react';
+import { BarChart3, FileText, LogOut, Menu, MessageSquare, Users, X, Activity, PencilRuler } from 'lucide-react';
 import { PainelAuthProvider } from '../lib/PainelAuthContext';
 import { iniciais } from '../lib/iniciais';
 import { CarregamentoPainel } from '../components/CarregamentoPainel';
@@ -16,6 +16,7 @@ const links = [
   { href: '/cpn', label: 'Início', icon: BarChart3 },
   { href: '/cpn/orcamentos', label: 'Orçamentos', icon: MessageSquare },
   { href: '/cpn/conteudos', label: 'Conteúdos', icon: FileText },
+  { href: '/cpn/editor', label: 'Editar site', icon: PencilRuler },
   { href: '/cpn/actividade', label: 'Actividade', icon: Activity },
 ];
 
@@ -24,7 +25,9 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   const pathname = usePathname();
   const [sessao, setSessao] = useState<Sessao>(undefined as unknown as Sessao);
   const [menu, setMenu] = useState(false);
+  const [sidebarAberta, setSidebarAberta] = useState(() => !pathname.startsWith('/cpn/editor'));
   const [loading, setLoading] = useState(true);
+  const eEditor = pathname.startsWith('/cpn/editor');
 
   useEffect(() => {
     let active = true;
@@ -63,9 +66,14 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   const Nav = (
     <nav className="flex h-full flex-col">
       <div className="border-b border-black/10 px-4 py-5">
-        <div className="flex items-end gap-3">
-          <Image src="/logo.png" alt="Gráfica Viva" width={72} height={72} className="h-[72px] w-[72px] rounded-full object-cover" />
-          <p className="pb-1 text-sm font-extrabold leading-none text-black">Gráfica Viva</p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-end gap-3">
+            <Image src="/logo.png" alt="Gráfica Viva" width={72} height={72} className="h-[72px] w-[72px] rounded-full object-cover" />
+            <p className="pb-1 text-sm font-extrabold leading-none text-black">Gráfica Viva</p>
+          </div>
+          <button type="button" onClick={() => setSidebarAberta((v) => !v)} className="hidden cursor-pointer rounded-sm p-2 text-black/50 hover:bg-black/5 hover:text-black lg:inline-flex" aria-label={sidebarAberta ? 'Fechar menu lateral' : 'Abrir menu lateral'} title={sidebarAberta ? 'Fechar menu lateral' : 'Abrir menu lateral'}>
+            <Menu className="h-4 w-4" />
+          </button>
         </div>
       </div>
       <div className="flex-1 space-y-1 p-3">
@@ -118,17 +126,22 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen bg-amber-50 text-black">
-      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-black/10 bg-amber-50 px-4 py-3">
-        <p className="text-sm font-extrabold">Gestão</p>
+      <div className={`lg:hidden sticky top-0 z-30 flex items-center justify-between border-b border-black/10 bg-amber-50 ${eEditor ? 'px-3 py-2' : 'px-4 py-3'}`}>
+        <p className="text-sm font-extrabold">{eEditor ? 'Editor' : 'Gestão'}</p>
         <button type="button" onClick={() => setMenu((v) => !v)} className="cursor-pointer rounded-sm p-2 hover:bg-black/5" aria-label="Menu">
           {menu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {menu && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={() => setMenu(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-black/10 bg-amber-50 transition-transform lg:translate-x-0 ${menu ? 'translate-x-0' : '-translate-x-full'}`}>{Nav}</aside>
-      <main className="min-h-screen min-w-0 lg:pl-64">
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-black/10 bg-amber-50 transition-transform duration-300 ${menu ? 'translate-x-0' : '-translate-x-full'} ${sidebarAberta ? 'lg:translate-x-0' : 'lg:-translate-x-full'}`}>{Nav}</aside>
+      {!sidebarAberta && !menu && (
+        <button type="button" onClick={() => setSidebarAberta(true)} className="fixed left-3 top-3 z-40 hidden cursor-pointer rounded-sm border border-black/10 bg-amber-50 p-2 text-black/60 shadow-sm hover:bg-black/5 hover:text-black lg:inline-flex" aria-label="Abrir menu lateral" title="Abrir menu lateral">
+          <Menu className="h-4 w-4" />
+        </button>
+      )}
+      <main className={`min-h-screen min-w-0 transition-[padding] duration-300 ${sidebarAberta ? 'lg:pl-64' : 'lg:pl-0'}`}>
         <PainelAuthProvider papel={sessao.user?.role}>
-          <div className="mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className={eEditor ? 'min-w-0 p-0' : 'mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8'}>
             <TransicaoPagina>{children}</TransicaoPagina>
           </div>
         </PainelAuthProvider>

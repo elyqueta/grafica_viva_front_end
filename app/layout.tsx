@@ -25,14 +25,21 @@ export const metadata: Metadata = {
     default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
-  description: "Gráfica Viva — soluções gráficas em impressão, branding, digital e promocionais.",
+  description: "Soluções gráficas em impressão, branding, digital e promocionais em Luanda.",
   openGraph: {
     title: SITE_NAME,
-    description: "Soluções gráficas em impressão, branding, digital e promocionais.",
+    description: "Soluções gráficas em impressão, branding, digital e promocionais em Luanda.",
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: "pt_PT",
     type: "website",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: "Soluções gráficas em impressão, branding, digital e promocionais em Luanda.",
+    images: ["/og.png"],
   },
   icons: {
     icon: "/favicon.ico",

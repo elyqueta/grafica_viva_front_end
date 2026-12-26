@@ -12,11 +12,13 @@ export function useCmsLista<T>(
   const [dados, setDados] = useState<T[]>(reserva);
   const [tentativa, setTentativa] = useState(0);
 
-  const recarregar = useCallback(() => setTentativa((n) => n + 1), []);
+  const recarregar = useCallback(() => {
+    setEstado('carregando');
+    setTentativa((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let activo = true;
-    setEstado('carregando');
     const timer = setTimeout(() => {
       if (!activo) return;
       setDados(reserva);
@@ -60,11 +62,13 @@ export function useCmsMapa<T>(
   const [dados, setDados] = useState<Record<string, T>>(reserva);
   const [tentativa, setTentativa] = useState(0);
 
-  const recarregar = useCallback(() => setTentativa((n) => n + 1), []);
+  const recarregar = useCallback(() => {
+    setEstado('carregando');
+    setTentativa((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let activo = true;
-    setEstado('carregando');
     const timer = setTimeout(() => {
       if (!activo) return;
       setDados(reserva);

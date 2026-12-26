@@ -227,3 +227,24 @@ export async function fetchTextos(): Promise<TextoPaginaApi[]> {
   const { dados } = await getJson<{ dados: TextoPaginaApi[] }>(`${base}/api/v1/publico/conteudos/textos`);
   return Array.isArray(dados?.dados) ? dados.dados : [];
 }
+
+export type PaginaPublicada = {
+  pagina: string;
+  publicado: import('./editor-types').EditorRascunho | null;
+};
+
+/** Carga no servidor com timeout curto para não bloquear a Home se a API adormecer. */
+export async function fetchPaginaPublicada(pagina: string, timeoutMs = 2500): Promise<PaginaPublicada | null> {
+  const url = `${base}/api/v1/publico/conteudos/paginas/${encodeURIComponent(pagina)}`;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const res = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { dados?: PaginaPublicada };
+    return json?.dados ?? null;
+  } catch {
+    return null;
+  }
+}

@@ -1,33 +1,20 @@
-import Preloader from './components/Preloader';
-import Navbar from './components/NavBar';
-import Hero from './components/homeComponents/Hero';
-import About from './components/homeComponents/About';
-import Services from './components/homeComponents/Services';
-import Blog from './components/homeComponents/Blog';
-import Contact from './components/homeComponents/Contact';
-import Footer from './components/Footer';
-import PageShell from './components/homeComponents/PageShell';
-import Needs from './components/homeComponents/Needs';
-import HowItWorks from './components/homeComponents/HowItWorks';
-import WhyUs from './components/homeComponents/WhyUs';
-import Partners from './components/homeComponents/Partners';
-import FinalCta from './components/homeComponents/FinalCta';
+import type { Metadata } from 'next';
+import { fetchPaginaPublicada } from './lib/cms';
+import HomePageClient from './components/homeComponents/HomePageClient';
+import { criarMetadata } from './lib/seo';
+import { SITE_NAME } from './lib/constants';
 
-export default function Home() {
-  return (
-    <PageShell footer={<Footer />}>
-      <Preloader />
-      <Navbar />
-      <Hero />
-      <Needs />
-      <About />
-      <Services />
-      <HowItWorks />
-      <WhyUs />
-      <Partners sectionId="parceiros" />
-      <Blog />
-      <FinalCta />
-      <Contact sectionId="contactos" />
-    </PageShell>
-  );
+export const metadata: Metadata = {
+  ...criarMetadata({
+    title: SITE_NAME,
+    description: 'Soluções gráficas em impressão, branding, digital e promocionais em Luanda.',
+    path: '/',
+  }),
+  title: { absolute: SITE_NAME },
+};
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ editar?: string }> }) {
+  const params = await searchParams;
+  const dados = await fetchPaginaPublicada('home');
+  return <HomePageClient publicado={dados?.publicado ?? null} semPreloader={params?.editar === '1'} />;
 }

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_URL } from "../../lib/constants";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -12,6 +13,22 @@ type PageShellProps = {
   children: ReactNode;
   footer: ReactNode;
 };
+
+const [rua, localidade, pais] = CONTACT_ADDRESS.split(',').map((p) => p.trim());
+const LOCAL_BUSINESS_JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: SITE_NAME,
+  url: SITE_URL,
+  email: CONTACT_EMAIL,
+  telephone: CONTACT_PHONE,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: rua ?? CONTACT_ADDRESS,
+    addressLocality: localidade ?? 'Luanda',
+    addressCountry: pais ?? 'Angola',
+  },
+});
 
 export default function PageShell({ children, footer }: PageShellProps) {
   const footerRef = useRef<HTMLDivElement>(null);
@@ -115,6 +132,7 @@ export default function PageShell({ children, footer }: PageShellProps) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: LOCAL_BUSINESS_JSON_LD }} />
       <div className="relative z-10 pointer-events-none">
         <div className="pointer-events-auto overflow-x-clip rounded-b-3xl bg-amber-50 shadow-sm">{children}</div>
         <div
