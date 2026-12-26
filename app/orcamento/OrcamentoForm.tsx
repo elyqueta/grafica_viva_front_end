@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
-import { SERVICES, localizeService } from "../data/servicos";
+import { SERVICES, localizeService, type ServiceItem } from "../data/servicos";
+import { fetchServicos } from "../lib/cms";
 import { WHATSAPP_LINK } from "../lib/constants";
 import { useI18n } from "../lib/LanguageContext";
 
@@ -13,7 +14,9 @@ export function OrcamentoForm() {
   const searchParams = useSearchParams();
   const serviceParam = searchParams.get("servico");
   const { locale } = useI18n();
-  const services = SERVICES.map((s) => localizeService(s, locale));
+  const [baseServices, setBaseServices] = useState<ServiceItem[]>(SERVICES);
+  useEffect(() => { fetchServicos().then(setBaseServices).catch(() => undefined); }, []);
+  const services = baseServices.map((s) => localizeService(s, locale));
 
   const copy = locale === 'en' ? {
     requiredName: 'Name is required',
