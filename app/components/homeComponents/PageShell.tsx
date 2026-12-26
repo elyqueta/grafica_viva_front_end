@@ -119,7 +119,7 @@ export default function PageShell({ children, footer }: PageShellProps) {
         <div className="pointer-events-auto overflow-x-clip rounded-b-3xl bg-amber-50 shadow-sm">{children}</div>
         <div
           id="page-footer-spacer"
-          style={{ height: footerHeight || undefined, minHeight: footerHeight ? undefined : '40vh' }}
+          style={{ height: footerHeight }}
           aria-hidden="true"
           className="pointer-events-none"
         />
