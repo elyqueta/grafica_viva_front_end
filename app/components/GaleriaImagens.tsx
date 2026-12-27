@@ -15,6 +15,7 @@ type Props = {
 
 export default function GaleriaImagens({ imagens, className = '', alturaDesktop = 480 }: Props) {
   const [aberta, setAberta] = useState<number | null>(null);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
 
   useEffect(() => {
     if (aberta === null) return;
@@ -75,15 +76,31 @@ export default function GaleriaImagens({ imagens, className = '', alturaDesktop 
           </button>
           {imagens.length > 1 && (
             <>
-              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i - 1 + imagens.length) % imagens.length)); }} className="absolute left-3 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6" aria-label="Imagem anterior">
+              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i - 1 + imagens.length) % imagens.length)); }} className="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6 sm:inline-flex" aria-label="Imagem anterior">
                 <ChevronLeft className="h-6 w-6" />
               </button>
-              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i + 1) % imagens.length)); }} className="absolute right-3 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6" aria-label="Imagem seguinte">
+              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i + 1) % imagens.length)); }} className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6 sm:inline-flex" aria-label="Imagem seguinte">
                 <ChevronRight className="h-6 w-6" />
               </button>
             </>
           )}
-          <div className="relative h-[80vh] w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="relative h-[80vh] w-full max-w-6xl touch-pan-y"
+            onClick={(e) => e.stopPropagation()}
+            onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
+            onTouchEnd={(e) => {
+              if (touchStartX === null) return;
+              const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+              const delta = endX - touchStartX;
+              if (Math.abs(delta) > 40) {
+                setAberta((i) => {
+                  if (i === null) return i;
+                  return delta < 0 ? (i + 1) % imagens.length : (i - 1 + imagens.length) % imagens.length;
+                });
+              }
+              setTouchStartX(null);
+            }}
+          >
             <Image src={imagens[aberta].src} alt={imagens[aberta].alt || ''} fill sizes="100vw" className="object-contain" priority />
           </div>
         </div>

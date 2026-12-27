@@ -7,6 +7,7 @@ import Footer from '../../components/Footer';
 import PageShell from '../../components/homeComponents/PageShell';
 import MediaReveal from '../../components/MediaReveal';
 import GaleriaImagens from '../../components/GaleriaImagens';
+import AccordionGallery from '../../components/AccordionGallery/AccordionGallery';
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
 import { localizeBlogPost, type BlogPost } from '../../data/blog';
@@ -111,21 +112,44 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
 
       {related.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
-          <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-7xl">
             <p className="text-xs font-semibold tracking-widest text-black/40">{copy.related}</p>
             <h2 className="mt-3 text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.keepReading}</h2>
-            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((related) => (
-                <Link key={related.slug} href={`/blog/${related.slug}`} className="group block">
+
+            <div className="mt-8 hidden md:block">
+              <AccordionGallery
+                items={related.map((r) => ({
+                  image: r.image,
+                  label: r.title,
+                  subtitle: `${locale === 'en' ? (r.dateEn ?? r.date) : r.date} · ${locale === 'en' ? (r.categoryEn ?? r.category) : r.category}`,
+                  alt: r.title,
+                  link: `/blog/${r.slug}`,
+                }))}
+                defaultIndex={0}
+                expandRatio={0.52}
+                trigger="hover"
+                overlayColor="#0b0b0c"
+                accentColor="#e11d48"
+                height={420}
+                radius={4}
+                gap={10}
+                grayscale={true}
+                showLabels={true}
+              />
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 md:hidden">
+              {related.map((item) => (
+                <Link key={item.slug} href={`/blog/${item.slug}`} className="group block">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
-                    <Image src={related.image} alt={related.title} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                    <Image src={item.image} alt={item.title} fill sizes="(min-width: 640px) 45vw, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
-                      <p className="text-xs font-semibold tracking-widest text-white/70">[{locale === 'en' ? (related.categoryEn ?? related.category) : related.category}]</p>
-                      <p className="mt-1 text-sm font-semibold text-white sm:text-base">{related.title}</p>
+                      <p className="text-xs font-semibold tracking-widest text-white/70">[{locale === 'en' ? (item.categoryEn ?? item.category) : item.category}]</p>
+                      <p className="mt-1 text-sm font-semibold text-white sm:text-base">{item.title}</p>
                     </div>
                   </div>
-                  <p className="mt-3 text-sm text-black/60">{related.date}</p>
+                  <p className="mt-3 text-sm text-black/60">{locale === 'en' ? (item.dateEn ?? item.date) : item.date}</p>
                 </Link>
               ))}
             </div>

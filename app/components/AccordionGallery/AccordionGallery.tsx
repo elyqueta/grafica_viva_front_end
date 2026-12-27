@@ -8,6 +8,7 @@ import './AccordionGallery.css';
 export type AccordionGalleryItem = {
   image: string;
   label?: string;
+  subtitle?: string;
   link?: string;
   alt?: string;
 };
@@ -261,7 +262,8 @@ export default function AccordionGallery({
                     textRefs.current[i] = el;
                   }}
                 >
-                  {item.label}
+                  <span className="block">{item.label}</span>
+                  {item.subtitle && <span className="mt-1 block text-[11px] font-medium tracking-normal text-white/75">{item.subtitle}</span>}
                 </span>
               </span>
             )}

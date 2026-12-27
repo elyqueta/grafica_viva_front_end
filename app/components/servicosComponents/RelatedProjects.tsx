@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { PortfolioCard } from '../../data/portfolio';
+import AccordionGallery from '../AccordionGallery/AccordionGallery';
 
 type RelatedProjectsProps = {
   projects: PortfolioCard[];
@@ -40,24 +41,42 @@ export default function RelatedProjects({ projects, asDetailLinks = false }: Rel
     );
   }
 
+  const items = projects.slice(0, 3);
   return (
-    <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {projects.slice(0, 3).map((project) => (
-        <Link
-          key={project.slug}
-          href={href(project)}
-          className="group relative block aspect-square overflow-hidden rounded-sm"
-        >
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            sizes="30vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/20" />
-        </Link>
-      ))}
+    <div className="mt-3">
+      <div className="hidden md:block">
+        <AccordionGallery
+          items={items.map((project) => ({ image: project.image, label: project.title, subtitle: project.client, alt: project.title, link: href(project) }))}
+          defaultIndex={0}
+          expandRatio={0.52}
+          trigger="hover"
+          overlayColor="#0b0b0c"
+          accentColor="#e11d48"
+          height={280}
+          radius={4}
+          gap={8}
+          grayscale={true}
+          showLabels={true}
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:hidden">
+        {items.map((project) => (
+          <Link
+            key={project.slug}
+            href={href(project)}
+            className="group relative block aspect-square overflow-hidden rounded-sm"
+          >
+            <Image
+              src={project.image}
+              alt={project.title}
+              fill
+              sizes="30vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-black/0 transition-colors duration-500 group-hover:bg-black/20" />
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }
