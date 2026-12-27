@@ -128,13 +128,15 @@ export default function EditorPagina() {
   async function guardarRascunho(automatico = false): Promise<boolean> {
     if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
     if (estadoRef.current === 'a_guardar' || estadoRef.current === 'a_publicar') return false;
+    if (!rascunhoRef.current) return false;
+    estadoRef.current = 'a_guardar';
     setEstado('a_guardar');
     setMensagem(null);
     try {
       const res = await fetchProtegido('/api/v1/conteudos/paginas/home/rascunho', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ baseVersao: versaoRef.current, rascunho: rascunhoRef.current ?? { campos: {} } }),
+        body: JSON.stringify({ baseVersao: versaoRef.current, rascunho: rascunhoRef.current }),
       });
       if (!res) return false;
       const json = await lerResposta<{ dados: { versao: number; rascunho: EditorRascunho } }>(res);
@@ -156,10 +158,12 @@ export default function EditorPagina() {
   guardarRef.current = guardarRascunho;
 
   async function publicar() {
-    if (estado === 'por_guardar') {
+    if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
+    if (estadoRef.current === 'por_guardar') {
       const ok = await guardarRascunho();
       if (!ok) return;
     }
+    estadoRef.current = 'a_publicar';
     setEstado('a_publicar');
     setMensagem(null);
     try {
@@ -174,6 +178,8 @@ export default function EditorPagina() {
       versaoRef.current = json.dados.versao;
       setRascunho(null);
       rascunhoRef.current = null;
+      if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
+      estadoRef.current = 'publicado';
       setEstado('publicado');
       setMensagem('Alterações publicadas.');
       setToast({ variante: 'sucesso', titulo: 'Publicado', mensagem: 'As alterações foram publicadas no site.' });
