@@ -134,11 +134,9 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
       </div>
       {menu && <div className="fixed inset-0 z-40 bg-black/20 lg:hidden" onClick={() => setMenu(false)} />}
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 border-r border-black/10 bg-amber-50 transition-transform duration-300 ${menu ? 'translate-x-0' : '-translate-x-full'} ${sidebarAberta ? 'lg:translate-x-0' : 'lg:-translate-x-full'}`}>{Nav}</aside>
-      {!sidebarAberta && !menu && (
-        <button type="button" onClick={() => setSidebarAberta(true)} className="fixed left-3 top-3 z-40 hidden cursor-pointer rounded-sm border border-black/10 bg-amber-50 p-2 text-black/60 shadow-sm hover:bg-black/5 hover:text-black lg:inline-flex" aria-label="Abrir menu lateral" title="Abrir menu lateral">
-          <Menu className="h-4 w-4" />
-        </button>
-      )}
+      <button type="button" onClick={() => setSidebarAberta((v) => !v)} className={`fixed top-3 z-[60] hidden cursor-pointer rounded-sm border border-black/10 bg-amber-50 p-2 text-black/60 shadow-sm transition-all duration-300 hover:bg-black/5 hover:text-black lg:inline-flex ${sidebarAberta ? 'left-[268px]' : 'left-3'}`} aria-label={sidebarAberta ? 'Fechar menu lateral' : 'Abrir menu lateral'} title={sidebarAberta ? 'Fechar menu lateral' : 'Abrir menu lateral'}>
+        <Menu className="h-4 w-4" />
+      </button>
       <main className={`min-h-screen min-w-0 transition-[padding] duration-300 ${sidebarAberta ? 'lg:pl-64' : 'lg:pl-0'}`}>
         <PainelAuthProvider papel={sessao.user?.role} nome={sessao.user?.name}>
           <div className={eEditor ? 'min-w-0 p-0' : 'mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8'}>

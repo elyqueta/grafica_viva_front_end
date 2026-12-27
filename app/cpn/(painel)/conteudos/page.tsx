@@ -8,6 +8,7 @@ import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
 import { UploadImagens } from '../../components/UploadImagens';
 import { usePainelAuth } from '../../lib/PainelAuthContext';
+import { usePaginacaoScroll } from '../../../lib/usePaginacaoScroll';
 import { lerResposta } from '../../lib/api';
 import { ToastPainel } from '../../components/ToastPainel';
 
@@ -205,6 +206,14 @@ export default function ConteudosPage() {
   const [snapshotEdicao, setSnapshotEdicao] = useState<string>('');
   const [confirmarSemTraducao, setConfirmarSemTraducao] = useState<{ tipo: Tab; campos: { campo: string; label: string }[] } | null>(null);
   const [imagemModal, setImagemModal] = useState<string | null>(null);
+
+  const listaConteudoActual = tab === 'textos'
+    ? textos.filter((t) => {
+        const q = pesquisaTexto.trim().toLowerCase();
+        return (!paginaTexto || t.pagina === paginaTexto) && (!q || [t.chave, t.pagina, t.titulo, t.texto ?? '', t.textoEn ?? ''].some((v) => v.toLowerCase().includes(q)));
+      })
+    : (({ artigos, projetos, servicos, parceiros } as Record<string, unknown[]>)[tab] ?? []);
+  const { lista: listaPaginada, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(listaConteudoActual, 6, `${tab}|${paginaTexto}|${pesquisaTexto}`);
 
   async function carregar() {
     setLoading(true); setErro(null);
@@ -511,17 +520,17 @@ export default function ConteudosPage() {
             <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar() }} />
           ) : (() => {
             if (tab === 'textos') {
-              const q = pesquisaTexto.trim().toLowerCase();
-              const lista = textos.filter((t) => (!paginaTexto || t.pagina === paginaTexto) && (!q || [t.chave, t.pagina, t.titulo, t.texto ?? '', t.textoEn ?? ''].some((v) => v.toLowerCase().includes(q))));
-              if (lista.length === 0) {
+              const lista = listaPaginada as TextoPagina[];
+              if (listaConteudoActual.length === 0) {
                 return <EstadoMensagem variante="info" titulo={textos.length === 0 ? 'Sem textos' : 'Nenhum texto encontrado'} mensagem={textos.length === 0 ? 'Os textos institucionais do site aparecem aqui quando estiverem publicados na base de dados.' : 'Ajuste a pesquisa ou o filtro para encontrar o texto pretendido.'} layout="centro" />;
               }
               return (
-                <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
-                  <table className="min-w-full text-left text-sm">
-                    <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr><th className="whitespace-nowrap px-4 py-3 font-semibold">Página</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Chave</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Texto (PT)</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Estado</th><th className="px-4 py-3"></th></tr></thead>
-                    <tbody>
-                      {lista.map((t) => (
+                <div>
+                  <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
+                    <table className="min-w-full text-left text-sm">
+                      <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr><th className="whitespace-nowrap px-4 py-3 font-semibold">Página</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Chave</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Texto (PT)</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Estado</th><th className="px-4 py-3"></th></tr></thead>
+                      <tbody>
+                        {lista.map((t) => (
                         <tr key={t.id} className="cursor-pointer border-b border-black/5 last:border-0 hover:bg-black/[0.02]" onClick={() => abrirTexto(t)}>
                           <td className="whitespace-nowrap px-4 py-3 text-black/70">{t.pagina}</td>
                           <td className="whitespace-nowrap px-4 py-3 font-medium text-black">{t.chave}</td>
@@ -534,14 +543,20 @@ export default function ConteudosPage() {
                             </div>
                           </td>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {temMais && (
+                    <div ref={sentinelRef} className="mt-4 space-y-2">
+                      {aCarregarMais && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-sm bg-black/[0.06]" />)}
+                    </div>
+                  )}
                 </div>
               );
             }
             const tabConteudo = tab as Exclude<Tab, 'textos'>;
-            const lista = { artigos, projetos, servicos, parceiros }[tabConteudo];
+            const lista = listaPaginada as unknown[];
             const colunas: Record<Exclude<Tab, 'textos'>, string[]> = {
               artigos: ['Título', 'Categoria', 'Estado'],
               projetos: ['Cliente', 'Título', 'Estado'],
@@ -554,13 +569,14 @@ export default function ConteudosPage() {
               servicos: (s: Servico) => ({ titulo: s.titulo, confirma: s.titulo, extras: [s.numero, s.titulo], publicado: s.publicado }),
               parceiros: (p: Parceiro) => ({ titulo: p.nome, confirma: p.nome, extras: [p.nome, p.categoria], publicado: p.publicado }),
             };
-            if ((lista as unknown[]).length === 0) return <EstadoMensagem variante="info" titulo={vazio[tab].titulo} mensagem={vazio[tab].mensagem} layout="centro" />;
+            if (listaConteudoActual.length === 0) return <EstadoMensagem variante="info" titulo={vazio[tab].titulo} mensagem={vazio[tab].mensagem} layout="centro" />;
             return (
+            <div>
               <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
                 <table className="min-w-full text-left text-sm">
                   <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr>{colunas[tab].map((c) => <th key={c} className="whitespace-nowrap px-4 py-3 font-semibold">{c}</th>)}<th className="px-4 py-3"></th></tr></thead>
                   <tbody>
-                    {(lista as unknown[]).map((item) => {
+                    {lista.map((item) => {
                       const info = (celulas[tabConteudo] as (v: unknown) => { titulo: string; confirma: string; extras: string[]; publicado: boolean })(item);
                       const id = (item as { id: string }).id;
                       return (
@@ -582,6 +598,12 @@ export default function ConteudosPage() {
                   </tbody>
                 </table>
               </div>
+              {temMais && (
+                <div ref={sentinelRef} className="mt-4 space-y-2">
+                  {aCarregarMais && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-sm bg-black/[0.06]" />)}
+                </div>
+              )}
+            </div>
             );
           })()}
         </RevelacaoPainel>
