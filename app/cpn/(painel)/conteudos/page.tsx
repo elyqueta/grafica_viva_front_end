@@ -245,24 +245,34 @@ export default function ConteudosPage() {
 
   function abrirArtigo(a: Artigo | null) {
     setErroFormulario(null);
-    setEditarArtigo(a ? { ...a, corpo: Array.isArray(a.corpo) ? a.corpo : [], corpoEn: Array.isArray(a.corpoEn) ? a.corpoEn : [], galeria: Array.isArray(a.galeria) ? a.galeria : [] } : artigoVazio());
+    const inicial = a ? { ...a, corpo: Array.isArray(a.corpo) ? a.corpo : [], corpoEn: Array.isArray(a.corpoEn) ? a.corpoEn : [], galeria: Array.isArray(a.galeria) ? a.galeria : [] } : artigoVazio();
+    setEditarArtigo(inicial);
+    setSnapshotEdicao(JSON.stringify(inicial));
   }
   function abrirProjeto(p: Projeto | null) {
     setErroFormulario(null);
-    setEditarProjeto(p ? { ...p, solucao: Array.isArray(p.solucao) ? p.solucao : [], solucaoEn: Array.isArray(p.solucaoEn) ? p.solucaoEn : [], galeria: Array.isArray(p.galeria) ? p.galeria : [] } : projetoVazio());
+    const inicial = p ? { ...p, solucao: Array.isArray(p.solucao) ? p.solucao : [], solucaoEn: Array.isArray(p.solucaoEn) ? p.solucaoEn : [], galeria: Array.isArray(p.galeria) ? p.galeria : [] } : projetoVazio();
+    setEditarProjeto(inicial);
+    setSnapshotEdicao(JSON.stringify(inicial));
   }
   function abrirServico(s: Servico | null) {
     setErroFormulario(null);
     const numero = String(servicos.length + 1).padStart(2, '0');
-    setEditarServico(s ? { ...s, itens: Array.isArray(s.itens) ? s.itens : [], itensEn: Array.isArray(s.itensEn) ? s.itensEn : [] } : servicoVazio(numero));
+    const inicial = s ? { ...s, itens: Array.isArray(s.itens) ? s.itens : [], itensEn: Array.isArray(s.itensEn) ? s.itensEn : [] } : servicoVazio(numero);
+    setEditarServico(inicial);
+    setSnapshotEdicao(JSON.stringify(inicial));
   }
   function abrirParceiro(p: Parceiro | null) {
     setErroFormulario(null);
-    setEditarParceiro(p ? { ...p } : parceiroVazio());
+    const inicial = p ? { ...p } : parceiroVazio();
+    setEditarParceiro(inicial);
+    setSnapshotEdicao(JSON.stringify(inicial));
   }
   function abrirTexto(t: TextoPagina | null) {
     setErroFormulario(null);
-    setEditarTexto(t ? { ...t, texto: t.texto ?? '', textoEn: t.textoEn ?? '', imagem: t.imagem ?? '' } : textoVazio());
+    const inicial = t ? { ...t, texto: t.texto ?? '', textoEn: t.textoEn ?? '', imagem: t.imagem ?? '' } : textoVazio();
+    setEditarTexto(inicial);
+    setSnapshotEdicao(JSON.stringify(inicial));
   }
 
   function camposSemTraducao(tipo: Tab, valor: any): { campo: string; label: string }[] {
@@ -341,7 +351,7 @@ export default function ConteudosPage() {
       await lerResposta(await fetchProtegido(url, { method: novo ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }));
       setEditarArtigo(null); setEditarProjeto(null); setEditarServico(null); setEditarParceiro(null); setEditarTexto(null);
       await carregar();
-      setFeedback({ ok: true, msg: novo ? `${actual.titulo} criado com sucesso.` : `${actual.titulo} actualizado com sucesso.` });
+      setToast({ variante: 'sucesso', titulo: novo ? `${actual.titulo} criado` : `${actual.titulo} actualizado`, mensagem: novo ? `${actual.titulo} criado com sucesso.` : `${actual.titulo} actualizado com sucesso.` });
     } catch (e) {
       const msg = e instanceof Error ? e.message : `Não foi possível guardar o ${actual.titulo.toLowerCase()}.`;
       setErroFormulario(msg);
