@@ -156,7 +156,7 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
             <p className="text-[11px] font-semibold uppercase tracking-widest text-black/35">Editar texto</p>
             <p className="mt-1 text-sm font-semibold text-black">{etiquetaCampo(seleccao.id)}</p>
           </div>
-          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar">
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="cursor-pointer rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -174,7 +174,7 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
             <p className="text-xs font-semibold text-black/55">Tamanho</p>
             <div className="mt-1 flex gap-1">
               {(['P','M','G'] as const).map((v) => (
-                <button key={v} type="button" data-editor-allow="true" onClick={() => onTamanho(v)} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${tamanho===v ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{v}</button>
+                <button key={v} type="button" data-editor-allow="true" onClick={() => onTamanho(v)} className={`cursor-pointer rounded-sm px-3 py-1.5 text-xs font-semibold ${tamanho===v ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{v}</button>
               ))}
             </div>
           </div>
@@ -183,13 +183,13 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
             <div>
               <p className="text-xs font-semibold text-black/55">Peso</p>
               <div className="mt-1 flex gap-1">
-                <button type="button" data-editor-allow="true" onClick={() => onPeso('normal')} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${peso==='normal' ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>Normal</button>
-                <button type="button" data-editor-allow="true" onClick={() => onPeso('negrito')} className={`rounded-sm px-3 py-1.5 text-xs font-semibold ${peso==='negrito' ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>Negrito</button>
+                <button type="button" data-editor-allow="true" onClick={() => onPeso('normal')} className={`cursor-pointer rounded-sm px-3 py-1.5 text-xs font-semibold ${peso==='normal' ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>Normal</button>
+                <button type="button" data-editor-allow="true" onClick={() => onPeso('negrito')} className={`cursor-pointer rounded-sm px-3 py-1.5 text-xs font-semibold ${peso==='negrito' ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>Negrito</button>
               </div>
             </div>
             <div>
               <p className="text-xs font-semibold text-black/55">Itálico</p>
-              <button type="button" data-editor-allow="true" onClick={onItalico} className={`mt-1 rounded-sm px-3 py-1.5 text-xs font-semibold ${italico ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{italico ? 'Ligado' : 'Desligado'}</button>
+              <button type="button" data-editor-allow="true" onClick={onItalico} className={`mt-1 cursor-pointer rounded-sm px-3 py-1.5 text-xs font-semibold ${italico ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{italico ? 'Ligado' : 'Desligado'}</button>
             </div>
           </div>
 
@@ -200,15 +200,15 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
                 <button key={c} type="button" data-editor-allow="true" onClick={() => { setCor(c); aplicar({ cor: c }); }} className={`h-7 w-7 rounded-full border ${cor===c ? 'border-black ring-2 ring-black/20' : 'border-black/15'}`} style={{ backgroundColor: c }} aria-label={`Cor ${c}`} title={c} />
               ))}
               <input type="color" data-editor-allow="true" value={cor || '#111111'} onChange={(e) => { const v = e.target.value.toUpperCase(); setCor(v); aplicar({ cor: v }); }} className="h-7 w-9 cursor-pointer rounded border border-black/15 bg-white p-0.5" aria-label="Cor personalizada" />
-              {cor && <button type="button" data-editor-allow="true" onClick={() => { setCor(''); if (seleccao) { const actual = obterTexto(seleccao.id) ?? {}; const prox: any = { ...actual, pt, en, ...(tamanho?{tamanho}:{}), ...(peso?{peso}:{}), italico }; delete prox.cor; actualizarCampo(seleccao.id, prox); } }} className="text-xs text-black/50 hover:text-black">Repor cor</button>}
+              {cor && <button type="button" data-editor-allow="true" onClick={() => { setCor(''); if (seleccao) { const actual = obterTexto(seleccao.id) ?? {}; const prox: any = { ...actual, pt, en, ...(tamanho?{tamanho}:{}), ...(peso?{peso}:{}), italico }; delete prox.cor; actualizarCampo(seleccao.id, prox); } }} className="cursor-pointer text-xs text-black/50 hover:text-black">Repor cor</button>}
             </div>
           </div>
         </div>
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
-          <button type="button" data-editor-allow="true" onClick={repor} className="text-xs font-semibold text-black/50 hover:text-black">Repor original</button>
+          <button type="button" data-editor-allow="true" onClick={repor} className="cursor-pointer text-xs font-semibold text-black/50 hover:text-black">Repor original</button>
           <div className="flex gap-2">
-            <button type="button" data-editor-allow="true" onClick={cancelar} className="rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5">Cancelar</button>
-            <button type="button" data-editor-allow="true" onClick={() => { aplicar(); if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+            <button type="button" data-editor-allow="true" onClick={cancelar} className="cursor-pointer rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5">Cancelar</button>
+            <button type="button" data-editor-allow="true" onClick={() => { aplicar(); if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="cursor-pointer rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
           </div>
         </div>
       </div>
@@ -270,7 +270,7 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
             <p className="text-[11px] font-semibold uppercase tracking-widest text-black/45">Editar texto</p>
             <p className="mt-0.5 text-sm font-semibold text-black">{rotulo}</p>
           </div>
-          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="cursor-pointer rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
         <div ref={scrollRef} onWheel={(e) => { const el = scrollRef.current; if (!el) return; el.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
@@ -304,7 +304,7 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
 
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
           <span className="text-xs text-black/45">As alterações são guardadas no rascunho.</span>
-          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="cursor-pointer rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
         </div>
       </div>
     </div>
@@ -402,7 +402,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
             <p className="text-[11px] font-semibold uppercase tracking-widest text-black/45">Editar imagem</p>
             <p className="mt-0.5 text-sm font-semibold text-black">{rotulo}</p>
           </div>
-          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="cursor-pointer rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
@@ -424,7 +424,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
               <Upload className="h-3.5 w-3.5" />
               {progresso !== null ? `A enviar ${progresso}%` : 'Carregar imagem'}
             </button>
-            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-sm border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
+            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
               <Trash2 className="h-3.5 w-3.5" /> Apagar
             </button>
           </div>
@@ -434,8 +434,8 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
-          <button type="button" data-editor-allow="true" onClick={repor} className="inline-flex items-center gap-1 text-xs font-semibold text-black/50 hover:text-black"><RotateCcw className="h-3.5 w-3.5" /> Repor original</button>
-          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+          <button type="button" data-editor-allow="true" onClick={repor} className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-black/50 hover:text-black"><RotateCcw className="h-3.5 w-3.5" /> Repor original</button>
+          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="cursor-pointer rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
         </div>
       </div>
     </div>
@@ -604,7 +604,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
             <p className="text-[11px] font-semibold uppercase tracking-widest text-black/35">{eVideo ? 'Editar vídeo' : 'Editar imagem'}</p>
             <p className="mt-1 text-sm font-semibold text-black">{eVideo ? 'Hero › Vídeo de fundo' : etiquetaCampo(seleccao.id)}</p>
           </div>
-          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="cursor-pointer rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
@@ -663,7 +663,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
             <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
               <Upload className="h-3.5 w-3.5" /> {eVideo ? 'Trocar vídeo' : 'Trocar imagem'}
             </button>
-            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5"><Trash2 className="h-3.5 w-3.5" /> {eVideo ? 'Apagar vídeo' : 'Apagar imagem'}</button>
+            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5"><Trash2 className="h-3.5 w-3.5" /> {eVideo ? 'Apagar vídeo' : 'Apagar imagem'}</button>
           </div>
 
           <div>
@@ -688,8 +688,8 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
-          <button type="button" data-editor-allow="true" onClick={repor} className="inline-flex items-center gap-1 text-xs font-semibold text-black/50 hover:text-black"><RotateCcw className="h-3.5 w-3.5" /> Repor original</button>
-          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+          <button type="button" data-editor-allow="true" onClick={repor} className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-black/50 hover:text-black"><RotateCcw className="h-3.5 w-3.5" /> Repor original</button>
+          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="cursor-pointer rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
         </div>
       </div>
     </div>
