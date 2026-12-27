@@ -8,6 +8,8 @@ import { PROJECTS, localizeProject, type PortfolioCard } from '../data/portfolio
 import { fetchProjetos } from '../lib/cms';
 import { useCmsLista } from '../lib/useCms';
 import { AvisoReserva, EstadoConteudo } from '../components/EstadoConteudo';
+import { SkeletonListaPortfolio } from '../components/Skeletons';
+import { usePaginacaoScroll } from '../lib/usePaginacaoScroll';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -19,6 +21,7 @@ export default function PortfolioPage() {
   const { t, locale } = useI18n();
   const { estado, dados: baseProjects, recarregar } = useCmsLista<PortfolioCard>(fetchProjetos, PROJECTS);
   const projects = baseProjects.map((p) => localizeProject(p, locale));
+  const { lista: projectsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(projects, 9);
 
   return (
     <PageShell footer={<Footer />}>
@@ -52,13 +55,13 @@ export default function PortfolioPage() {
 
       <section className="relative w-full bg-amber-50 px-6 pt-16 pb-16 lg:px-10 lg:pt-24 lg:pb-24">
         <div className="mx-auto max-w-7xl">
-          {estado === 'carregando' && <EstadoConteudo estado="carregando" titulo="A carregar projectos" mensagem="Estamos a preparar o portfólio." />}
+          {estado === 'carregando' && <SkeletonListaPortfolio qtd={6} />}
           {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os projectos" mensagem="Ocorreu um problema ao ligar à base de conteúdos." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
           {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há projectos publicados" mensagem="Quando houver projectos no portfólio, eles vão aparecer aqui." />}
           {estado === 'parcial' && <AvisoReserva mensagem="Não foi possível ligar ao servidor. Estamos a mostrar os projectos de reserva." />}
           {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
+            {projectsVisiveis.map((project) => (
               <Link
                 key={project.slug}
                 href={`/portfolio/${project.slug}`}
@@ -83,6 +86,11 @@ export default function PortfolioPage() {
               </Link>
             ))}
           </div>
+          )}
+          {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && temMais && (
+            <div ref={sentinelRef} className="mt-10">
+              {aCarregarMais && <SkeletonListaPortfolio qtd={3} />}
+            </div>
           )}
         </div>
       </section>

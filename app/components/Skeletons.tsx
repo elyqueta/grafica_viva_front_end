@@ -1,0 +1,68 @@
+'use client';
+
+function Bloco({ className = '' }: { className?: string }) {
+  return <div className={`animate-pulse rounded-sm bg-black/[0.07] ${className}`} />;
+}
+
+export function SkeletonBlogCard() {
+  return (
+    <div className="group block">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
+        <Bloco className="absolute inset-0 rounded-none" />
+        <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
+          <Bloco className="h-3 w-20 bg-white/20" />
+          <Bloco className="mt-2 h-4 w-4/5 bg-white/20" />
+          <Bloco className="mt-2 h-4 w-2/3 bg-white/20" />
+        </div>
+      </div>
+      <Bloco className="mt-3 h-3 w-24" />
+      <Bloco className="mt-2 h-4 w-40" />
+    </div>
+  );
+}
+
+export function SkeletonBlogDestaque() {
+  return (
+    <div className="relative overflow-hidden rounded-sm">
+      <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
+        <Bloco className="absolute inset-0 rounded-none" />
+        <div className="absolute inset-x-0 bottom-0 px-6 pb-8 lg:px-10 lg:pb-12">
+          <div className="mx-auto max-w-4xl">
+            <Bloco className="h-3 w-24 bg-white/20" />
+            <Bloco className="mt-4 h-8 w-3/4 bg-white/20" />
+            <Bloco className="mt-3 h-4 w-2/3 bg-white/20" />
+            <Bloco className="mt-3 h-3 w-20 bg-white/20" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonPortfolioCard() {
+  return (
+    <div className="relative block h-80 w-full overflow-hidden rounded-sm">
+      <Bloco className="absolute inset-0 rounded-none" />
+      <div className="absolute inset-x-0 bottom-0 px-4 pb-4">
+        <Bloco className="h-3 w-20 bg-white/20" />
+        <Bloco className="mt-2 h-4 w-3/4 bg-white/20" />
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonListaBlog({ qtd = 6 }: { qtd?: number }) {
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: qtd }).map((_, i) => <SkeletonBlogCard key={i} />)}
+    </div>
+  );
+}
+
+export function SkeletonListaPortfolio({ qtd = 6 }: { qtd?: number }) {
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: qtd }).map((_, i) => <SkeletonPortfolioCard key={i} />)}
+    </div>
+  );
+}

@@ -7,6 +7,8 @@ import { BLOG_POSTS, localizeBlogPost, type BlogPost } from "../data/blog";
 import { fetchArtigos } from "../lib/cms";
 import { useCmsLista } from "../lib/useCms";
 import { AvisoReserva, EstadoConteudo } from "../components/EstadoConteudo";
+import { SkeletonBlogDestaque, SkeletonListaBlog } from "../components/Skeletons";
+import { usePaginacaoScroll } from "../lib/usePaginacaoScroll";
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
 import PageShell from "../components/homeComponents/PageShell";
@@ -29,6 +31,7 @@ export default function BlogPage() {
 
   const featuredPost = filteredPosts[0];
   const remainingPosts = filteredPosts.slice(1);
+  const { lista: postsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(remainingPosts, 6);
 
   return (
     <PageShell footer={<Footer />}>
@@ -80,7 +83,12 @@ export default function BlogPage() {
 
       <div key={activeCategory ?? 'all'} className="fade-up-soft">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        {estado === 'carregando' && <EstadoConteudo estado="carregando" titulo="A carregar artigos" mensagem="Estamos a preparar os artigos do blog." />}
+        {estado === 'carregando' && (
+          <div className="space-y-10 pb-16">
+            <SkeletonBlogDestaque />
+            <SkeletonListaBlog qtd={6} />
+          </div>
+        )}
         {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os artigos" mensagem="Ocorreu um problema ao ligar à base de conteúdos. Tente novamente." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
         {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há artigos publicados" mensagem="Quando houver artigos no blog, eles vão aparecer aqui." />}
         {estado === 'parcial' && <AvisoReserva mensagem="Não foi possível ligar ao servidor. Estamos a mostrar os artigos de reserva." />}
@@ -123,7 +131,7 @@ export default function BlogPage() {
       {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && remainingPosts.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {remainingPosts.map((post) => (
+            {postsVisiveis.map((post) => (
               <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
@@ -156,6 +164,11 @@ export default function BlogPage() {
               </Link>
             ))}
           </div>
+          {temMais && (
+            <div ref={sentinelRef} className="mt-10">
+              {aCarregarMais && <SkeletonListaBlog qtd={3} />}
+            </div>
+          )}
         </section>
       )}
       </div>
