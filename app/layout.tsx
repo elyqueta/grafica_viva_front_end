@@ -33,13 +33,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "pt_PT",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: SITE_NAME }],
+    images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_NAME,
     description: "Soluções gráficas em impressão, branding, digital e promocionais em Luanda.",
-    images: ["/og.png"],
+    images: [`${SITE_URL}/og.png`],
   },
   icons: {
     icon: "/favicon.ico",

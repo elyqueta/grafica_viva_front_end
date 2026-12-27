@@ -11,7 +11,8 @@ type SeoInput = {
 
 export function criarMetadata({ title, description, path, image = '/og.png', noIndex }: SeoInput): Metadata {
   const url = new URL(path, SITE_URL).toString();
-  const imagens = [{ url: image, width: 1200, height: 630, alt: title }];
+  const imagemAbs = image.startsWith('http') ? image : new URL(image, SITE_URL).toString();
+  const imagens = [{ url: imagemAbs, width: 1200, height: 630, alt: title }];
 
   return {
     title,
@@ -30,7 +31,7 @@ export function criarMetadata({ title, description, path, image = '/og.png', noI
       card: 'summary_large_image',
       title,
       description,
-      images: [image],
+      images: [imagemAbs],
     },
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),
   };
