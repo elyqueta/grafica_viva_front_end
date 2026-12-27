@@ -57,7 +57,7 @@ export default function EditableText({ id, as = 'span', className = '', children
   const estiloCor = campo?.cor ? { color: campo.cor } : undefined;
 
   if (!editor?.modoEdicao) {
-    return React.createElement(as, { className: classeFinal, style: estiloCor }, texto);
+    return React.createElement(as, { className: `${classeFinal} transition-[font-size,color] duration-300`, style: estiloCor }, texto);
   }
 
   return React.createElement(

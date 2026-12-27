@@ -88,7 +88,7 @@ export default function WhyUs() {
           const alturaClasse = altura === 'P' ? 'h-48 sm:h-56 lg:h-96' : altura === 'G' ? 'h-80 sm:h-96 lg:h-[42rem]' : 'h-64 w-full sm:h-72 lg:h-150';
           return (
           <div key={index} data-why-us-card>
-            <div className={`group relative w-full overflow-hidden ${alturaClasse}`}>
+            <div className={`group relative w-full overflow-hidden transition-all duration-500 ease-out ${alturaClasse}`}>
               {src === null ? (
                 <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector(`[data-editor-image="home.why.${index}.image"]`) as HTMLElement | null; if (el) editor?.seleccionar(`home.why.${index}.image`,'imagem',el, src); }} />
               ) : (

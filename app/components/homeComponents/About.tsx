@@ -110,11 +110,11 @@ export default function About() {
             const aspect = altura === 'P' ? '3/4' : altura === 'G' ? '4/6' : '4/5';
             const maxW = largura === 'P' ? '18rem' : largura === 'G' ? '36rem' : largura === 'M' ? '28rem' : undefined;
             return (
-              <div className="relative overflow-hidden" style={{ ...(maxW ? { maxWidth: maxW } : {}) }}>
+              <div className="relative overflow-hidden transition-all duration-500 ease-out" style={{ ...(maxW ? { maxWidth: maxW } : {}) }}>
                 {src === null ? (
                   <div className="relative w-full" style={{ aspectRatio: aspect }}><PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector('[data-editor-image="home.about.image"]') as HTMLElement | null; if (el) editor?.seleccionar('home.about.image','imagem',el, null); }} /></div>
                 ) : (
-                  <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className="w-full object-cover" style={{ aspectRatio: aspect, height: 'auto' }} />
+                  <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className="w-full object-cover transition-all duration-500 ease-out" style={{ aspectRatio: aspect, height: 'auto' }} />
                 )}
                 {modoEdicao && (
                   <button
