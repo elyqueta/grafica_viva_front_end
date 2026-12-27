@@ -70,15 +70,15 @@ export default function GaleriaImagens({ imagens, className = '', alturaDesktop 
 
       {aberta !== null && (
         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="Imagem ampliada" onClick={() => setAberta(null)}>
-          <button type="button" onClick={() => setAberta(null)} className="absolute right-4 top-4 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label="Fechar">
+          <button type="button" onClick={(e) => { e.stopPropagation(); setAberta(null); }} className="absolute right-4 top-4 z-10 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label="Fechar">
             <X className="h-5 w-5" />
           </button>
           {imagens.length > 1 && (
             <>
-              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i - 1 + imagens.length) % imagens.length)); }} className="absolute left-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6" aria-label="Imagem anterior">
+              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i - 1 + imagens.length) % imagens.length)); }} className="absolute left-3 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6" aria-label="Imagem anterior">
                 <ChevronLeft className="h-6 w-6" />
               </button>
-              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i + 1) % imagens.length)); }} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6" aria-label="Imagem seguinte">
+              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i + 1) % imagens.length)); }} className="absolute right-3 top-1/2 z-10 -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6" aria-label="Imagem seguinte">
                 <ChevronRight className="h-6 w-6" />
               </button>
             </>

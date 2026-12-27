@@ -6,6 +6,7 @@ import Navbar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import PageShell from '../../components/homeComponents/PageShell';
 import MediaReveal from '../../components/MediaReveal';
+import GaleriaImagens from '../../components/GaleriaImagens';
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
 import { localizeBlogPost, type BlogPost } from '../../data/blog';
@@ -99,14 +100,10 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
 
       {p.gallery.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
-          <div className="mx-auto max-w-4xl">
+          <div className="mx-auto max-w-7xl">
             <p className="text-xs font-semibold tracking-widest text-black/40">{copy.gallery}</p>
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {p.gallery.map((src) => (
-                <div key={src} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
-                  <Image src={src} alt={p.title} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
-                </div>
-              ))}
+            <div className="mt-6">
+              <GaleriaImagens imagens={p.gallery.map((src) => ({ src, alt: p.title }))} />
             </div>
           </div>
         </section>
