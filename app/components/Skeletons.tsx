@@ -88,3 +88,29 @@ export function SkeletonListaParceiros({ qtd = 6 }: { qtd?: number }) {
     </div>
   );
 }
+
+
+export function SkeletonServicoCard({ grande = false }: { grande?: boolean }) {
+  return (
+    <div>
+      <div className={`relative w-full overflow-hidden ${grande ? 'h-[55vh] lg:h-[58vh]' : 'h-[62vh] lg:h-[74vh]'}`}>
+        <Bloco className="absolute inset-0 rounded-none" />
+      </div>
+      <div className="px-6 py-4">
+        <Bloco className="h-5 w-2/3" />
+        <Bloco className="mt-2 h-4 w-full" />
+        <Bloco className="mt-2 h-3 w-4/5" />
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonListaServicos() {
+  return (
+    <div className="mt-10 grid grid-cols-1 lg:grid-cols-12">
+      <div className="lg:col-span-7"><SkeletonServicoCard /></div>
+      <div className="lg:col-span-5"><SkeletonServicoCard /></div>
+      <div className="lg:col-span-12"><SkeletonServicoCard grande /></div>
+    </div>
+  );
+}
