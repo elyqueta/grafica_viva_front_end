@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-export function usePaginacaoScroll<T>(items: T[], tamanhoPagina = 6) {
+export function usePaginacaoScroll<T>(items: T[], tamanhoPagina = 6, chaveReset = '') {
   const [visiveis, setVisiveis] = useState(tamanhoPagina);
   const [aCarregarMais, setACarregarMais] = useState(false);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
@@ -18,7 +18,7 @@ export function usePaginacaoScroll<T>(items: T[], tamanhoPagina = 6) {
     setACarregarMais(false);
     aCarregarRef.current = false;
     if (timerRef.current) window.clearTimeout(timerRef.current);
-  }, [items, tamanhoPagina]);
+  }, [chaveReset, tamanhoPagina]);
 
   useEffect(() => {
     if (!temMais) {
@@ -38,13 +38,15 @@ export function usePaginacaoScroll<T>(items: T[], tamanhoPagina = 6) {
         setVisiveis((v) => Math.min(v + tamanhoPagina, total));
         aCarregarRef.current = false;
         setACarregarMais(false);
-      }, 500);
-    }, { rootMargin: '200px 0px' });
+      }, 450);
+    }, { rootMargin: '300px 0px' });
 
     obs.observe(el);
     return () => {
       obs.disconnect();
       if (timerRef.current) window.clearTimeout(timerRef.current);
+      aCarregarRef.current = false;
+      setACarregarMais(false);
     };
   }, [temMais, tamanhoPagina, total, visiveis]);
 

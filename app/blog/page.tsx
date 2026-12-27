@@ -31,7 +31,7 @@ export default function BlogPage() {
 
   const featuredPost = filteredPosts[0];
   const remainingPosts = filteredPosts.slice(1);
-  const { lista: postsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(remainingPosts, 6);
+  const { lista: postsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(remainingPosts, 6, activeCategory ?? 'all');
 
   return (
     <PageShell footer={<Footer />}>
