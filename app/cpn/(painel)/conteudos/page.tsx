@@ -747,6 +747,16 @@ export default function ConteudosPage() {
           </div>
         </ModalAcao>
       )}
+
+      {imagemModal && (
+        <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/85 p-4" onClick={() => setImagemModal(null)} role="dialog" aria-modal="true">
+          <button type="button" onClick={() => setImagemModal(null)} className="absolute right-4 top-4 z-10 cursor-pointer rounded-full bg-white/10 px-3 py-2 text-sm font-semibold text-white hover:bg-white/20" aria-label="Fechar">Fechar</button>
+          <div className="relative h-[80vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={imagemModal} alt="Pré-visualização" className="h-full w-full object-contain" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
