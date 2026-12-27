@@ -406,7 +406,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
         </div>
 
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
+          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="" className="h-full w-full object-cover" />
@@ -608,7 +608,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
         </div>
 
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title={eVideo ? 'Clicar para escolher vídeo' : 'Clicar para escolher imagem'}>
+          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title={eVideo ? 'Clicar para escolher vídeo' : 'Clicar para escolher imagem'}>
             {preview ? (
               eVideo ? (
                 <video src={preview} className="h-full w-full object-cover" muted playsInline loop autoPlay />
