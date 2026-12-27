@@ -68,7 +68,7 @@ export default function Blog() {
         </div>
 
         <div className="mt-10 divide-y divide-black/10 border-y border-black/10">
-          {posts.map((post, index) => {
+          {posts.slice(0, 3).map((post, index) => {
             const isActive = index === activeIndex;
             return (
               <Link
