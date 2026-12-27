@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import ImagemComFallback from '../ImagemComFallback';
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -110,7 +111,7 @@ export default function AboutBio() {
       <div className="mx-auto mt-20 grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-3 lg:gap-8">
         <div data-bio-image className="relative mx-auto w-48 overflow-hidden bg-white sm:w-56 lg:mx-0 lg:w-full" style={{ maxWidth: img1Estilo.maxW, width: img1Estilo.maxW ? '100%' : undefined }}>
           {img1Final ? (
-            <Image src={img1Final} alt={alt1} width={600} height={720} className={`w-full object-cover ${img1Estilo.h ? '' : 'h-auto'}`} style={img1Estilo.h ? { height: img1Estilo.h } : undefined} />
+            <ImagemComFallback src={img1Final} alt={alt1} width={600} height={720} className={`w-full object-cover ${img1Estilo.h ? '' : 'h-auto'}`} style={img1Estilo.h ? { height: img1Estilo.h } : undefined} />
           ) : (
             <div className="relative aspect-[5/6] w-full" style={img1Estilo.h ? { height: img1Estilo.h, aspectRatio: 'auto' } : undefined}><PlaceholderImagem modoEdicao={modoEdicao} /></div>
           )}
@@ -142,7 +143,7 @@ export default function AboutBio() {
 
         <div data-bio-image className="relative mx-auto w-48 overflow-hidden bg-white shadow-sm sm:w-56 lg:mx-0 lg:ml-auto lg:w-full" style={{ maxWidth: img2Estilo.maxW, width: img2Estilo.maxW ? '100%' : undefined }}>
           {img2Final ? (
-            <Image src={img2Final} alt={alt2} width={600} height={720} className={`w-full object-cover ${img2Estilo.h ? '' : 'h-auto'}`} style={img2Estilo.h ? { height: img2Estilo.h } : undefined} />
+            <ImagemComFallback src={img2Final} alt={alt2} width={600} height={720} className={`w-full object-cover ${img2Estilo.h ? '' : 'h-auto'}`} style={img2Estilo.h ? { height: img2Estilo.h } : undefined} />
           ) : (
             <div className="relative aspect-[5/6] w-full" style={img2Estilo.h ? { height: img2Estilo.h, aspectRatio: 'auto' } : undefined}><PlaceholderImagem modoEdicao={modoEdicao} /></div>
           )}

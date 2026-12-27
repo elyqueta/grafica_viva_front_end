@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import ImagemComFallback from '../ImagemComFallback';
 import Link from 'next/link';
 import type { PortfolioCard } from '../../data/portfolio';
 import AccordionGallery from '../AccordionGallery/AccordionGallery';

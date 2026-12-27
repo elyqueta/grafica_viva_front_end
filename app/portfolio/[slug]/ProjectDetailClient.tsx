@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import ImagemComFallback from '../../components/ImagemComFallback';
 import Navbar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import PageShell from '../../components/homeComponents/PageShell';

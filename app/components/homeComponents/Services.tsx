@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import ImagemComFallback from '../ImagemComFallback';
 import { PROJECTS, localizeProject, type PortfolioCard } from '../../data/portfolio';
 import { fetchProjetos } from '../../lib/cms';
 import { ORCAMENTO_LINK } from '../../lib/constants';
@@ -47,7 +48,7 @@ export default function Services() {
             {projectItems.map((p) => (
               <div key={p.slug} className="relative aspect-[4/5] overflow-hidden rounded-sm bg-stone-100">
                 {p.image ? (
-                  <Image src={p.image} alt={p.alt} fill sizes="(min-width:1024px) 20vw, 50vw" className="object-cover" />
+                  <ImagemComFallback src={p.image} alt={p.alt} fill sizes="(min-width:1024px) 20vw, 50vw" className="object-cover" />
                 ) : (
                   <PlaceholderImagem modoEdicao={modoEdicao} />
                 )}

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import MediaReveal from '../MediaReveal';
 import Image from 'next/image';
+import ImagemComFallback from '../ImagemComFallback';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useI18n } from '../../lib/LanguageContext';
@@ -145,7 +146,7 @@ export default function AboutStatement() {
                     }} />
                   </div>
                 ) : (
-                  <Image src={srcFinal} alt={alt} width={700} height={840} className="h-auto w-full object-cover" />
+                  <ImagemComFallback src={srcFinal} alt={alt} width={700} height={840} className="h-auto w-full object-cover" />
                 )
               )}
 

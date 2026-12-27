@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import ImagemComFallback from '../ImagemComFallback';
 import Link from 'next/link';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -115,7 +116,7 @@ export default function About() {
                 {src === null ? (
                   <div className="relative w-full" style={{ height: h ?? '24rem' }}><PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector('[data-editor-image="home.about.image"]') as HTMLElement | null; if (el) editor?.seleccionar('home.about.image','imagem',el, null); }} /></div>
                 ) : (
-                  <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className={`w-full object-cover transition-all duration-500 ease-out ${h ? 'h-full' : 'h-auto'}`} style={h ? { height: '100%' } : undefined} />
+                  <ImagemComFallback src={src} alt={t.home.about.imageAlt} width={600} height={750} className={`w-full object-cover transition-all duration-500 ease-out ${h ? 'h-full' : 'h-auto'}`} style={h ? { height: '100%' } : undefined} />
                 )}
                 {!modoEdicao && src && (
                   <button type="button" onClick={() => setImagemModal(src)} className="absolute inset-0 cursor-pointer" aria-label="Ampliar imagem" />
@@ -157,7 +158,7 @@ export default function About() {
         <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/85 p-4" onClick={() => setImagemModal(null)} role="dialog" aria-modal="true">
           <button type="button" onClick={() => setImagemModal(null)} className="absolute right-4 top-4 z-10 cursor-pointer rounded-full bg-white/10 px-3 py-2 text-sm font-semibold text-white hover:bg-white/20" aria-label="Fechar">Fechar</button>
           <div className="relative h-[80vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
-            <Image src={imagemModal} alt={t.home.about.imageAlt} fill sizes="100vw" className="object-contain" />
+            <ImagemComFallback src={imagemModal} alt={t.home.about.imageAlt} fill sizes="100vw" className="object-contain" />
           </div>
         </div>
       )}

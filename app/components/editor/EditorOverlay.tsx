@@ -17,6 +17,21 @@ function obterOriginalTexto(id: string, dicionario: unknown): string {
   return typeof actual === 'string' ? actual : '';
 }
 
+function ImgPreview({ src, video }: { src: string; video?: boolean }) {
+  const [erro, setErro] = useState(false);
+  useEffect(() => { setErro(false); }, [src]);
+  if (erro) {
+    return (
+      <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-amber-100 via-stone-100 to-rose-100 text-black/45">
+        <ImagePlus className="h-7 w-7 text-black/25" />
+        <span className="text-sm font-medium">{video ? 'Não foi possível carregar o vídeo.' : 'Não foi possível carregar a imagem.'}</span>
+      </div>
+    );
+  }
+  if (video) return <video src={src} className="h-full w-full object-cover" muted playsInline loop autoPlay onError={() => setErro(true)} />;
+  return <img src={src} alt="Imagem actual" className="h-full w-full object-cover" onError={() => setErro(true)} />;
+}
+
 const AVISOS_CAMPOS: Record<string, string> = {
   'pages.services.ctaQuote': 'Este texto aparece em vários botões na página de serviços e também na página de contactos. Ao alterar, o texto muda em todos esses sítios.',
   'pages.services.ctaWhatsapp': 'Este texto aparece em vários botões na página de serviços e também na página de contactos. Ao alterar, o texto muda em todos esses sítios.',
@@ -154,7 +169,7 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
   function onItalico() { const nv = !italico; setItalico(nv); if (seleccao) actualizarCampo(seleccao.id, construir({ italico: nv })); }
 
   return (
-    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar texto">
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-modal="true" aria-label="Editar texto">
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-start justify-between gap-3 border-b border-black/10 px-4 py-3">
           <div>
@@ -293,7 +308,7 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
     : [];
 
   return (
-    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar texto">
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-modal="true" aria-label="Editar texto">
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
           <div>
@@ -425,7 +440,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
   const preview = url === null ? null : (url || seleccao.srcAtual || null);
 
   return (
-    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar imagem">
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-modal="true" aria-label="Editar imagem">
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
           <div>
@@ -438,8 +453,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
             {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="" className="h-full w-full object-cover" />
+              <ImgPreview src={preview} />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-black/35">
                 <ImagePlus className="h-8 w-8" />
@@ -640,7 +654,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const preview = url === null ? null : (url || srcAtualSeleccao || null);
 
   return (
-    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label={eVideo ? 'Editar vídeo' : 'Editar imagem'}>
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-modal="true" aria-label={eVideo ? 'Editar vídeo' : 'Editar imagem'}>
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-start justify-between gap-3 border-b border-black/10 px-4 py-3">
           <div>
@@ -653,12 +667,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title={eVideo ? 'Clicar para escolher vídeo' : 'Clicar para escolher imagem'}>
             {preview ? (
-              eVideo ? (
-                <video src={preview} className="h-full w-full object-cover" muted playsInline loop autoPlay />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="Imagem actual" className="h-full w-full object-cover" />
-              )
+              <ImgPreview src={preview} video={eVideo} />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-amber-100 via-stone-100 to-rose-100 text-black/45">
                 <ImagePlus className="h-7 w-7 text-black/25" />
