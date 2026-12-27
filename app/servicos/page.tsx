@@ -1,21 +1,16 @@
-import Navbar from '../components/NavBar';
-import Footer from '../components/Footer';
-import PageShell from '../components/homeComponents/PageShell';
-import ServicosHero from '../components/servicosComponents/ServicosHero';
-import ServicosGrid from '../components/servicosComponents/ServicosGrid';
-import ServicosGuia from '../components/servicosComponents/ServicosGuia';
-import ServicosProcesso from '../components/servicosComponents/ServicosProcesso';
-import ServicosCtaFinal from '../components/servicosComponents/ServicosCtaFinal';
+import type { Metadata } from 'next';
+import { fetchPaginaPublicada } from '../lib/cms';
+import ServicosPageClient from '../components/servicosComponents/ServicosPageClient';
+import { criarMetadata } from '../lib/seo';
 
-export default function ServicosPage() {
-  return (
-    <PageShell footer={<Footer />}>
-      <Navbar />
-      <ServicosHero />
-      <ServicosGrid />
-      <ServicosGuia />
-      <ServicosProcesso />
-      <ServicosCtaFinal />
-    </PageShell>
-  );
+export const metadata: Metadata = criarMetadata({
+  title: 'Serviços',
+  description: 'Impressão, branding, digital e promocionais. Conheça os serviços da Gráfica Viva em Luanda.',
+  path: '/servicos',
+});
+
+export default async function ServicosPage({ searchParams }: { searchParams: Promise<{ editar?: string }> }) {
+  const params = await searchParams;
+  const dados = await fetchPaginaPublicada('servicos');
+  return <ServicosPageClient publicado={dados?.publicado ?? null} modoEmbutidoInicial={params?.editar === '1'} />;
 }

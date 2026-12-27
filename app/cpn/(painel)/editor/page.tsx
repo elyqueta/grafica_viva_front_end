@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Monitor, Smartphone, Save, Send, Globe, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Monitor, Smartphone, Send, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { usePainelAuth } from '../../lib/PainelAuthContext';
 import { lerResposta } from '../../lib/api';
 import { ToastPainel } from '../../components/ToastPainel';
@@ -14,9 +14,17 @@ type MsgDoSite =
 
 type Estado = 'sem_alteracoes' | 'por_guardar' | 'a_guardar' | 'guardado' | 'a_publicar' | 'publicado' | 'erro';
 
+const PAGINAS = [
+  { id: 'home', nome: 'Início', caminho: '/' },
+  { id: 'servicos', nome: 'Serviços', caminho: '/servicos' },
+] as const;
+
+type PaginaId = (typeof PAGINAS)[number]['id'];
+
 export default function EditorPagina() {
   const { fetchProtegido } = usePainelAuth();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [pagina, setPagina] = useState<PaginaId>('home');
   const [dispositivo, setDispositivo] = useState<'pc' | 'telemovel'>('pc');
   const [idioma, setIdioma] = useState<'pt' | 'en'>('pt');
   const [rascunho, setRascunho] = useState<EditorRascunho | null>(null);
@@ -27,9 +35,14 @@ export default function EditorPagina() {
   const [pronto, setPronto] = useState(false);
   const rascunhoRef = useRef<EditorRascunho | null>(null);
   const versaoRef = useRef(0);
+  const paginaRef = useRef<PaginaId>(pagina);
   const guardarRef = useRef<(automatico?: boolean) => Promise<boolean>>(async () => false);
   const autosaveTimerRef = useRef<number | null>(null);
   const estadoRef = useRef<Estado>('sem_alteracoes');
+
+  const paginaActual = PAGINAS.find((p) => p.id === pagina) ?? PAGINAS[0];
+
+  useEffect(() => { paginaRef.current = pagina; }, [pagina]);
 
   const enviarParaIframe = useCallback((msg: unknown) => {
     const win = iframeRef.current?.contentWindow;
@@ -37,8 +50,8 @@ export default function EditorPagina() {
     win.postMessage(msg, window.location.origin);
   }, []);
 
-  const carregarRascunho = useCallback(async () => {
-    const res = await fetchProtegido('/api/v1/conteudos/paginas/home/rascunho');
+  const carregarRascunho = useCallback(async (paginaAlvo: PaginaId) => {
+    const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaAlvo}/rascunho`);
     if (!res) return null;
     const json = await lerResposta<{ dados: PaginaEditorDados }>(res);
     return json.dados;
@@ -48,6 +61,21 @@ export default function EditorPagina() {
   useEffect(() => { versaoRef.current = versao; }, [versao]);
   useEffect(() => { estadoRef.current = estado; }, [estado]);
 
+  function mudarPagina(nova: PaginaId) {
+    if (nova === paginaRef.current) return;
+    if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
+    paginaRef.current = nova;
+    setPagina(nova);
+    setRascunho(null);
+    rascunhoRef.current = null;
+    setVersao(0);
+    versaoRef.current = 0;
+    setEstado('sem_alteracoes');
+    estadoRef.current = 'sem_alteracoes';
+    setMensagem(null);
+    setPronto(false);
+  }
+
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin) return;
@@ -56,26 +84,30 @@ export default function EditorPagina() {
       if (!data || typeof data !== 'object' || !('tipo' in data)) return;
 
       if (data.tipo === 'EDITOR_PRONTO') {
+        const paginaAlvo = paginaRef.current;
+        if (data.pagina !== paginaAlvo) return;
         setPronto(true);
         // Se já temos alterações locais por guardar, não sobrescrever com o servidor.
         if (estadoRef.current === 'por_guardar' || estadoRef.current === 'a_guardar') {
-          enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: 'home', rascunho: rascunhoRef.current, versao: versaoRef.current });
+          enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: paginaAlvo, rascunho: rascunhoRef.current, versao: versaoRef.current });
           return;
         }
         void (async () => {
           try {
-            const dados = await carregarRascunho();
+            const dados = await carregarRascunho(paginaAlvo);
+            if (paginaRef.current !== paginaAlvo) return;
             const r = dados?.rascunho ?? null;
             const v = dados?.versao ?? 0;
             setRascunho(r);
             setVersao(v);
             rascunhoRef.current = r;
             versaoRef.current = v;
-            enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: 'home', rascunho: r, versao: v });
+            enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: paginaAlvo, rascunho: r, versao: v });
             setEstado(r ? 'guardado' : 'sem_alteracoes');
           } catch (e) {
+            if (paginaRef.current !== paginaAlvo) return;
             // Mesmo sem rascunho, activa o editor para permitir edição local.
-            enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: 'home', rascunho: rascunhoRef.current, versao: versaoRef.current });
+            enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: paginaAlvo, rascunho: rascunhoRef.current, versao: versaoRef.current });
             setMensagem(e instanceof Error ? e.message : 'Não foi possível carregar o rascunho.');
             setEstado('erro');
           }
@@ -107,11 +139,11 @@ export default function EditorPagina() {
   }, [carregarRascunho, enviarParaIframe]);
 
   useEffect(() => {
-    function antesDeSair(e: BeforeUnloadEvent) {
+    function antesDeSair() {
       if (estadoRef.current === 'por_guardar') {
         // tentativa de guardar automaticamente ao sair
         try {
-          fetch('/api/v1/conteudos/paginas/home/rascunho', {
+          fetch(`/api/v1/conteudos/paginas/${paginaRef.current}/rascunho`, {
             method: 'PUT',
             credentials: 'include',
             keepalive: true,
@@ -126,6 +158,7 @@ export default function EditorPagina() {
   }, []);
 
   async function guardarRascunho(automatico = false): Promise<boolean> {
+    const paginaAlvo = paginaRef.current;
     if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
     if (estadoRef.current === 'a_guardar' || estadoRef.current === 'a_publicar') return false;
     if (!rascunhoRef.current) return false;
@@ -133,13 +166,14 @@ export default function EditorPagina() {
     setEstado('a_guardar');
     setMensagem(null);
     try {
-      const res = await fetchProtegido('/api/v1/conteudos/paginas/home/rascunho', {
+      const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaAlvo}/rascunho`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ baseVersao: versaoRef.current, rascunho: rascunhoRef.current }),
       });
       if (!res) return false;
       const json = await lerResposta<{ dados: { versao: number; rascunho: EditorRascunho } }>(res);
+      if (paginaRef.current !== paginaAlvo) return false;
       setVersao(json.dados.versao);
       versaoRef.current = json.dados.versao;
       setEstado('guardado');
@@ -158,6 +192,7 @@ export default function EditorPagina() {
   guardarRef.current = guardarRascunho;
 
   async function publicar() {
+    const paginaAlvo = paginaRef.current;
     if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
     if (estadoRef.current === 'por_guardar') {
       const ok = await guardarRascunho();
@@ -167,13 +202,14 @@ export default function EditorPagina() {
     setEstado('a_publicar');
     setMensagem(null);
     try {
-      const res = await fetchProtegido('/api/v1/conteudos/paginas/home/publicar', {
+      const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaAlvo}/publicar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ baseVersao: versaoRef.current }),
       });
       if (!res) return;
       const json = await lerResposta<{ dados: { versao: number } }>(res);
+      if (paginaRef.current !== paginaAlvo) return;
       setVersao(json.dados.versao);
       versaoRef.current = json.dados.versao;
       setRascunho(null);
@@ -206,37 +242,52 @@ export default function EditorPagina() {
     erro: 'Ocorreu um problema',
   }[estado];
 
-  const iframeSrc = `/?editar=1&lang=${idioma}`;
+  const iframeSrc = `${paginaActual.caminho}?editar=1&lang=${idioma}`;
 
   return (
     <div className="flex h-[calc(100svh-49px)] flex-col lg:h-[100svh]">
-      <div className="flex items-center justify-between gap-2 border-b border-black/10 bg-white px-3 py-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-black">Início <span className="hidden text-black/40 sm:inline">· Editor visual</span></p>
+      <div className="border-b border-black/10 bg-white px-2 py-1.5 sm:px-3 sm:py-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
+            <div className="hidden min-w-0 sm:block">
+              <p className="truncate text-sm font-semibold text-black">{paginaActual.nome} <span className="hidden text-black/40 sm:inline">· Editor visual</span></p>
+            </div>
+            <div className="flex items-center rounded-sm border border-black/10 bg-white p-0.5">
+              {PAGINAS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  data-editor-allow="true"
+                  onClick={() => mudarPagina(p.id)}
+                  className={`rounded-sm px-2 py-1.5 text-xs font-medium sm:px-2.5 ${pagina === p.id ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}
+                >
+                  {p.nome}
+                </button>
+              ))}
+            </div>
+            <div className="hidden items-center rounded-sm border border-black/10 bg-white p-0.5 sm:flex">
+              <button type="button" data-editor-allow="true" onClick={() => setDispositivo('pc')} className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium ${dispositivo === 'pc' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>
+                <Monitor className="h-3.5 w-3.5" /> PC
+              </button>
+              <button type="button" data-editor-allow="true" onClick={() => setDispositivo('telemovel')} className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium ${dispositivo === 'telemovel' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>
+                <Smartphone className="h-3.5 w-3.5" /> Telemóvel
+              </button>
+            </div>
+            <div className="flex items-center rounded-sm border border-black/10 bg-white p-0.5">
+              <button type="button" data-editor-allow="true" onClick={() => setIdioma('pt')} className={`rounded-sm px-2 py-1.5 text-xs font-medium sm:px-2.5 ${idioma === 'pt' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>PT</button>
+              <button type="button" data-editor-allow="true" onClick={() => setIdioma('en')} className={`rounded-sm px-2 py-1.5 text-xs font-medium sm:px-2.5 ${idioma === 'en' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>EN</button>
+            </div>
           </div>
-          <div className="hidden items-center rounded-sm border border-black/10 bg-white p-0.5 sm:flex">
-            <button type="button" data-editor-allow="true" onClick={() => setDispositivo('pc')} className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium ${dispositivo === 'pc' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>
-              <Monitor className="h-3.5 w-3.5" /> PC
-            </button>
-            <button type="button" data-editor-allow="true" onClick={() => setDispositivo('telemovel')} className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium ${dispositivo === 'telemovel' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>
-              <Smartphone className="h-3.5 w-3.5" /> Telemóvel
-            </button>
-          </div>
-          <div className="flex items-center rounded-sm border border-black/10 bg-white p-0.5">
-            <button type="button" data-editor-allow="true" onClick={() => setIdioma('pt')} className={`rounded-sm px-2.5 py-1.5 text-xs font-medium ${idioma === 'pt' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>PT</button>
-            <button type="button" data-editor-allow="true" onClick={() => setIdioma('en')} className={`rounded-sm px-2.5 py-1.5 text-xs font-medium ${idioma === 'en' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>EN</button>
-          </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden min-w-0 items-center gap-2 text-xs sm:flex">
-            {estado === 'erro' ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" /> : estado === 'publicado' || estado === 'guardado' ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> : estado === 'a_guardar' || estado === 'a_publicar' ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-black/50" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />}
-            <span className="truncate font-medium text-black/60">{etiquetaEstado}</span>
+          <div className="flex items-center gap-2">
+            <div className="hidden min-w-0 items-center gap-2 text-xs sm:flex">
+              {estado === 'erro' ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" /> : estado === 'publicado' || estado === 'guardado' ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> : estado === 'a_guardar' || estado === 'a_publicar' ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-black/50" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />}
+              <span className="truncate font-medium text-black/60">{etiquetaEstado}</span>
+            </div>
+            <button type="button" data-editor-allow="true" onClick={() => void publicar()} disabled={estado === 'a_guardar' || estado === 'a_publicar' || (estado === 'sem_alteracoes' && !rascunho)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-50 sm:px-3">
+              <Send className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Publicar</span>
+            </button>
           </div>
-          <button type="button" data-editor-allow="true" onClick={() => void publicar()} disabled={estado === 'a_guardar' || estado === 'a_publicar' || (estado === 'sem_alteracoes' && !rascunho)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-50">
-            <Send className="h-3.5 w-3.5" /> Publicar
-          </button>
         </div>
       </div>
       {toast && <ToastPainel variante={toast.variante} titulo={toast.titulo} mensagem={toast.mensagem} onFechar={() => setToast(null)} />}

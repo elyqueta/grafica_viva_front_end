@@ -17,6 +17,11 @@ function obterOriginalTexto(id: string, dicionario: unknown): string {
   return typeof actual === 'string' ? actual : '';
 }
 
+const AVISOS_CAMPOS: Record<string, string> = {
+  'pages.services.ctaQuote': 'Este texto aparece em vários botões na página de serviços e também na página de contactos. Ao alterar, o texto muda em todos esses sítios.',
+  'pages.services.ctaWhatsapp': 'Este texto aparece em vários botões na página de serviços e também na página de contactos. Ao alterar, o texto muda em todos esses sítios.',
+};
+
 export default function EditorOverlay({ seleccao, aoFechar, obterTexto, actualizarCampo, reporCampo, obterImagem, actualizarCampoImagem, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto, obterCampoRegisto, actualizarCampoRegisto }: {
   seleccao: Seleccao;
   aoFechar: () => void;
@@ -161,6 +166,11 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
           </button>
         </div>
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
+          {AVISOS_CAMPOS[seleccao.id] && (
+            <p className="rounded-sm border border-amber-300 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+              {AVISOS_CAMPOS[seleccao.id]}
+            </p>
+          )}
           <label className="block">
             <span className="text-xs font-semibold text-black/55">Português (PT)</span>
             <textarea data-editor-allow="true" value={pt} onChange={(e) => onChangePt(e.target.value)} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm outline-none focus:border-rose-600" />
@@ -252,7 +262,27 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
   const maxH = mobile ? Math.floor(window.innerHeight * 0.78) : (window.innerHeight - margem * 2);
   const top = mobile ? undefined : Math.max(margem, Math.min(window.innerHeight - maxH - margem, rect.top - 20));
 
-  const camposTexto = tipo === 'servicos'
+  const labelsCamposRegisto: Record<string, string> = {
+    needTitle: 'Título (PT)',
+    needTitleEn: 'Título (EN)',
+    needCategory: 'Categoria (PT)',
+    needCategoryEn: 'Categoria (EN)',
+    titulo: 'Título (PT)',
+    tituloEn: 'Título (EN)',
+    descricao: 'Descrição (PT)',
+    descricaoEn: 'Descrição (EN)',
+    categoria: 'Categoria (PT)',
+    categoriaEn: 'Categoria (EN)',
+    nome: 'Nome',
+    resumo: 'Resumo (PT)',
+    resumoEn: 'Resumo (EN)',
+    data: 'Data (PT)',
+    dataEn: 'Data (EN)',
+  };
+
+  const camposTexto = seleccao.registo.textos
+    ? Object.keys(seleccao.registo.textos).map((campo) => ({ campo, label: labelsCamposRegisto[campo] ?? campo }))
+    : tipo === 'servicos'
     ? [{ campo: 'needTitle', label: 'Título (PT)' }, { campo: 'needTitleEn', label: 'Título (EN)' }, { campo: 'needCategory', label: 'Categoria (PT)' }, { campo: 'needCategoryEn', label: 'Categoria (EN)' }]
     : tipo === 'projetos'
     ? [{ campo: 'titulo', label: 'Título (PT)' }, { campo: 'tituloEn', label: 'Título (EN)' }, { campo: 'categoria', label: 'Categoria (PT)' }, { campo: 'categoriaEn', label: 'Categoria (EN)' }]
@@ -460,7 +490,8 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const caixaRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const eVideo = seleccao.id === 'home.hero.video';
+  const eVideo = seleccao.id === 'home.hero.video' || seleccao.id === 'pages.services.heroVideo';
+  const eHero = seleccao.id === 'home.hero.image' || seleccao.id === 'pages.services.heroImage';
 
   async function apagarImagemCloudinary(id?: string) {
     if (!id) return;
@@ -476,7 +507,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
     }
   }
 
-  const eHero = seleccao.id === 'home.hero.image';
+
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) { if (e.key === 'Escape') aoFechar(); }
@@ -609,12 +640,12 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const preview = url === null ? null : (url || srcAtualSeleccao || null);
 
   return (
-    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar imagem">
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label={eVideo ? 'Editar vídeo' : 'Editar imagem'}>
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-start justify-between gap-3 border-b border-black/10 px-4 py-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-widest text-black/35">{eVideo ? 'Editar vídeo' : 'Editar imagem'}</p>
-            <p className="mt-1 text-sm font-semibold text-black">{eVideo ? 'Hero › Vídeo de fundo' : etiquetaCampo(seleccao.id)}</p>
+            <p className="mt-1 text-sm font-semibold text-black">{etiquetaCampo(seleccao.id)}</p>
           </div>
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="cursor-pointer rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>

@@ -137,6 +137,7 @@ export type Dictionary = {
       heroLabel: string;
       heroTitle: string;
       heroSubtitle: string;
+      heroImageAlt: string;
       ctaQuote: string;
       ctaWhatsapp: string;
       gridLabel: string;
@@ -324,6 +325,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         heroLabel: '[serviços]',
         heroTitle: 'Soluções para dar forma às suas ideias.',
         heroSubtitle: 'Da identidade da sua marca à produção dos materiais que precisa, criamos soluções pensadas para comunicar, promover e valorizar o seu negócio.',
+        heroImageAlt: 'Serviços de impressão e gráfica',
         ctaQuote: 'Pedir orçamento',
         ctaWhatsapp: 'Falar pelo WhatsApp',
         gridLabel: '[o que fazemos]',
@@ -533,6 +535,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         heroLabel: '[services]',
         heroTitle: 'Solutions to bring your ideas to life.',
         heroSubtitle: 'From your brand identity to the production of the materials you need, we create solutions designed to communicate, promote and add value to your business.',
+        heroImageAlt: 'Printing and graphic services',
         ctaQuote: 'Request a quote',
         ctaWhatsapp: 'Chat on WhatsApp',
         gridLabel: '[what we do]',
