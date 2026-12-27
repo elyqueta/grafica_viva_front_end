@@ -55,9 +55,10 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
   const originalPtBase = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioPt), [seleccao.id, dicionarioPt]);
   const originalEnBase = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioEn), [seleccao.id, dicionarioEn]);
   const textoAtual = (seleccao as any).textoAtual as string | undefined;
-  // originais vindos do dicionário (não usar texto actual para evitar trocar PT/EN ao editar no idioma EN)
-  const originalPt = originalPtBase || '';
-  const originalEn = originalEnBase || '';
+  // originais vindos do dicionário; se a chave não existir no dicionário, usar o texto visível como fallback
+  const semOriginalNoDicionario = !originalPtBase && !originalEnBase;
+  const originalPt = originalPtBase || (semOriginalNoDicionario ? (textoAtual ?? '') : '');
+  const originalEn = originalEnBase || (semOriginalNoDicionario ? (textoAtual ?? '') : '');
   const inicial = useMemo(() => obterTexto(seleccao.id), [seleccao.id, obterTexto]);
   const [pt, setPt] = useState(inicial?.pt ?? originalPt);
   const [en, setEn] = useState(inicial?.en ?? originalEn);
