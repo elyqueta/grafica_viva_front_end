@@ -84,9 +84,11 @@ export default function WhyUs() {
           const imgOverride = editor?.obterImagem(`home.why.${index}.image`);
           const url = imgOverride && 'url' in imgOverride ? (imgOverride.url as string | null | undefined) : undefined;
           const src = url === null ? null : (url || reason.image);
+          const altura = imgOverride?.altura;
+          const alturaClasse = altura === 'P' ? 'h-48 sm:h-56 lg:h-96' : altura === 'G' ? 'h-80 sm:h-96 lg:h-[42rem]' : 'h-64 w-full sm:h-72 lg:h-150';
           return (
           <div key={index} data-why-us-card>
-            <div className="group relative h-64 w-full overflow-hidden sm:h-72 lg:h-150">
+            <div className={`group relative w-full overflow-hidden ${alturaClasse}`}>
               {src === null ? (
                 <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector(`[data-editor-image="home.why.${index}.image"]`) as HTMLElement | null; if (el) editor?.seleccionar(`home.why.${index}.image`,'imagem',el, src); }} />
               ) : (

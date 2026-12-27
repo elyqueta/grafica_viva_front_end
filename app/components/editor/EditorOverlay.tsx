@@ -493,8 +493,20 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
     actualizarCampoImagem(seleccao.id, proximo);
   }
 
-  function onAltura(v: 'P'|'M'|'G') { setAltura(v); aplicar({ ...(obterImagem(seleccao.id) ?? {}), url, ...(publicId ? { publicId } : {}), altura: v, ...(largura ? { largura } : {}), semVideo: eHero ? (semVideo || url !== undefined) : semVideo }); }
-  function onLargura(v: 'P'|'M'|'G') { setLargura(v); aplicar({ ...(obterImagem(seleccao.id) ?? {}), url, ...(publicId ? { publicId } : {}), ...(altura ? { altura } : {}), largura: v, semVideo }); }
+  function onAltura(v: 'P'|'M'|'G') {
+    setAltura(v);
+    const base = obterImagem(seleccao.id) ?? {};
+    const prox: CampoImagem = { ...base, ...(url !== undefined ? { url } : {}), ...(publicId ? { publicId } : {}), altura: v, ...(largura ? { largura } : {}) };
+    if (eHero) prox.semVideo = semVideo || url !== undefined;
+    aplicar(prox);
+  }
+  function onLargura(v: 'P'|'M'|'G') {
+    setLargura(v);
+    const base = obterImagem(seleccao.id) ?? {};
+    const prox: CampoImagem = { ...base, ...(url !== undefined ? { url } : {}), ...(publicId ? { publicId } : {}), ...(altura ? { altura } : {}), largura: v };
+    if (eHero) prox.semVideo = semVideo || url !== undefined; else if (semVideo) prox.semVideo = true;
+    aplicar(prox);
+  }
 
   function apagar() {
     const actual = obterImagem(seleccao.id);

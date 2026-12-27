@@ -105,12 +105,16 @@ export default function About() {
             const img = editor?.obterImagem('home.about.image');
             const url = img && 'url' in img ? (img.url as string | null | undefined) : undefined;
             const src = url === null ? null : (url || 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&q=80');
+            const altura = img?.altura;
+            const largura = img?.largura;
+            const aspect = altura === 'P' ? '3/4' : altura === 'G' ? '4/6' : '4/5';
+            const maxW = largura === 'P' ? '18rem' : largura === 'G' ? '36rem' : largura === 'M' ? '28rem' : undefined;
             return (
-              <div className="relative overflow-hidden">
+              <div className="relative overflow-hidden" style={{ ...(maxW ? { maxWidth: maxW } : {}) }}>
                 {src === null ? (
-                  <div className="relative aspect-[4/5] w-full"><PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector('[data-editor-image="home.about.image"]') as HTMLElement | null; if (el) editor?.seleccionar('home.about.image','imagem',el, null); }} /></div>
+                  <div className="relative w-full" style={{ aspectRatio: aspect }}><PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector('[data-editor-image="home.about.image"]') as HTMLElement | null; if (el) editor?.seleccionar('home.about.image','imagem',el, null); }} /></div>
                 ) : (
-                  <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className="h-auto w-full object-cover" />
+                  <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className="w-full object-cover" style={{ aspectRatio: aspect, height: 'auto' }} />
                 )}
                 {modoEdicao && (
                   <button
