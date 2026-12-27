@@ -17,6 +17,8 @@ import {
   ORCAMENTO_LINK,
 } from "../lib/constants";
 import { useI18n } from "../lib/LanguageContext";
+import EditableText from './editor/EditableText';
+import { useEditor } from './editor/ContentProvider';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,6 +26,7 @@ export default function Footer() {
   const footerRef = useRef<HTMLElement>(null);
   const pillsRef = useRef<(HTMLSpanElement | null)[]>([]);
   const { t, locale } = useI18n();
+  const editor = useEditor();
 
   const linkColumns = [
     {
@@ -163,40 +166,36 @@ export default function Footer() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <div className="max-w-xs">
-              <p
-                data-footer-label
-                className="text-[10px] font-semibold tracking-widest text-black/40"
-              >
+              <EditableText id="footer.contact" as="p" data-footer-label={undefined} className="text-[10px] font-semibold tracking-widest text-black/40">
                 {t.footer.contact}
-              </p>
-              <h2
-                data-footer-heading
-                className="mt-2 text-xl font-extrabold text-black sm:text-2xl lg:text-4xl"
-              >
+              </EditableText>
+              <EditableText id="footer.needQuote" as="h2" className="mt-2 text-xl font-extrabold text-black sm:text-2xl lg:text-4xl">
                 {t.footer.needQuote}
-              </h2>
-              <p
-                data-footer-heading
-                className="mt-2 text-xs text-black/60 sm:text-sm"
-              >
+              </EditableText>
+              <EditableText id="footer.needQuoteDesc" as="p" className="mt-2 text-xs text-black/60 sm:text-sm">
                 {t.footer.needQuoteDesc}
-              </p>
+              </EditableText>
               <Link
                 data-footer-heading
                  href={ORCAMENTO_LINK}
+                 onClick={(e) => { if (editor?.modoEdicao) e.preventDefault(); }}
                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-rose-700"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                {t.footer.requestQuote}
+                <EditableText id="footer.requestQuote" as="span" tipo="botao">{t.footer.requestQuote}</EditableText>
               </Link>
             </div>
 
             <div className="flex flex-wrap gap-6 sm:gap-8 lg:gap-16">
-            {linkColumns.map((column) => (
+            {linkColumns.map((column) => {
+              const headingId = column.heading === t.footer.navigation ? 'footer.navigation' : column.heading === t.footer.socials ? 'footer.socials' : undefined;
+              return (
               <div key={column.heading} data-footer-column>
-                <p className="text-xs font-semibold tracking-widest text-black/40">
-                  {column.heading}
-                </p>
+                {headingId ? (
+                  <EditableText id={headingId} as="p" className="text-xs font-semibold tracking-widest text-black/40">{column.heading}</EditableText>
+                ) : (
+                  <p className="text-xs font-semibold tracking-widest text-black/40">{column.heading}</p>
+                )}
                 <ul className="mt-2 space-y-1.5">
                   {column.items.map((item) => (
                     <li key={item.label}>
@@ -221,12 +220,13 @@ export default function Footer() {
                   ))}
                 </ul>
               </div>
-            ))}
+              );
+            })}
 
             <div data-footer-column>
-              <p className="text-xs font-semibold tracking-widest text-black/40">
-                [{t.footer.contacts}]
-              </p>
+              <EditableText id="footer.contacts" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+                {t.footer.contacts}
+              </EditableText>
               <ul className="mt-2 space-y-2">
                 {contactInfo.map(({ Icon, label, value, href }) => (
                   <li key={label} className="flex items-start gap-2">
@@ -250,16 +250,16 @@ export default function Footer() {
           data-footer-wordmark
           className="mt-4 border-y border-black/10 py-4 sm:mt-6 sm:py-6 lg:mt-8 lg:py-8"
         >
-          <p className="text-2xl font-extrabold tracking-tight text-black sm:text-4xl lg:text-8xl">
+          <EditableText id="footer.wordmark" as="p" className="text-2xl font-extrabold tracking-tight text-black sm:text-4xl lg:text-8xl">
             [gráfica viva]
-          </p>
+          </EditableText>
         </div>
 
         <div data-footer-divider className="h-px w-full bg-black/10" />
 
-        <p data-footer-copyright className="mt-3 text-xs text-black/50 sm:mt-4 sm:text-sm lg:mt-6">
+        <EditableText id="footer.copyright" as="p" className="mt-3 text-xs text-black/50 sm:mt-4 sm:text-sm lg:mt-6">
           {locale === 'en' ? 'Designed and built by Gráfica Viva © 2026' : 'Desenhado e construído pela Gráfica Viva © 2026'}
-        </p>
+        </EditableText>
       </div>
     </footer>
   );

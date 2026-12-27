@@ -77,7 +77,8 @@ type ListaConteudos = { dados: Array<{ publicado: boolean }> };
 type ResumoEditor = { artigos: number; artigosPublicados: number; projectos: number; projectosPublicados: number; servicos: number; parceiros: number; textos: number };
 
 export default function CpnInicio() {
-  const { fetchProtegido, papel } = usePainelAuth();
+  const { fetchProtegido, papel, nome } = usePainelAuth();
+  const nomeCurto = (nome ?? '').trim().split(/\s+/).filter(Boolean).slice(0, 2).join(' ');
   const [data, setData] = useState<Contagem | null>(null);
   const [resumo, setResumo] = useState<ResumoEditor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -132,7 +133,7 @@ export default function CpnInicio() {
   return (
     <div>
       <p className="text-xs font-semibold tracking-widest text-black/40">[início]</p>
-      <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Olá</h1>
+      <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">{nomeCurto ? `Olá, ${nomeCurto}` : 'Olá'}</h1>
       <p className="mt-2 text-sm text-black/60">{eEditor ? 'Resumo dos conteúdos do site.' : 'Resumo da caixa de orçamentos.'}</p>
 
       <div className="mt-8">

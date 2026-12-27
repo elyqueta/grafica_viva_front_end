@@ -6,13 +6,15 @@ import { useRouter } from 'next/navigation';
 type PainelAuthValue = {
   /** Papel do utilizador autenticado (ADMIN ou EDITOR). */
   papel?: string;
+  /** Nome do utilizador autenticado. */
+  nome?: string;
   /** Faz fetch autenticado. Devolve null quando redireccionou por sessão inválida. */
   fetchProtegido: (path: string, init?: RequestInit) => Promise<Response | null>;
 };
 
 const PainelAuthContext = createContext<PainelAuthValue | null>(null);
 
-export function PainelAuthProvider({ children, papel }: { children: React.ReactNode; papel?: string }) {
+export function PainelAuthProvider({ children, papel, nome }: { children: React.ReactNode; papel?: string; nome?: string }) {
   const router = useRouter();
 
   const fetchProtegido = useCallback(
@@ -30,7 +32,7 @@ export function PainelAuthProvider({ children, papel }: { children: React.ReactN
     [router],
   );
 
-  return <PainelAuthContext.Provider value={{ fetchProtegido, papel }}>{children}</PainelAuthContext.Provider>;
+  return <PainelAuthContext.Provider value={{ fetchProtegido, papel, nome }}>{children}</PainelAuthContext.Provider>;
 }
 
 export function usePainelAuth(): PainelAuthValue {

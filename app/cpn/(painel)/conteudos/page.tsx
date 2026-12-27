@@ -9,6 +9,7 @@ import { ModalAcao } from '../../components/ModalAcao';
 import { UploadImagens } from '../../components/UploadImagens';
 import { usePainelAuth } from '../../lib/PainelAuthContext';
 import { lerResposta } from '../../lib/api';
+import { ToastPainel } from '../../components/ToastPainel';
 
 type Artigo = { id: string; slug: string; titulo: string; tituloEn?: string | null; resumo: string; resumoEn?: string | null; data: string; dataEn?: string | null; imagem: string; categoria: string; categoriaEn?: string | null; corpo: string[]; corpoEn?: string[] | null; galeria: string[]; publicado: boolean };
 type Projeto = { id: string; slug: string; cliente: string; titulo: string; tituloEn?: string | null; imagem: string; categoria: string; categoriaEn?: string | null; servicoId?: string | null; objectivo: string; objectivoEn?: string | null; solucao: string[]; solucaoEn?: string[] | null; galeria: string[]; publicado: boolean };
@@ -154,6 +155,7 @@ export default function ConteudosPage() {
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [toast, setToast] = useState<{ variante: 'sucesso' | 'erro' | 'aviso' | 'info'; titulo: string; mensagem: string } | null>(null);
   const [aGuardar, setAGuardar] = useState(false);
   const [erroFormulario, setErroFormulario] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState<Confirmar | null>(null);
@@ -226,7 +228,7 @@ export default function ConteudosPage() {
     const valor = actual.estado as { id: string } | null;
     if (!valor) return;
     const invalido = (actual.validar as (v: unknown) => string | null)(valor);
-    if (invalido) { setErroFormulario(invalido); return; }
+    if (invalido) { setErroFormulario(invalido); setToast({ variante: 'erro', titulo: 'Verifique os dados', mensagem: invalido }); return; }
     setErroFormulario(null);
     setAGuardar(true);
     try {
@@ -237,13 +239,21 @@ export default function ConteudosPage() {
       setEditarArtigo(null); setEditarProjeto(null); setEditarServico(null); setEditarParceiro(null); setEditarTexto(null);
       await carregar();
       setFeedback({ ok: true, msg: novo ? `${actual.titulo} criado com sucesso.` : `${actual.titulo} actualizado com sucesso.` });
-    } catch (e) { setErroFormulario(e instanceof Error ? e.message : `Não foi possível guardar o ${actual.titulo.toLowerCase()}.`); }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : `Não foi possível guardar o ${actual.titulo.toLowerCase()}.`;
+      setErroFormulario(msg);
+      setToast({ variante: 'erro', titulo: 'Não foi possível guardar', mensagem: msg });
+    }
     finally { setAGuardar(false); }
   }
 
   function limparCampos(tipo: Tab, valor: Record<string, unknown>) {
     const copia = { ...valor };
     delete copia.id;
+    delete copia.criadoEm;
+    delete copia.actualizadoEm;
+    delete copia.createdAt;
+    delete copia.updatedAt;
     for (const chave of Object.keys(copia)) {
       if (copia[chave] === '' || copia[chave] === undefined) delete copia[chave];
     }
@@ -339,6 +349,7 @@ export default function ConteudosPage() {
           <div className="mt-6 flex justify-end"><button type="button" onClick={() => setFeedback(null)} className="cursor-pointer rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Fechar</button></div>
         </ModalAcao>
       )}
+      {toast && <ToastPainel variante={toast.variante} titulo={toast.titulo} mensagem={toast.mensagem} onFechar={() => setToast(null)} />}
 
       {confirmar && (
         <ModalAcao titulo={`Apagar ${{ artigos: 'artigo', projetos: 'projecto', servicos: 'serviço', parceiros: 'parceiro', textos: 'texto' }[confirmar.tipo]}`} descricao="Esta acção não pode ser anulada." icone={<Trash2 className="h-5 w-5" aria-hidden="true" />} onFechar={() => setConfirmar(null)}>
@@ -367,15 +378,15 @@ export default function ConteudosPage() {
                     <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr><th className="whitespace-nowrap px-4 py-3 font-semibold">Página</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Chave</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Texto (PT)</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Estado</th><th className="px-4 py-3"></th></tr></thead>
                     <tbody>
                       {lista.map((t) => (
-                        <tr key={t.id} className="border-b border-black/5 last:border-0">
+                        <tr key={t.id} className="cursor-pointer border-b border-black/5 last:border-0 hover:bg-black/[0.02]" onClick={() => abrirTexto(t)}>
                           <td className="whitespace-nowrap px-4 py-3 text-black/70">{t.pagina}</td>
                           <td className="whitespace-nowrap px-4 py-3 font-medium text-black">{t.chave}</td>
                           <td className="max-w-md px-4 py-3 text-black/70"><span className="line-clamp-2">{t.texto || <span className="text-black/35">(sem texto em português)</span>}</span></td>
                           <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${t.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{t.publicado ? 'Publicado' : 'Rascunho'}</span></td>
                           <td className="whitespace-nowrap px-4 py-3">
                             <div className="flex justify-end gap-2">
-                              <button type="button" onClick={() => abrirTexto(t)} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>
-                              <button type="button" onClick={() => setConfirmar({ tipo: 'textos', id: t.id, titulo: t.chave })} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /> Apagar</button>
+                              <button type="button" onClick={(e) => { e.stopPropagation(); abrirTexto(t); }} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>
+                              <button type="button" onClick={(e) => { e.stopPropagation(); setConfirmar({ tipo: 'textos', id: t.id, titulo: t.chave }); }} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /> Apagar</button>
                             </div>
                           </td>
                         </tr>
@@ -409,7 +420,7 @@ export default function ConteudosPage() {
                       const info = (celulas[tabConteudo] as (v: unknown) => { titulo: string; confirma: string; extras: string[]; publicado: boolean })(item);
                       const id = (item as { id: string }).id;
                       return (
-                        <tr key={id} className="border-b border-black/5 last:border-0">
+                        <tr key={id} className="cursor-pointer border-b border-black/5 last:border-0 hover:bg-black/[0.02]" onClick={() => { if (tabConteudo === 'artigos') abrirArtigo(item as Artigo); if (tabConteudo === 'projetos') abrirProjeto(item as Projeto); if (tabConteudo === 'servicos') abrirServico(item as Servico); if (tabConteudo === 'parceiros') abrirParceiro(item as Parceiro); }}>
                           {info.extras.map((valor, i) => <td key={i} className={`whitespace-nowrap px-4 py-3 ${i === 0 ? 'font-medium text-black' : 'text-black/70'}`}>{valor}</td>)}
                           <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${info.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{info.publicado ? 'Publicado' : 'Rascunho'}</span></td>
                           <td className="whitespace-nowrap px-4 py-3">

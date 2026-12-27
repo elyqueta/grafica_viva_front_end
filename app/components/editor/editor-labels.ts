@@ -77,6 +77,15 @@ export const LABELS_CAMPOS: Record<string, string> = {
   'home.contact.addressValue': 'Contactos › Morada',
   'nav.requestQuote': 'Navegação › Botão pedir orçamento',
   'site.logo': 'Site › Logótipo',
+  'footer.contact': 'Rodapé › Etiqueta contacto',
+  'footer.needQuote': 'Rodapé › Título',
+  'footer.needQuoteDesc': 'Rodapé › Descrição',
+  'footer.requestQuote': 'Rodapé › Botão orçamento',
+  'footer.navigation': 'Rodapé › Título navegação',
+  'footer.socials': 'Rodapé › Título redes',
+  'footer.contacts': 'Rodapé › Título contactos',
+  'footer.wordmark': 'Rodapé › Marca',
+  'footer.copyright': 'Rodapé › Copyright',
 };
 
 export function etiquetaCampo(id: string): string {

@@ -150,7 +150,7 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           <label className="block">
             <span className="text-xs font-semibold text-black/55">Português</span>
             <textarea data-editor-allow="true" value={pt} onChange={(e) => onChangePt(e.target.value)} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm outline-none focus:border-rose-600" />
@@ -263,7 +263,7 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
-        <div ref={scrollRef} onWheel={(e) => { const el = scrollRef.current; if (!el) return; el.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div ref={scrollRef} onWheel={(e) => { const el = scrollRef.current; if (!el) return; el.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           {camposTexto.map(({ campo: c, label }) => {
             const atual = obterCampoRegisto(tipo, idRegisto, c) ?? (seleccao.registo.textos?.[c] ?? '');
             const multiline = c.includes('resumo') || c.includes('descricao');
@@ -395,7 +395,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
-        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -571,7 +571,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
-        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element

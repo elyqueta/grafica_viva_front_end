@@ -51,9 +51,17 @@ export async function lerResposta<T>(res: Response | null): Promise<T> {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const erro = data as Partial<ApiError>;
+    let message = erro.message ?? 'Ocorreu um erro. Tente novamente.';
+    const details = erro.details as any;
+    if (details && typeof details === 'object' && Array.isArray(details.campos) && details.campos.length > 0) {
+      const campos = details.campos.filter((x: unknown) => typeof x === 'string').slice(0, 3);
+      if (campos.length > 0) message = `${message} (${campos.join('; ')})`;
+    } else if (typeof details === 'string' && details.trim()) {
+      message = `${message} (${details})`;
+    }
     throw new ApiRequestError(res.status, {
       code: erro.code ?? 'ERRO',
-      message: erro.message ?? 'Ocorreu um erro. Tente novamente.',
+      message,
       details: erro.details,
     });
   }

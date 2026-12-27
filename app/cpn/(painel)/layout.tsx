@@ -140,7 +140,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
         </button>
       )}
       <main className={`min-h-screen min-w-0 transition-[padding] duration-300 ${sidebarAberta ? 'lg:pl-64' : 'lg:pl-0'}`}>
-        <PainelAuthProvider papel={sessao.user?.role}>
+        <PainelAuthProvider papel={sessao.user?.role} nome={sessao.user?.name}>
           <div className={eEditor ? 'min-w-0 p-0' : 'mx-auto min-w-0 max-w-6xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8'}>
             <TransicaoPagina>{children}</TransicaoPagina>
           </div>
