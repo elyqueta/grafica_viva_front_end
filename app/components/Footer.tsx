@@ -228,19 +228,23 @@ export default function Footer() {
                 {t.footer.contacts}
               </EditableText>
               <ul className="mt-2 space-y-2">
-                {contactInfo.map(({ Icon, label, value, href }) => (
+                {contactInfo.map(({ Icon, label, value, href }) => {
+                  const id = label === t.footer.email ? 'footer.emailValue' : label === t.footer.phone ? 'footer.phoneValue' : label === t.footer.address ? 'footer.addressValue' : undefined;
+                  return (
                   <li key={label} className="flex items-start gap-2">
                     <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black/40" />
                     <a
                       href={href}
                       target={href.startsWith('http') ? '_blank' : undefined}
                       rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                      onClick={(e) => { if (editor?.modoEdicao) e.preventDefault(); }}
                       className="text-sm cursor-pointer font-medium text-black/70 transition-colors hover:text-black"
                     >
-                      {value}
+                      {id ? <EditableText id={id} as="span" tamanhos={{ P: 'text-xs', M: 'text-sm', G: 'text-base' }} classNameTamanho="text-sm">{value}</EditableText> : value}
                     </a>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           </div>

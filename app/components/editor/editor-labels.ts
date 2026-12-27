@@ -87,6 +87,9 @@ export const LABELS_CAMPOS: Record<string, string> = {
   'footer.contacts': 'Rodapé › Título contactos',
   'footer.wordmark': 'Rodapé › Marca',
   'footer.copyright': 'Rodapé › Copyright',
+  'footer.emailValue': 'Rodapé › Email',
+  'footer.phoneValue': 'Rodapé › Telefone',
+  'footer.addressValue': 'Rodapé › Morada',
 
   'pages.services.heroLabel': 'Serviços › Hero › Etiqueta',
   'pages.services.heroTitle': 'Serviços › Hero › Título',
