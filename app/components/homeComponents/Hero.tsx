@@ -28,8 +28,10 @@ export default function Hero() {
   const posterOverride = imagemHero && 'url' in imagemHero ? imagemHero.url : undefined;
   const posterFinal = posterOverride === null ? null : (posterOverride || '/hero-bg.jpeg');
   const imagemFoiAlterada = posterOverride !== undefined; // trocada ou apagada
-  const semVideo = imagemHero?.semVideo === true || imagemFoiAlterada;
-  const videoAtivo = semVideo ? undefined : HERO_VIDEO;
+  const videoCampo = editor?.obterImagem('home.hero.video');
+  const videoUrlOverride = videoCampo && 'url' in videoCampo ? (videoCampo.url as string | null | undefined) : undefined;
+  const semVideo = imagemHero?.semVideo === true || (imagemFoiAlterada && videoUrlOverride === undefined) || videoUrlOverride === null;
+  const videoAtivo = semVideo ? undefined : (videoUrlOverride || HERO_VIDEO);
 
   useEffect(() => {
     if (!sectionRef.current || modoEmbutido) return;
@@ -78,20 +80,34 @@ export default function Hero() {
           />
         )}
         {modoEdicao && (
-          <button
-            type="button"
-            data-editor-allow="true"
-            data-editor-image="home.hero.image"
-            aria-label="Editar imagem de fundo do hero"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              const el = e.currentTarget as HTMLElement;
-              editor?.seleccionar('home.hero.image', 'imagem', el, posterFinal ?? null);
-            }}
-            className="absolute inset-x-0 top-0 bottom-0 z-[5] cursor-pointer ring-inset transition-all hover:ring-2 hover:ring-dashed hover:ring-rose-400/70"
-            title="Editar imagem de fundo"
-          />
+          <>
+            <button
+              type="button"
+              data-editor-allow="true"
+              data-editor-image="home.hero.image"
+              aria-label="Editar imagem de fundo do hero"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const el = e.currentTarget as HTMLElement;
+                editor?.seleccionar('home.hero.image', 'imagem', el, posterFinal ?? null);
+              }}
+              className="absolute inset-x-0 top-0 bottom-0 z-[5] cursor-pointer ring-inset transition-all hover:ring-2 hover:ring-dashed hover:ring-rose-400/70"
+              title="Editar imagem de fundo"
+            />
+            <button
+              type="button"
+              data-editor-allow="true"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                editor?.seleccionar('home.hero.video', 'imagem', e.currentTarget as HTMLElement, videoUrlOverride === null ? null : (videoUrlOverride || HERO_VIDEO));
+              }}
+              className="absolute right-4 top-24 z-40 rounded-full border border-white/25 bg-black/35 px-3 py-2 text-xs font-semibold text-white backdrop-blur hover:bg-black/50"
+            >
+              Editar vídeo de fundo
+            </button>
+          </>
         )}
       </div>
       <div className="absolute inset-0 bg-black/10" />

@@ -6,6 +6,7 @@ export const LABELS_CAMPOS: Record<string, string> = {
   'home.hero.ctaServices': 'Hero › Botão serviços',
   'home.hero.ctaServicesMobile': 'Hero › Botão serviços (telemóvel)',
   'home.hero.image': 'Hero › Imagem de fundo',
+  'home.hero.video': 'Hero › Vídeo de fundo',
 
   'home.needs.label': 'Necessidades › Etiqueta',
   'home.needs.title': 'Necessidades › Título',

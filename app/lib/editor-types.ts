@@ -13,6 +13,8 @@ export type CampoImagem = {
   altura?: 'P' | 'M' | 'G';
   largura?: 'P' | 'M' | 'G'; // só onde o layout permitir
   semVideo?: boolean;
+  resourceType?: 'image' | 'video';
+  duracao?: number;
 };
 
 export type RegistoPatch = { campos?: Record<string, unknown>; apagar?: boolean };

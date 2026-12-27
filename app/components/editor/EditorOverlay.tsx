@@ -450,10 +450,12 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const caixaRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  const eVideo = seleccao.id === 'home.hero.video';
+
   async function apagarImagemCloudinary(id?: string) {
     if (!id) return;
     try {
-      await fetch('/api/v1/conteudos/imagens', {
+      await fetch(eVideo ? '/api/v1/conteudos/videos' : '/api/v1/conteudos/imagens', {
         method: 'DELETE',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -508,26 +510,41 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
 
   async function enviarFicheiro(file: File) {
     setErro(null);
-    const tipos = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
-    if (!tipos.includes(file.type)) { setErro('Formato não suportado. Use JPG, PNG, WebP, GIF ou AVIF.'); return; }
-    if (file.size > 5 * 1024 * 1024) { setErro('A imagem deve ter no máximo 5 MB.'); return; }
+    if (eVideo) {
+      const tipos = ['video/mp4', 'video/webm'];
+      if (!tipos.includes(file.type)) { setErro('Formato não suportado. Use MP4 ou WebM.'); return; }
+      if (file.size > 20 * 1024 * 1024) { setErro('O vídeo deve ter no máximo 20 MB.'); return; }
+      const duracao = await new Promise<number>((resolve, reject) => {
+        const v = document.createElement('video');
+        v.preload = 'metadata';
+        v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); resolve(v.duration || 0); };
+        v.onerror = () => { URL.revokeObjectURL(v.src); reject(new Error('Não foi possível ler o vídeo.')); };
+        v.src = URL.createObjectURL(file);
+      }).catch((e) => { setErro(e instanceof Error ? e.message : 'Não foi possível ler o vídeo.'); return null; });
+      if (duracao === null) return;
+      if (duracao > 20.5) { setErro('O vídeo deve ter no máximo 20 segundos.'); return; }
+    } else {
+      const tipos = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+      if (!tipos.includes(file.type)) { setErro('Formato não suportado. Use JPG, PNG, WebP, GIF ou AVIF.'); return; }
+      if (file.size > 5 * 1024 * 1024) { setErro('A imagem deve ter no máximo 5 MB.'); return; }
+    }
 
     setProgresso(0);
     try {
       const form = new FormData();
       form.set('ficheiro', file);
       const xhr = new XMLHttpRequest();
-      const promessa = new Promise<{ url: string; publicId?: string }>((resolve, reject) => {
+      const promessa = new Promise<{ url: string; publicId?: string; duracao?: number }>((resolve, reject) => {
         xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(Math.round((e.loaded / e.total) * 100)); };
         xhr.onload = () => {
           try {
             const json = JSON.parse(xhr.responseText);
-            if (xhr.status >= 200 && xhr.status < 300 && json?.dados?.url) resolve({ url: json.dados.url as string, publicId: json?.dados?.publicId as string | undefined });
-            else reject(new Error(json?.mensagem || 'Não foi possível enviar a imagem.'));
-          } catch { reject(new Error('Não foi possível enviar a imagem.')); }
+            if (xhr.status >= 200 && xhr.status < 300 && json?.dados?.url) resolve({ url: json.dados.url as string, publicId: json?.dados?.publicId as string | undefined, duracao: json?.dados?.duracao as number | undefined });
+            else reject(new Error(json?.mensagem || (eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.')));
+          } catch { reject(new Error(eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.')); }
         };
-        xhr.onerror = () => reject(new Error('Não foi possível enviar a imagem.'));
-        xhr.open('POST', '/api/v1/conteudos/imagens');
+        xhr.onerror = () => reject(new Error(eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.'));
+        xhr.open('POST', eVideo ? '/api/v1/conteudos/videos' : '/api/v1/conteudos/imagens');
         xhr.withCredentials = true;
         xhr.send(form);
       });
@@ -536,11 +553,20 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
       void apagarImagemCloudinary(anterior?.publicId ?? publicId);
       setUrl(res.url);
       setPublicId(res.publicId);
-      const prox: CampoImagem = { ...(obterImagem(seleccao.id) ?? {}), url: res.url, publicId: res.publicId, ...(altura ? { altura } : {}), ...(largura ? { largura } : {}), semVideo: eHero ? true : semVideo };
+      const prox: CampoImagem = {
+        ...(obterImagem(seleccao.id) ?? {}),
+        url: res.url,
+        publicId: res.publicId,
+        ...(typeof res.duracao === 'number' ? { duracao: res.duracao } : {}),
+        resourceType: eVideo ? 'video' : 'image',
+        ...(altura ? { altura } : {}),
+        ...(largura ? { largura } : {}),
+        ...(eHero ? { semVideo: true } : { semVideo }),
+      };
       if (eHero) setSemVideo(true);
       aplicar(prox);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível enviar a imagem.');
+      setErro(e instanceof Error ? e.message : (eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.'));
     } finally {
       setProgresso(null);
     }
@@ -565,25 +591,29 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-start justify-between gap-3 border-b border-black/10 px-4 py-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/35">Editar imagem</p>
-            <p className="mt-1 text-sm font-semibold text-black">{etiquetaCampo(seleccao.id)}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/35">{eVideo ? 'Editar vídeo' : 'Editar imagem'}</p>
+            <p className="mt-1 text-sm font-semibold text-black">{eVideo ? 'Hero › Vídeo de fundo' : etiquetaCampo(seleccao.id)}</p>
           </div>
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
+          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title={eVideo ? 'Clicar para escolher vídeo' : 'Clicar para escolher imagem'}>
             {preview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="Imagem actual" className="h-full w-full object-cover" />
+              eVideo ? (
+                <video src={preview} className="h-full w-full object-cover" muted playsInline loop autoPlay />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={preview} alt="Imagem actual" className="h-full w-full object-cover" />
+              )
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-amber-100 via-stone-100 to-rose-100 text-black/45">
                 <ImagePlus className="h-7 w-7 text-black/25" />
-                <span className="text-sm font-medium">{url === null ? 'Imagem removida. Clica para escolher outra.' : 'Sem imagem. Clica para escolher.'}</span>
+                <span className="text-sm font-medium">{url === null ? (eVideo ? 'Vídeo removido. Clica para escolher outro.' : 'Imagem removida. Clica para escolher outra.') : (eVideo ? 'Sem vídeo. Clica para escolher.' : 'Sem imagem. Clica para escolher.')}</span>
               </div>
             )}
           </button>
-          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarFicheiro(f); e.target.value = ''; }} />
+          <input ref={inputRef} type="file" accept={eVideo ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp,image/gif,image/avif'} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarFicheiro(f); e.target.value = ''; }} />
 
           {eHero && (
             <div className="space-y-2 rounded-sm bg-amber-50 px-3 py-2">
@@ -617,12 +647,13 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
               <p className="mt-1 text-xs text-black/45">A enviar... {progresso}%</p>
             </div>
           )}
+          {eVideo && <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">Vídeo de fundo: MP4 ou WebM, até 20 MB e 20 segundos.</p>}
 
           <div className="flex flex-wrap gap-2">
             <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
-              <Upload className="h-3.5 w-3.5" /> Trocar imagem
+              <Upload className="h-3.5 w-3.5" /> {eVideo ? 'Trocar vídeo' : 'Trocar imagem'}
             </button>
-            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5"><Trash2 className="h-3.5 w-3.5" /> Apagar imagem</button>
+            <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5"><Trash2 className="h-3.5 w-3.5" /> {eVideo ? 'Apagar vídeo' : 'Apagar imagem'}</button>
           </div>
 
           <div>
