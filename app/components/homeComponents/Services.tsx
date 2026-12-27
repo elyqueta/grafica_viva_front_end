@@ -65,7 +65,7 @@ export default function Services() {
                   <button
                     type="button"
                     data-editor-allow="true"
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarTextoRegisto('projetos', p.slug, `Projecto › ${p.label}`, e.currentTarget as HTMLElement, { titulo: editor?.obterCampoRegisto('projetos', p.slug, 'titulo') ?? p.label, categoria: editor?.obterCampoRegisto('projetos', p.slug, 'categoria') ?? (baseProjects.find((bp)=>bp.slug===p.slug)?.category ?? '') }); }}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); const base = baseProjects.find((bp) => bp.slug === p.slug); editor?.seleccionarTextoRegisto('projetos', p.slug, `Projecto › ${p.label}`, e.currentTarget as HTMLElement, { titulo: editor?.obterCampoRegisto('projetos', p.slug, 'titulo') ?? (base?.title ?? ''), tituloEn: editor?.obterCampoRegisto('projetos', p.slug, 'tituloEn') ?? (base?.titleEn ?? ''), categoria: editor?.obterCampoRegisto('projetos', p.slug, 'categoria') ?? (base?.category ?? ''), categoriaEn: editor?.obterCampoRegisto('projetos', p.slug, 'categoriaEn') ?? (base?.categoryEn ?? '') }); }}
                     className="mt-2 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-black hover:bg-white"
                   >Editar texto</button>
                 </div>

@@ -105,3 +105,10 @@ html::-webkit-scrollbar-thumb:hover {
   60% { transform: translateX(-4px); }
   80% { transform: translateX(4px); }
 }
+
+[data-invalid="true"] input,
+[data-invalid="true"] textarea,
+[data-invalid="true"] select {
+  border-color: #fb7185 !important;
+  background-color: rgb(255 241 242 / 0.6);
+}

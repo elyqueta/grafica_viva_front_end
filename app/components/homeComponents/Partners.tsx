@@ -87,8 +87,8 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
         onMouseLeave={() => loopTweenRef.current?.play()}
       >
         {/* Desvanecimento nas margens, para o loop não cortar bruscamente */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-amber-50 to-transparent sm:w-32" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-amber-50 to-transparent sm:w-32" />
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-amber-50 via-amber-50/90 to-transparent backdrop-blur-[2px] sm:w-40" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-amber-50 via-amber-50/90 to-transparent backdrop-blur-[2px] sm:w-40" />
 
         {modoEdicao ? (
           <div className="flex flex-wrap items-center justify-center gap-8">
@@ -128,7 +128,8 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
                   rel="noopener noreferrer"
                   aria-hidden={isDuplicate}
                   tabIndex={isDuplicate ? -1 : 0}
-                  className="group flex shrink-0 items-center justify-center"
+                  title={partner.name}
+                  className="group relative flex shrink-0 flex-col items-center justify-center"
                 >
                   {partner.logo ? (
                     <Image
@@ -141,6 +142,9 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
                   ) : (
                     <div className="h-10 w-20 rounded bg-black/5 sm:h-12" />
                   )}
+                  <span className="pointer-events-none mt-2 max-w-[140px] truncate text-[11px] font-medium text-black/0 transition-all duration-200 group-hover:text-black/55">
+                    {partner.name}
+                  </span>
                 </a>
               );
             })}

@@ -130,7 +130,7 @@ export default function Needs() {
                 <button
                   type="button"
                   data-editor-allow="true"
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarTextoRegisto('servicos', need.slug, `Serviço › ${need.title}`, e.currentTarget as HTMLElement, { needTitle: editor?.obterCampoRegisto('servicos', need.slug, 'needTitle') ?? need.title, needCategory: editor?.obterCampoRegisto('servicos', need.slug, 'needCategory') ?? need.category }); }}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); const base = baseServices.find((x) => x.slug === need.slug); editor?.seleccionarTextoRegisto('servicos', need.slug, `Serviço › ${need.title}`, e.currentTarget as HTMLElement, { needTitle: editor?.obterCampoRegisto('servicos', need.slug, 'needTitle') ?? (base?.needTitle ?? ''), needTitleEn: editor?.obterCampoRegisto('servicos', need.slug, 'needTitleEn') ?? (base?.needTitleEn ?? ''), needCategory: editor?.obterCampoRegisto('servicos', need.slug, 'needCategory') ?? (base?.needCategory ?? ''), needCategoryEn: editor?.obterCampoRegisto('servicos', need.slug, 'needCategoryEn') ?? (base?.needCategoryEn ?? '') }); }}
                   className="absolute inset-0 cursor-pointer rounded-sm ring-1 ring-transparent hover:ring-2 hover:ring-dashed hover:ring-rose-600/50"
                   aria-label={`Editar textos de ${need.title}`}
                   title="Editar texto"

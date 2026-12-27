@@ -55,7 +55,8 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
   const originalPtBase = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioPt), [seleccao.id, dicionarioPt]);
   const originalEnBase = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioEn), [seleccao.id, dicionarioEn]);
   const textoAtual = (seleccao as any).textoAtual as string | undefined;
-  const originalPt = originalPtBase || textoAtual || '';
+  // originais vindos do dicionário (não usar texto actual para evitar trocar PT/EN ao editar no idioma EN)
+  const originalPt = originalPtBase || '';
   const originalEn = originalEnBase || '';
   const inicial = useMemo(() => obterTexto(seleccao.id), [seleccao.id, obterTexto]);
   const [pt, setPt] = useState(inicial?.pt ?? originalPt);
@@ -98,18 +99,9 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
 
   function aplicar(parcial?: Partial<CampoTexto>) {
     if (!seleccao) return;
-    const actual = obterTexto(seleccao.id) ?? {};
-    const proximo: CampoTexto = {
-      ...actual,
-      pt,
-      en,
-      ...(tamanho ? { tamanho } : {}),
-      ...(peso ? { peso } : {}),
-      italico,
-      ...(cor ? { cor } : {}),
-      ...parcial,
-    };
-    if (!cor && !parcial?.cor) delete (proximo as any).cor;
+    const proximo = construir(parcial);
+    if (parcial?.pt !== undefined) setPt(parcial.pt);
+    if (parcial?.en !== undefined) setEn(parcial.en);
     actualizarCampo(seleccao.id, proximo);
   }
 
@@ -129,14 +121,31 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
     setTamanho('');
     setPeso('');
     setItalico(false);
+    setCor('');
+  }
+
+  function construir(parcial?: Partial<CampoTexto>): CampoTexto {
+    const actual = seleccao ? (obterTexto(seleccao.id) ?? {}) : {};
+    const proximo: CampoTexto = {
+      ...actual,
+      pt,
+      en,
+      ...(tamanho ? { tamanho } : {}),
+      ...(peso ? { peso } : {}),
+      italico,
+      ...(cor ? { cor } : {}),
+      ...parcial,
+    };
+    if (!proximo.cor) delete (proximo as any).cor;
+    return proximo;
   }
 
   // live preview enquanto escreve
-  function onChangePt(v: string) { setPt(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt: v, en, ...(tamanho ? { tamanho } : {}), ...(peso ? { peso } : {}), italico }); }
-  function onChangeEn(v: string) { setEn(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en: v, ...(tamanho ? { tamanho } : {}), ...(peso ? { peso } : {}), italico }); }
-  function onTamanho(v: 'P'|'M'|'G') { setTamanho(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en, tamanho: v, ...(peso ? { peso } : {}), italico }); }
-  function onPeso(v: 'normal'|'negrito') { setPeso(v); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en, ...(tamanho ? { tamanho } : {}), peso: v, italico }); }
-  function onItalico() { const nv = !italico; setItalico(nv); if (seleccao) actualizarCampo(seleccao.id, { ...(obterTexto(seleccao.id) ?? {}), pt, en, ...(tamanho ? { tamanho } : {}), ...(peso ? { peso } : {}), italico: nv }); }
+  function onChangePt(v: string) { setPt(v); if (seleccao) actualizarCampo(seleccao.id, construir({ pt: v })); }
+  function onChangeEn(v: string) { setEn(v); if (seleccao) actualizarCampo(seleccao.id, construir({ en: v })); }
+  function onTamanho(v: 'P'|'M'|'G') { setTamanho(v); if (seleccao) actualizarCampo(seleccao.id, construir({ tamanho: v })); }
+  function onPeso(v: 'normal'|'negrito') { setPeso(v); if (seleccao) actualizarCampo(seleccao.id, construir({ peso: v })); }
+  function onItalico() { const nv = !italico; setItalico(nv); if (seleccao) actualizarCampo(seleccao.id, construir({ italico: nv })); }
 
   return (
     <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar texto">
@@ -152,11 +161,11 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
         </div>
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           <label className="block">
-            <span className="text-xs font-semibold text-black/55">Português</span>
+            <span className="text-xs font-semibold text-black/55">Português (PT)</span>
             <textarea data-editor-allow="true" value={pt} onChange={(e) => onChangePt(e.target.value)} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm outline-none focus:border-rose-600" />
           </label>
           <label className="block">
-            <span className="text-xs font-semibold text-black/55">English</span>
+            <span className="text-xs font-semibold text-black/55">Inglês (EN)</span>
             <textarea data-editor-allow="true" value={en} onChange={(e) => onChangeEn(e.target.value)} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm outline-none focus:border-rose-600" />
           </label>
 

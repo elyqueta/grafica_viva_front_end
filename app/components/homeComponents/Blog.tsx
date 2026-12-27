@@ -110,7 +110,7 @@ export default function Blog() {
                   <button
                     type="button"
                     data-editor-allow="true"
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarTextoRegisto('artigos', post.slug, `Artigo › ${post.title}`, e.currentTarget as HTMLElement, { titulo: post.title, resumo: post.excerpt, data: post.date, categoria: (post as any).category ?? '' }); }}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); const base = basePosts.find((bp) => bp.slug === post.slug); editor?.seleccionarTextoRegisto('artigos', post.slug, `Artigo › ${post.title}`, e.currentTarget as HTMLElement, { titulo: editor?.obterCampoRegisto('artigos', post.slug, 'titulo') ?? (base?.title ?? ''), tituloEn: editor?.obterCampoRegisto('artigos', post.slug, 'tituloEn') ?? (base?.titleEn ?? ''), resumo: editor?.obterCampoRegisto('artigos', post.slug, 'resumo') ?? (base?.excerpt ?? ''), resumoEn: editor?.obterCampoRegisto('artigos', post.slug, 'resumoEn') ?? (base?.excerptEn ?? ''), categoria: editor?.obterCampoRegisto('artigos', post.slug, 'categoria') ?? (base?.category ?? ''), categoriaEn: editor?.obterCampoRegisto('artigos', post.slug, 'categoriaEn') ?? (base?.categoryEn ?? ''), data: editor?.obterCampoRegisto('artigos', post.slug, 'data') ?? (base?.date ?? ''), dataEn: editor?.obterCampoRegisto('artigos', post.slug, 'dataEn') ?? (base?.dateEn ?? '') }); }}
                     className="absolute right-0 top-6 rounded-full border border-black/15 bg-white/90 px-3 py-1 text-[10px] font-semibold text-black/70 hover:bg-white"
                     aria-label={`Editar texto de ${post.title}`}
                   >Editar texto</button>

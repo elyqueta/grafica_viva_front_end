@@ -27,7 +27,7 @@ export default function EditorPagina() {
   const [pronto, setPronto] = useState(false);
   const rascunhoRef = useRef<EditorRascunho | null>(null);
   const versaoRef = useRef(0);
-  const guardarRef = useRef<() => Promise<boolean>>(async () => false);
+  const guardarRef = useRef<(automatico?: boolean) => Promise<boolean>>(async () => false);
   const autosaveTimerRef = useRef<number | null>(null);
   const estadoRef = useRef<Estado>('sem_alteracoes');
 
@@ -57,6 +57,11 @@ export default function EditorPagina() {
 
       if (data.tipo === 'EDITOR_PRONTO') {
         setPronto(true);
+        // Se já temos alterações locais por guardar, não sobrescrever com o servidor.
+        if (estadoRef.current === 'por_guardar' || estadoRef.current === 'a_guardar') {
+          enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: 'home', rascunho: rascunhoRef.current, versao: versaoRef.current });
+          return;
+        }
         void (async () => {
           try {
             const dados = await carregarRascunho();
@@ -70,7 +75,7 @@ export default function EditorPagina() {
             setEstado(r ? 'guardado' : 'sem_alteracoes');
           } catch (e) {
             // Mesmo sem rascunho, activa o editor para permitir edição local.
-            enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: 'home', rascunho: null, versao: 0 });
+            enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: 'home', rascunho: rascunhoRef.current, versao: versaoRef.current });
             setMensagem(e instanceof Error ? e.message : 'Não foi possível carregar o rascunho.');
             setEstado('erro');
           }
@@ -85,7 +90,7 @@ export default function EditorPagina() {
         if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
         autosaveTimerRef.current = window.setTimeout(() => {
           if (estadoRef.current !== 'a_guardar' && estadoRef.current !== 'a_publicar') {
-            void guardarRascunho(true);
+            void guardarRef.current(true);
           }
         }, 1500);
       }
