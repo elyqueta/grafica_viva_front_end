@@ -21,7 +21,7 @@ export default function ParceirosPage() {
   const { locale } = useI18n();
   const { estado, dados: basePartners, recarregar } = useCmsLista<Partner>(fetchParceiros, PARTNERS);
   const partners = basePartners.map((p) => localizePartner(p, locale));
-  const { lista: partnersVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(partners, 9);
+  const { lista: partnersVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(partners, 6);
   const copy = locale === 'en' ? {
     label: '[partners]',
     title: 'Brands that trust Gráfica Viva',

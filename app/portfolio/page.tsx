@@ -21,7 +21,7 @@ export default function PortfolioPage() {
   const { t, locale } = useI18n();
   const { estado, dados: baseProjects, recarregar } = useCmsLista<PortfolioCard>(fetchProjetos, PROJECTS);
   const projects = baseProjects.map((p) => localizeProject(p, locale));
-  const { lista: projectsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(projects, 9);
+  const { lista: projectsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(projects, 6);
 
   return (
     <PageShell footer={<Footer />}>
