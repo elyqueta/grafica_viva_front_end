@@ -17,6 +17,7 @@ type Estado = 'sem_alteracoes' | 'por_guardar' | 'a_guardar' | 'guardado' | 'a_p
 const PAGINAS = [
   { id: 'home', nome: 'Início', caminho: '/' },
   { id: 'servicos', nome: 'Serviços', caminho: '/servicos' },
+  { id: 'sobre', nome: 'Sobre', caminho: '/sobre' },
 ] as const;
 
 type PaginaId = (typeof PAGINAS)[number]['id'];

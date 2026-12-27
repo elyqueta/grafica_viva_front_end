@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useI18n } from "../../lib/LanguageContext";
+import { useEditor } from "../editor/ContentProvider";
+import EditableText from "../editor/EditableText";
 import {
   Printer,
   PenTool,
@@ -26,6 +28,9 @@ const ICONS = [Printer, PenTool, Palette, Scissors, Layers, ImageIcon, Package, 
 export default function AboutTools() {
   const sectionRef = useRef<HTMLElement>(null);
   const { t } = useI18n();
+  const editor = useEditor();
+  const modoEdicao = editor?.modoEdicao ?? false;
+  const modoEmbutido = editor?.modoEmbutido ?? false;
 
   const tools = t.pages.about.tools.map((label, index) => ({
     label,
@@ -33,7 +38,7 @@ export default function AboutTools() {
   }));
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || modoEmbutido) return;
 
     const ctx = gsap.context(() => {
       gsap.from("[data-tools-heading]", {
@@ -65,7 +70,7 @@ export default function AboutTools() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [modoEmbutido]);
 
   return (
     <section
@@ -73,26 +78,40 @@ export default function AboutTools() {
       className="relative w-full bg-amber-50 px-6 py-24 lg:px-10 lg:py-32"
     >
       <div data-tools-heading className="mx-auto max-w-3xl text-center">
-        <p className="text-xs font-semibold tracking-widest text-black/40">
+        <EditableText id="pages.about.toolsLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
           {t.pages.about.toolsLabel}
-        </p>
+        </EditableText>
       </div>
 
       <div
         data-tools-grid
         className="mx-auto mt-12 grid max-w-3xl grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6"
       >
-        {tools.map(({ label, Icon }) => (
+        {tools.map(({ label, Icon }, index) => (
           <div
-            key={label}
+            key={index}
             data-tool-item
             className="group relative flex aspect-square items-center justify-center rounded-sm bg-black/5 transition-colors hover:bg-black/10"
           >
             <Icon className="h-6 w-6 text-black/60 transition-colors group-hover:text-black" />
 
-            <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-black px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-              {label}
-            </span>
+            {modoEdicao ? (
+              <div className="absolute inset-x-1 bottom-1 z-10 text-center">
+                <EditableText
+                  id={`pages.about.tools.${index}`}
+                  as="span"
+                  className="inline-block rounded-sm bg-white/90 px-1 py-0.5 text-[10px] font-medium leading-tight text-black"
+                >
+                  {label}
+                </EditableText>
+              </div>
+            ) : (
+              <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-sm bg-black px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <EditableText id={`pages.about.tools.${index}`} as="span" className="text-white">
+                  {label}
+                </EditableText>
+              </span>
+            )}
           </div>
         ))}
       </div>
@@ -101,17 +120,19 @@ export default function AboutTools() {
         data-facts-list
         className="mx-auto mt-24 max-w-md text-center sm:text-left"
       >
-        <p className="text-xs font-semibold tracking-widest text-black/40">
+        <EditableText id="pages.about.nowLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
           {t.pages.about.nowLabel}
-        </p>
+        </EditableText>
         <ul className="mt-6 space-y-3">
-          {t.pages.about.facts.map((fact) => (
+          {t.pages.about.facts.map((fact, index) => (
             <li
-              key={fact}
+              key={index}
               data-fact-item
               className="text-base text-black/70 sm:text-lg"
             >
-              {fact}
+              <EditableText id={`pages.about.facts.${index}`} as="span">
+                {fact}
+              </EditableText>
             </li>
           ))}
         </ul>

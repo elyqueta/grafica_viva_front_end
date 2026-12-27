@@ -1,21 +1,16 @@
-import Navbar from "../components/NavBar";
-import Footer from "../components/Footer";
-import PageShell from "../components/homeComponents/PageShell";
-import AboutStatement from "../components/sobreComponents/AboutStatement";
-import AboutBio from "../components/sobreComponents/AboutBio";
-import AboutTools from "../components/sobreComponents/AboutTools";
-import AboutValues from "../components/sobreComponents/AboutValues";
-import AboutDiscover from "../components/sobreComponents/AboutDiscover";
+import type { Metadata } from 'next';
+import { fetchPaginaPublicada } from '../lib/cms';
+import AboutPageClient from '../components/sobreComponents/AboutPageClient';
+import { criarMetadata } from '../lib/seo';
 
-export default function AboutPage() {
-  return (
-    <PageShell footer={<Footer />}>
-      <Navbar />
-      <AboutStatement />
-      <AboutBio />
-      <AboutTools />
-      <AboutValues />
-      <AboutDiscover />
-    </PageShell>
-  );
+export const metadata: Metadata = criarMetadata({
+  title: 'Sobre Nós',
+  description: 'Conheça a história, os valores e a forma de trabalhar da Gráfica Viva em Luanda.',
+  path: '/sobre',
+});
+
+export default async function AboutPage({ searchParams }: { searchParams: Promise<{ editar?: string }> }) {
+  const params = await searchParams;
+  const dados = await fetchPaginaPublicada('sobre');
+  return <AboutPageClient publicado={dados?.publicado ?? null} modoEmbutidoInicial={params?.editar === '1'} />;
 }

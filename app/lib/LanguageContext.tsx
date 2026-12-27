@@ -179,12 +179,17 @@ export type Dictionary = {
       statementTitle2: string;
       statementSubtitle1: string;
       statementSubtitle2: string;
+      statementImage1Alt: string;
+      statementImage2Alt: string;
+      statementImage3Alt: string;
       bioLabel: string;
       bioP1: string;
       bioP2: string;
       bioWhatLabel: string;
       bioP3: string;
       bioP4: string;
+      bioImage1Alt: string;
+      bioImage2Alt: string;
       bioServices: { title: string; category: string }[];
       bioCta: string;
       valuesLabel: string;
@@ -378,12 +383,17 @@ export const dictionaries: Record<Locale, Dictionary> = {
         statementTitle2: 'não no acaso.',
         statementSubtitle1: 'Reparamos no que a maioria ignora.',
         statementSubtitle2: 'E nunca apressamos o processo.',
+        statementImage1Alt: 'Processo de impressão na Gráfica Viva',
+        statementImage2Alt: 'Embalagens produzidas pela Gráfica Viva',
+        statementImage3Alt: 'Materiais gráficos da Gráfica Viva',
         bioLabel: '[a nossa história]',
         bioP1: 'Começámos como uma pequena tipografia de bairro, com uma máquina antiga e a vontade de fazer bem feito. Hoje somos uma equipa que desenha, imprime e acompanha cada projecto do primeiro rascunho à entrega final.',
-        bioP2: 'Não crescemos a acrescentar clientes ao acaso — crescemos a dizer que não a trabalho apressado.',
+        bioP2: 'Não crescemos a acrescentar clientes ao acaso. Crescemos a dizer que não a trabalho apressado.',
         bioWhatLabel: '[o que fazemos]',
-        bioP3: 'Desenhamos a identidade visual e imprimimos o resultado final. Não separamos as duas fases — quem cria também acompanha a produção.',
+        bioP3: 'Desenhamos a identidade visual e imprimimos o resultado final. Não separamos as duas fases. Quem cria também acompanha a produção.',
         bioP4: 'Trabalhamos grandes e pequenos formatos, embalagens, sinalética e tudo o que precise de sair do ecrã para o papel.',
+        bioImage1Alt: 'Sinalética produzida pela Gráfica Viva',
+        bioImage2Alt: 'Personalização e brindes da Gráfica Viva',
         bioServices: [
           { title: 'Grande e pequeno formato', category: 'Impressão digital' },
           { title: 'Identidade visual e materiais', category: 'Design gráfico' },
@@ -588,12 +598,17 @@ export const dictionaries: Record<Locale, Dictionary> = {
         statementTitle2: 'not chance.',
         statementSubtitle1: 'We notice what most people ignore.',
         statementSubtitle2: 'And we never rush the process.',
+        statementImage1Alt: 'Printing process at Gráfica Viva',
+        statementImage2Alt: 'Packaging produced by Gráfica Viva',
+        statementImage3Alt: 'Graphic materials by Gráfica Viva',
         bioLabel: '[our story]',
         bioP1: 'We started as a small neighborhood print shop, with an old machine and the will to do things right. Today we are a team that designs, prints and follows every project from the first draft to final delivery.',
-        bioP2: 'We did not grow by adding clients at random — we grew by saying no to rushed work.',
+        bioP2: 'We did not grow by adding clients at random. We grew by saying no to rushed work.',
         bioWhatLabel: '[what we do]',
-        bioP3: 'We design the visual identity and print the final result. We do not separate the two phases — whoever creates also follows production.',
+        bioP3: 'We design the visual identity and print the final result. We do not separate the two phases. Whoever creates also follows production.',
         bioP4: 'We work on large and small formats, packaging, signage and everything that needs to move from screen to paper.',
+        bioImage1Alt: 'Signage produced by Gráfica Viva',
+        bioImage2Alt: 'Personalisation and gifts by Gráfica Viva',
         bioServices: [
           { title: 'Large and small format', category: 'Digital printing' },
           { title: 'Visual identity and materials', category: 'Graphic design' },

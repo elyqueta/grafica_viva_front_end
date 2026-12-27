@@ -490,8 +490,8 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const caixaRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const eVideo = seleccao.id === 'home.hero.video' || seleccao.id === 'pages.services.heroVideo';
-  const eHero = seleccao.id === 'home.hero.image' || seleccao.id === 'pages.services.heroImage';
+  const eVideo = seleccao.id === 'home.hero.video' || seleccao.id === 'pages.services.heroVideo' || seleccao.id === 'pages.about.statementVideo1';
+  const eHero = seleccao.id === 'home.hero.image' || seleccao.id === 'pages.services.heroImage' || seleccao.id === 'pages.about.statementImage1';
 
   async function apagarImagemCloudinary(id?: string) {
     if (!id) return;

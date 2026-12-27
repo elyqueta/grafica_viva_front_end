@@ -4,44 +4,34 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useI18n } from '../../lib/LanguageContext';
+import { useEditor } from '../editor/ContentProvider';
+import EditableText from '../editor/EditableText';
 
 gsap.registerPlugin(ScrollTrigger);
 
 type ShapeConfig = {
   id: string;
-  label: string;
-  guidePath: string;
-  revealText: string;
+  index: number;
 };
 
 const BASE_SHAPES: ShapeConfig[] = [
-  {
-    id: 'tesoura',
-    label: 'Desenha uma tesoura',
-    guidePath: 'M40,30 L120,150 M120,30 L40,150',
-    revealText: 'Cortamos com precisão, nunca ao acaso.',
-  },
-  {
-    id: 'pincel',
-    label: 'Desenha um pincel',
-    guidePath: 'M80,15 L60,50 L100,50 Z M80,50 L80,150',
-    revealText: 'Desenhamos cada identidade à mão, antes de ir para a máquina.',
-  },
-  {
-    id: 'carimbo',
-    label: 'Desenha um carimbo',
-    guidePath:
-      'M140,80 A60,60 0 1,1 20,80 A60,60 0 1,1 140,80 M50,85 L72,107 L115,55',
-    revealText: 'Só sai da gráfica o que passa no nosso controlo de qualidade.',
-  },
+  { id: 'tesoura', index: 0 },
+  { id: 'pincel', index: 1 },
+  { id: 'carimbo', index: 2 },
+];
+
+const GUIDE_PATHS = [
+  'M40,30 L120,150 M120,30 L40,150',
+  'M80,15 L60,50 L100,50 Z M80,50 L80,150',
+  'M140,80 A60,60 0 1,1 20,80 A60,60 0 1,1 140,80 M50,85 L72,107 L115,55',
 ];
 
 const VIEW_SIZE = 160;
 const SAMPLE_COUNT = 48;
-const TOLERANCE = 14; // distância (em unidades do viewBox) considerada "em cima" do guia
-const COMPLETE_RATIO = 0.65; // % da forma que precisa de ser coberta para considerar completo
+const TOLERANCE = 14;
+const COMPLETE_RATIO = 0.65;
 
-function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: ShapeConfig & { resetLabel: string }) {
+function DiscoveryCanvas({ id, index, label, revealText, resetLabel, forcarRevelado }: { id: string; index: number; label: string; revealText: string; resetLabel: string; forcarRevelado: boolean }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const guideRef = useRef<SVGPathElement>(null);
   const revealRef = useRef<HTMLParagraphElement>(null);
@@ -51,6 +41,7 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
 
   const [strokes, setStrokes] = useState<{ x: number; y: number }[][]>([]);
   const [isComplete, setIsComplete] = useState(false);
+  const revelado = forcarRevelado || isComplete;
 
   useEffect(() => {
     const guide = guideRef.current;
@@ -63,11 +54,11 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
     }
     samplePointsRef.current = points;
     coveredRef.current = new Array(SAMPLE_COUNT).fill(false);
-  }, [guidePath]);
+  }, []);
 
   useEffect(() => {
     if (!revealRef.current) return;
-    if (isComplete) {
+    if (revelado) {
       gsap.fromTo(
         revealRef.current,
         { opacity: 0, y: 18, scale: 0.96, filter: 'blur(6px)' },
@@ -76,7 +67,7 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
     } else {
       gsap.set(revealRef.current, { opacity: 0, y: 18, scale: 0.96, filter: 'blur(6px)' });
     }
-  }, [isComplete]);
+  }, [revelado]);
 
   const toSvgPoint = useCallback((clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -106,7 +97,7 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (isComplete) return;
+    if (isComplete || forcarRevelado) return;
     isDrawingRef.current = true;
     const point = toSvgPoint(e.clientX, e.clientY);
     setStrokes((prev) => [...prev, [point]]);
@@ -115,7 +106,7 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!isDrawingRef.current || isComplete) return;
+    if (!isDrawingRef.current || isComplete || forcarRevelado) return;
     const point = toSvgPoint(e.clientX, e.clientY);
     setStrokes((prev) => {
       const next = [...prev];
@@ -137,7 +128,9 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
 
   return (
     <div className="flex flex-col">
-      <p className="text-sm font-medium text-black/70">{label}</p>
+      <EditableText id={`pages.about.discoverShapes.${index}.label`} as="p" className="text-sm font-medium text-black/70" tamanhos={{ P: 'text-xs', M: 'text-sm', G: 'text-base' }} classNameTamanho="text-sm">
+        {label}
+      </EditableText>
 
       <div className="relative mt-4 aspect-square w-full overflow-hidden rounded-sm bg-black/[0.03]">
         <svg
@@ -160,14 +153,14 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
 
           <path
             ref={guideRef}
-            d={guidePath}
+            d={GUIDE_PATHS[index]}
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
             strokeDasharray="4 5"
             strokeLinecap="round"
             className={`transition-colors duration-500 ${
-              isComplete ? 'text-rose-600/40' : 'text-black/25'
+              revelado ? 'text-rose-600/40' : 'text-black/25'
             }`}
           />
 
@@ -184,9 +177,10 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
           ))}
         </svg>
 
-        {isComplete && (
+        {isComplete && !forcarRevelado && (
           <button
             type="button"
+            data-editor-allow="true"
             onClick={handleReset}
             className="absolute right-2 top-2 cursor-pointer rounded-full bg-white/80 px-2 py-1 text-xs font-medium text-black/60 backdrop-blur-sm transition-colors hover:bg-white"
           >
@@ -195,9 +189,11 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
         )}
       </div>
 
-      <p ref={revealRef} className="mt-4 text-sm text-black/70 opacity-0">
-        {revealText}
-      </p>
+      <div ref={revealRef} className="mt-4 opacity-0">
+        <EditableText id={`pages.about.discoverShapes.${index}.revealText`} as="p" className="text-sm text-black/70" tamanhos={{ P: 'text-xs', M: 'text-sm', G: 'text-base' }} classNameTamanho="text-sm">
+          {revealText}
+        </EditableText>
+      </div>
     </div>
   );
 }
@@ -205,15 +201,12 @@ function DiscoveryCanvas({ id, label, guidePath, revealText, resetLabel }: Shape
 export default function AboutDiscover() {
   const sectionRef = useRef<HTMLElement>(null);
   const { t } = useI18n();
-
-  const shapes = BASE_SHAPES.map((shape, index) => ({
-    ...shape,
-    label: t.pages.about.discoverShapes[index]?.label ?? shape.label,
-    revealText: t.pages.about.discoverShapes[index]?.revealText ?? shape.revealText,
-  }));
+  const editor = useEditor();
+  const modoEdicao = editor?.modoEdicao ?? false;
+  const modoEmbutido = editor?.modoEmbutido ?? false;
 
   useEffect(() => {
-    if (!sectionRef.current) return;
+    if (!sectionRef.current || modoEmbutido) return;
 
     const ctx = gsap.context(() => {
       gsap.from('[data-discover-reveal]', {
@@ -227,7 +220,7 @@ export default function AboutDiscover() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [modoEmbutido]);
 
   return (
     <section
@@ -235,21 +228,40 @@ export default function AboutDiscover() {
       className="relative w-full bg-amber-50 px-6 py-24 lg:px-10 lg:py-32"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <p data-discover-reveal className="text-xs font-semibold tracking-widest text-black/40">
-          {t.pages.about.discoverLabel}
-        </p>
-        <p data-discover-reveal className="mt-4 text-base text-black/60 sm:text-lg">
-          {t.pages.about.discoverSubtitle}
-        </p>
+        <div data-discover-reveal>
+          <EditableText id="pages.about.discoverLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+            {t.pages.about.discoverLabel}
+          </EditableText>
+        </div>
+        <div data-discover-reveal>
+          <EditableText id="pages.about.discoverSubtitle" as="p" className="mt-4 text-base text-black/60 sm:text-lg" tamanhos={{ P: 'text-sm sm:text-base', M: 'text-base sm:text-lg', G: 'text-lg sm:text-xl' }} classNameTamanho="text-base sm:text-lg">
+            {t.pages.about.discoverSubtitle}
+          </EditableText>
+        </div>
       </div>
 
       <div className="mx-auto mt-16 grid max-w-5xl grid-cols-1 gap-12 sm:grid-cols-3 sm:gap-8">
-        {shapes.map((shape) => (
+        {BASE_SHAPES.map((shape) => (
           <div key={shape.id} data-discover-reveal>
-            <DiscoveryCanvas {...shape} resetLabel={t.pages.about.discoverReset} />
+            <DiscoveryCanvas
+              id={shape.id}
+              index={shape.index}
+              label={t.pages.about.discoverShapes[shape.index]?.label ?? ''}
+              revealText={t.pages.about.discoverShapes[shape.index]?.revealText ?? ''}
+              resetLabel={t.pages.about.discoverReset}
+              forcarRevelado={modoEdicao}
+            />
           </div>
         ))}
       </div>
+
+      {modoEdicao && (
+        <div className="mx-auto mt-8 max-w-5xl text-center">
+          <EditableText id="pages.about.discoverReset" as="span" className="inline-block rounded-full bg-black/5 px-4 py-2 text-xs font-medium text-black/70" tipo="botao">
+            {t.pages.about.discoverReset}
+          </EditableText>
+        </div>
+      )}
     </section>
   );
 }
