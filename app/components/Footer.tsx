@@ -166,13 +166,13 @@ export default function Footer() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <div className="max-w-xs">
-              <EditableText id="footer.contact" as="p" data-footer-label={undefined} className="text-[10px] font-semibold tracking-widest text-black/40">
+              <EditableText id="footer.contact" as="p" data-footer-label={undefined} className="text-[10px] font-semibold tracking-widest text-black/40" tamanhos={{P:'text-[9px]',M:'text-[10px]',G:'text-xs'}} classNameTamanho="text-[10px]">
                 {t.footer.contact}
               </EditableText>
-              <EditableText id="footer.needQuote" as="h2" className="mt-2 text-xl font-extrabold text-black sm:text-2xl lg:text-4xl">
+              <EditableText id="footer.needQuote" as="h2" className="mt-2 text-xl font-extrabold text-black sm:text-2xl lg:text-4xl" tamanhos={{P:'text-lg sm:text-xl lg:text-3xl',M:'text-xl sm:text-2xl lg:text-4xl',G:'text-2xl sm:text-3xl lg:text-5xl'}} classNameTamanho="text-xl sm:text-2xl lg:text-4xl">
                 {t.footer.needQuote}
               </EditableText>
-              <EditableText id="footer.needQuoteDesc" as="p" className="mt-2 text-xs text-black/60 sm:text-sm">
+              <EditableText id="footer.needQuoteDesc" as="p" className="mt-2 text-xs text-black/60 sm:text-sm" tamanhos={{P:'text-[11px] sm:text-xs',M:'text-xs sm:text-sm',G:'text-sm sm:text-base'}} classNameTamanho="text-xs sm:text-sm">
                 {t.footer.needQuoteDesc}
               </EditableText>
               <Link
@@ -192,7 +192,7 @@ export default function Footer() {
               return (
               <div key={column.heading} data-footer-column>
                 {headingId ? (
-                  <EditableText id={headingId} as="p" className="text-xs font-semibold tracking-widest text-black/40">{column.heading}</EditableText>
+                  <EditableText id={headingId} as="p" className="text-xs font-semibold tracking-widest text-black/40" tamanhos={{P:'text-[11px]',M:'text-xs',G:'text-sm'}} classNameTamanho="text-xs">{column.heading}</EditableText>
                 ) : (
                   <p className="text-xs font-semibold tracking-widest text-black/40">{column.heading}</p>
                 )}
@@ -224,7 +224,7 @@ export default function Footer() {
             })}
 
             <div data-footer-column>
-              <EditableText id="footer.contacts" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+              <EditableText id="footer.contacts" as="p" className="text-xs font-semibold tracking-widest text-black/40" tamanhos={{P:'text-[11px]',M:'text-xs',G:'text-sm'}} classNameTamanho="text-xs">
                 {t.footer.contacts}
               </EditableText>
               <ul className="mt-2 space-y-2">
@@ -250,14 +250,14 @@ export default function Footer() {
           data-footer-wordmark
           className="mt-4 border-y border-black/10 py-4 sm:mt-6 sm:py-6 lg:mt-8 lg:py-8"
         >
-          <EditableText id="footer.wordmark" as="p" className="text-2xl font-extrabold tracking-tight text-black sm:text-4xl lg:text-8xl">
+          <EditableText id="footer.wordmark" as="p" className="text-2xl font-extrabold tracking-tight text-black sm:text-4xl lg:text-8xl" tamanhos={{P:'text-xl sm:text-3xl lg:text-6xl',M:'text-2xl sm:text-4xl lg:text-8xl',G:'text-3xl sm:text-5xl lg:text-9xl'}} classNameTamanho="text-2xl sm:text-4xl lg:text-8xl">
             [gráfica viva]
           </EditableText>
         </div>
 
         <div data-footer-divider className="h-px w-full bg-black/10" />
 
-        <EditableText id="footer.copyright" as="p" className="mt-3 text-xs text-black/50 sm:mt-4 sm:text-sm lg:mt-6">
+        <EditableText id="footer.copyright" as="p" className="mt-3 text-xs text-black/50 sm:mt-4 sm:text-sm lg:mt-6" tamanhos={{P:'text-[11px] sm:text-xs',M:'text-xs sm:text-sm lg:text-base',G:'text-sm sm:text-base lg:text-lg'}} classNameTamanho="text-xs sm:text-sm lg:mt-6">
           {locale === 'en' ? 'Designed and built by Gráfica Viva © 2026' : 'Desenhado e construído pela Gráfica Viva © 2026'}
         </EditableText>
       </div>

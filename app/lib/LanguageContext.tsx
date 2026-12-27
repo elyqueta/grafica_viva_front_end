@@ -240,7 +240,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       pillIdea: 'uma ideia?',
       pillProject: 'tens um projecto?',
       pillPlace: 'o teu lugar',
-      copyright: 'Todos os direitos reservados.',
+      copyright: 'Desenhado e construído pela Gráfica Viva © 2026',
     },
     home: {
       hero: {
@@ -449,7 +449,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
       pillIdea: 'an idea?',
       pillProject: 'got a project?',
       pillPlace: 'your place',
-      copyright: 'All rights reserved.',
+      copyright: 'Designed and built by Gráfica Viva © 2026',
     },
     home: {
       hero: {
