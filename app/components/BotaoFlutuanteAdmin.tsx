@@ -11,6 +11,7 @@ export function BotaoFlutuanteAdmin() {
   const [aberto, setAberto] = useState(false);
   const [aFechar, setAFechar] = useState(false);
   const [escondido, setEscondido] = useState(false);
+  const [modalAberto, setModalAberto] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
   const closeMs = 150;
 
@@ -39,10 +40,18 @@ export function BotaoFlutuanteAdmin() {
     return () => { document.removeEventListener('mousedown', fora); document.removeEventListener('keydown', tecla); };
   }, [aberto]);
 
+  useEffect(() => {
+    const check = () => setModalAberto(!!document.querySelector('[role="dialog"][aria-modal="true"]'));
+    const obs = new MutationObserver(check);
+    obs.observe(document.body, { childList: true, subtree: true });
+    check();
+    return () => obs.disconnect();
+  }, []);
+
   function abrir() { setAFechar(false); setAberto(true); }
   function fechar() { setAberto(false); setAFechar(true); window.setTimeout(() => setAFechar(false), closeMs); }
 
-  if (escondido || !sessao?.user) return null;
+  if (escondido || modalAberto || !sessao?.user) return null;
 
   return (
     <div ref={ref} className="fixed bottom-5 right-5 z-[70]">
