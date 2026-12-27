@@ -8,6 +8,8 @@ import { PARTNERS, localizePartner, type Partner } from '../data/partners';
 import { fetchParceiros } from '../lib/cms';
 import { useCmsLista } from '../lib/useCms';
 import { AvisoReserva, EstadoConteudo } from '../components/EstadoConteudo';
+import { SkeletonListaParceiros } from '../components/Skeletons';
+import { usePaginacaoScroll } from '../lib/usePaginacaoScroll';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -19,6 +21,7 @@ export default function ParceirosPage() {
   const { locale } = useI18n();
   const { estado, dados: basePartners, recarregar } = useCmsLista<Partner>(fetchParceiros, PARTNERS);
   const partners = basePartners.map((p) => localizePartner(p, locale));
+  const { lista: partnersVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(partners, 9);
   const copy = locale === 'en' ? {
     label: '[partners]',
     title: 'Brands that trust Gráfica Viva',
@@ -61,13 +64,13 @@ export default function ParceirosPage() {
 
       <section className="relative w-full bg-amber-50 px-6 pt-16 pb-16 lg:px-10 lg:pt-24 lg:pb-24">
         <div className="mx-auto max-w-7xl">
-          {estado === 'carregando' && <EstadoConteudo estado="carregando" titulo="A carregar parceiros" mensagem="Estamos a preparar a lista de parceiros." />}
+          {estado === 'carregando' && <SkeletonListaParceiros qtd={6} />}
           {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os parceiros" mensagem="Ocorreu um problema ao ligar à base de conteúdos." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
           {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há parceiros publicados" mensagem="Quando houver parceiros publicados, eles vão aparecer aqui." />}
           {estado === 'parcial' && <AvisoReserva mensagem="Não foi possível ligar ao servidor. Estamos a mostrar os parceiros de reserva." />}
           {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {partners.map((partner, index) => (
+            {partnersVisiveis.map((partner, index) => (
               <Link
                 key={partner.slug}
                 href={`/parceiros/${partner.slug}`}
@@ -97,6 +100,11 @@ export default function ParceirosPage() {
               </Link>
             ))}
           </div>
+          )}
+          {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && temMais && (
+            <div ref={sentinelRef} className="mt-10">
+              {aCarregarMais && <SkeletonListaParceiros qtd={3} />}
+            </div>
           )}
         </div>
       </section>

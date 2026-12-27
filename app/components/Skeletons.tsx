@@ -66,3 +66,25 @@ export function SkeletonListaPortfolio({ qtd = 6 }: { qtd?: number }) {
     </div>
   );
 }
+
+
+export function SkeletonParceiroCard() {
+  return (
+    <div className="overflow-hidden rounded-sm border border-black/10 bg-white">
+      <Bloco className="aspect-[4/3] w-full rounded-none" />
+      <div className="p-4">
+        <Bloco className="h-4 w-2/3" />
+        <Bloco className="mt-2 h-3 w-1/2" />
+        <Bloco className="mt-3 h-3 w-full" />
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonListaParceiros({ qtd = 6 }: { qtd?: number }) {
+  return (
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: qtd }).map((_, i) => <SkeletonParceiroCard key={i} />)}
+    </div>
+  );
+}

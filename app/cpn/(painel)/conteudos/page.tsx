@@ -129,13 +129,16 @@ function validarTexto(t: TextoPagina): ErroCampo | null {
     || (t.imagem?.trim() && !validarUrl(t.imagem.trim()) ? { campo: 'imagem', mensagem: 'Indique um URL válido para a imagem.' } : null);
 }
 
-function PrevisaoImagem({ url, alt, aoRemover }: { url: string; alt: string; aoRemover?: () => void }) {
+function PrevisaoImagem({ url, alt, aoRemover, aoVer }: { url: string; alt: string; aoRemover?: () => void; aoVer?: (url: string) => void }) {
   if (!url.trim() || !validarUrl(url.trim())) return null;
+  const src = url.trim();
   return (
     <div className="relative mt-2 h-28 w-full overflow-hidden rounded-sm border border-black/10 bg-amber-50">
-      <Image src={url.trim()} alt={alt} fill sizes="(max-width: 640px) 100vw, 480px" unoptimized className="object-cover" />
+      <button type="button" onClick={() => aoVer?.(src)} className="absolute inset-0 cursor-pointer" aria-label="Abrir imagem">
+        <Image src={src} alt={alt} fill sizes="(max-width: 640px) 100vw, 480px" unoptimized className="object-cover" />
+      </button>
       {aoRemover && (
-        <button type="button" onClick={aoRemover} className="absolute left-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black" aria-label="Remover imagem" title="Remover imagem">
+        <button type="button" onClick={aoRemover} className="absolute right-2 top-2 z-10 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-black/70 text-white hover:bg-black" aria-label="Remover imagem" title="Remover imagem">
           <X className="h-4 w-4" />
         </button>
       )}
@@ -143,16 +146,18 @@ function PrevisaoImagem({ url, alt, aoRemover }: { url: string; alt: string; aoR
   );
 }
 
-function GaleriaEditor({ urls, onChange, aoPedirRemocao }: { urls: string[]; onChange: (v: string[]) => void; aoPedirRemocao: (idx: number) => void }) {
+function GaleriaEditor({ urls, aoPedirRemocao, aoVer }: { urls: string[]; onChange: (v: string[]) => void; aoPedirRemocao: (idx: number) => void; aoVer?: (url: string) => void }) {
   const lista = urls.filter(Boolean);
   if (lista.length === 0) return null;
   return (
     <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
       {lista.map((url, idx) => (
         <div key={`${url}-${idx}`} className="relative aspect-square overflow-hidden rounded-sm border border-black/10 bg-amber-50">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt={`Imagem ${idx + 1}`} className="h-full w-full object-cover" />
-          <button type="button" onClick={() => aoPedirRemocao(idx)} className="absolute left-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black" aria-label={`Remover imagem ${idx + 1}`} title="Remover imagem">
+          <button type="button" onClick={() => aoVer?.(url)} className="absolute inset-0 cursor-pointer" aria-label={`Abrir imagem ${idx + 1}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt={`Imagem ${idx + 1}`} className="h-full w-full object-cover" />
+          </button>
+          <button type="button" onClick={() => aoPedirRemocao(idx)} className="absolute right-1.5 top-1.5 z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-black/70 text-white hover:bg-black" aria-label={`Remover imagem ${idx + 1}`} title="Remover imagem">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -199,6 +204,7 @@ export default function ConteudosPage() {
   const [editarTexto, setEditarTexto] = useState<TextoPagina | null>(null);
   const [snapshotEdicao, setSnapshotEdicao] = useState<string>('');
   const [confirmarSemTraducao, setConfirmarSemTraducao] = useState<{ tipo: Tab; campos: { campo: string; label: string }[] } | null>(null);
+  const [imagemModal, setImagemModal] = useState<string | null>(null);
 
   async function carregar() {
     setLoading(true); setErro(null);
@@ -444,7 +450,7 @@ export default function ConteudosPage() {
           <p className="text-sm text-black/70">Confirmas a remoção de <span className="font-semibold text-black">{confirmar.titulo}</span>?</p>
           <div className="mt-6 flex justify-end gap-3">
             <button type="button" onClick={() => setConfirmar(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-            <button type="button" onClick={() => void apagar()} disabled={aApagar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aApagar && <Loader2 className="h-4 w-4 animate-spin" />} {aApagar ? 'A apagar...' : 'Apagar'}</button>
+            <button type="button" onClick={() => void apagar()} disabled={aApagar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-black/20 disabled:text-black/45">{aApagar && <Loader2 className="h-4 w-4 animate-spin" />} {aApagar ? 'A apagar...' : 'Apagar'}</button>
           </div>
         </ModalAcao>
       )}
@@ -598,16 +604,16 @@ export default function ConteudosPage() {
             </div>
             <Campo erro={campoInvalido} nome="imagem" label="Imagem principal (URL)" obrigatorio filhos={<input value={editarArtigo.imagem} onChange={(e) => setEditarArtigo({ ...editarArtigo, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarArtigo((a) => a ? { ...a, imagem: urls[0] } : a)} />
-            <PrevisaoImagem url={editarArtigo.imagem} alt="Pré-visualização da imagem do artigo" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'artigos' })} />
+            <PrevisaoImagem url={editarArtigo.imagem} alt="Pré-visualização da imagem do artigo" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'artigos' })} aoVer={setImagemModal} />
             <Campo erro={campoInvalido} nome="corpo" label="Corpo (um parágrafo por linha)" obrigatorio filhos={<textarea value={texto(editarArtigo.corpo)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpo: linhas(e.target.value) })} rows={5} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="corpoEn" label="Corpo (EN, um parágrafo por linha)" filhos={<textarea value={texto(editarArtigo.corpoEn)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="galeria" label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarArtigo.galeria)} onChange={(e) => setEditarArtigo({ ...editarArtigo, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
             <UploadImagens rotulo="Adicionar imagens à galeria" aoConcluir={(urls) => setEditarArtigo((a) => a ? { ...a, galeria: [...a.galeria.filter(Boolean), ...urls] } : a)} />
-            <GaleriaEditor urls={editarArtigo.galeria} onChange={(v) => setEditarArtigo({ ...editarArtigo, galeria: v })} aoPedirRemocao={(indice) => setConfirmarImagem({ tipo: 'galeria', tab: 'artigos', indice })} />
+            <GaleriaEditor urls={editarArtigo.galeria} onChange={(v) => setEditarArtigo({ ...editarArtigo, galeria: v })} aoPedirRemocao={(indice) => setConfirmarImagem({ tipo: 'galeria', tab: 'artigos', indice })} aoVer={setImagemModal} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarArtigo.publicado} onChange={(e) => setEditarArtigo({ ...editarArtigo, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarArtigo(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('artigos')} disabled={aGuardar || JSON.stringify(editarArtigo) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('artigos')} disabled={aGuardar || JSON.stringify(editarArtigo) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-black/20 disabled:text-black/45">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -629,18 +635,18 @@ export default function ConteudosPage() {
             </div>
             <Campo erro={campoInvalido} nome="imagem" label="Imagem principal (URL)" obrigatorio filhos={<input value={editarProjeto.imagem} onChange={(e) => setEditarProjeto({ ...editarProjeto, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarProjeto((p) => p ? { ...p, imagem: urls[0] } : p)} />
-            <PrevisaoImagem url={editarProjeto.imagem} alt="Pré-visualização da imagem do projecto" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'projetos' })} />
+            <PrevisaoImagem url={editarProjeto.imagem} alt="Pré-visualização da imagem do projecto" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'projetos' })} aoVer={setImagemModal} />
             <Campo erro={campoInvalido} nome="objectivo" label="Objectivo" obrigatorio filhos={<textarea value={editarProjeto.objectivo} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivo: e.target.value })} rows={3} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="objectivoEn" label="Objectivo (EN)" filhos={<textarea value={editarProjeto.objectivoEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivoEn: e.target.value })} rows={3} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="solucao" label="Solução (um ponto por linha)" obrigatorio filhos={<textarea value={texto(editarProjeto.solucao)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucao: linhas(e.target.value) })} rows={4} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="solucaoEn" label="Solução (EN, um ponto por linha)" filhos={<textarea value={texto(editarProjeto.solucaoEn)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucaoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="galeria" label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarProjeto.galeria)} onChange={(e) => setEditarProjeto({ ...editarProjeto, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
             <UploadImagens rotulo="Adicionar imagens à galeria" aoConcluir={(urls) => setEditarProjeto((p) => p ? { ...p, galeria: [...p.galeria.filter(Boolean), ...urls] } : p)} />
-            <GaleriaEditor urls={editarProjeto.galeria} onChange={(v) => setEditarProjeto({ ...editarProjeto, galeria: v })} aoPedirRemocao={(indice) => setConfirmarImagem({ tipo: 'galeria', tab: 'projetos', indice })} />
+            <GaleriaEditor urls={editarProjeto.galeria} onChange={(v) => setEditarProjeto({ ...editarProjeto, galeria: v })} aoPedirRemocao={(indice) => setConfirmarImagem({ tipo: 'galeria', tab: 'projetos', indice })} aoVer={setImagemModal} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarProjeto.publicado} onChange={(e) => setEditarProjeto({ ...editarProjeto, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarProjeto(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('projetos')} disabled={aGuardar || JSON.stringify(editarProjeto) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('projetos')} disabled={aGuardar || JSON.stringify(editarProjeto) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-black/20 disabled:text-black/45">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -666,7 +672,7 @@ export default function ConteudosPage() {
             <Campo erro={campoInvalido} nome="acento" label="Cor de acento" filhos={<select value={editarServico.acento} onChange={(e) => setEditarServico({ ...editarServico, acento: e.target.value })} className={inputCls}>{acentos.map((c) => <option key={c} value={c}>{c.replace('bg-', '')}</option>)}</select>} />
             <Campo erro={campoInvalido} nome="imagem" label="Imagem (URL)" obrigatorio filhos={<input value={editarServico.imagem} onChange={(e) => setEditarServico({ ...editarServico, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem do serviço" aoConcluir={(urls) => setEditarServico((s) => s ? { ...s, imagem: urls[0] } : s)} />
-            <PrevisaoImagem url={editarServico.imagem} alt="Pré-visualização da imagem do serviço" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'servicos' })} />
+            <PrevisaoImagem url={editarServico.imagem} alt="Pré-visualização da imagem do serviço" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'servicos' })} aoVer={setImagemModal} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo erro={campoInvalido} nome="needTitle" label="Título da necessidade" obrigatorio filhos={<input value={editarServico.needTitle} onChange={(e) => setEditarServico({ ...editarServico, needTitle: e.target.value })} className={inputCls} />} />
               <Campo erro={campoInvalido} nome="needTitleEn" label="Título da necessidade (EN)" filhos={<input value={editarServico.needTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needTitleEn: e.target.value })} className={inputCls} />} />
@@ -679,7 +685,7 @@ export default function ConteudosPage() {
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarServico.publicado} onChange={(e) => setEditarServico({ ...editarServico, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarServico(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('servicos')} disabled={aGuardar || JSON.stringify(editarServico) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('servicos')} disabled={aGuardar || JSON.stringify(editarServico) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-black/20 disabled:text-black/45">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -707,7 +713,7 @@ export default function ConteudosPage() {
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarParceiro.publicado} onChange={(e) => setEditarParceiro({ ...editarParceiro, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarParceiro(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('parceiros')} disabled={aGuardar || JSON.stringify(editarParceiro) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('parceiros')} disabled={aGuardar || JSON.stringify(editarParceiro) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-black/20 disabled:text-black/45">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -732,11 +738,11 @@ export default function ConteudosPage() {
             <Campo erro={campoInvalido} nome="textoEn" label="Texto (EN)" filhos={<textarea value={editarTexto.textoEn ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, textoEn: e.target.value })} rows={5} className={inputCls} />} />
             <Campo erro={campoInvalido} label="Imagem (URL, opcional)" filhos={<input value={editarTexto.imagem ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem (opcional)" aoConcluir={(urls) => setEditarTexto((t) => t ? { ...t, imagem: urls[0] } : t)} />
-            <PrevisaoImagem url={editarTexto.imagem ?? ''} alt="Pré-visualização da imagem do texto" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'textos' })} />
+            <PrevisaoImagem url={editarTexto.imagem ?? ''} alt="Pré-visualização da imagem do texto" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'textos' })} aoVer={setImagemModal} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarTexto.publicado} onChange={(e) => setEditarTexto({ ...editarTexto, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarTexto(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('textos')} disabled={aGuardar || JSON.stringify(editarTexto) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('textos')} disabled={aGuardar || JSON.stringify(editarTexto) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-black/20 disabled:text-black/45">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
