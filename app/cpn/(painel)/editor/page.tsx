@@ -34,12 +34,14 @@ export default function EditorPagina() {
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [toast, setToast] = useState<{ variante: 'sucesso' | 'erro' | 'aviso' | 'info'; titulo: string; mensagem: string } | null>(null);
   const [pronto, setPronto] = useState(false);
+  const [barraVisivel, setBarraVisivel] = useState(true);
   const rascunhoRef = useRef<EditorRascunho | null>(null);
   const versaoRef = useRef(0);
   const paginaRef = useRef<PaginaId>(pagina);
   const guardarRef = useRef<(automatico?: boolean) => Promise<boolean>>(async () => false);
   const autosaveTimerRef = useRef<number | null>(null);
   const estadoRef = useRef<Estado>('sem_alteracoes');
+  const limparScrollRef = useRef<(() => void) | null>(null);
 
   const paginaActual = PAGINAS.find((p) => p.id === pagina) ?? PAGINAS[0];
 
@@ -75,6 +77,7 @@ export default function EditorPagina() {
     estadoRef.current = 'sem_alteracoes';
     setMensagem(null);
     setPronto(false);
+    setBarraVisivel(true);
   }
 
   useEffect(() => {
@@ -138,6 +141,12 @@ export default function EditorPagina() {
       if (autosaveTimerRef.current) window.clearTimeout(autosaveTimerRef.current);
     };
   }, [carregarRascunho, enviarParaIframe]);
+
+  useEffect(() => {
+    return () => {
+      if (limparScrollRef.current) { limparScrollRef.current(); limparScrollRef.current = null; }
+    };
+  }, []);
 
   useEffect(() => {
     function antesDeSair() {
@@ -247,7 +256,7 @@ export default function EditorPagina() {
 
   return (
     <div className="flex h-[calc(100svh-49px)] flex-col lg:h-[100svh]">
-      <div className="border-b border-black/10 bg-white px-2 py-1.5 sm:px-3 sm:py-2">
+      <div className={`border-b border-black/10 bg-white px-2 py-1.5 transition-all duration-300 sm:px-3 sm:py-2 ${barraVisivel ? 'max-h-40 translate-y-0 opacity-100' : 'max-h-0 -translate-y-2 overflow-hidden border-b-0 px-2 py-0 opacity-0 sm:px-3 sm:py-0'}`}>
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <div className="hidden min-w-0 sm:block">
@@ -304,7 +313,20 @@ export default function EditorPagina() {
             style={{ minHeight: '100%' }}
             onLoad={() => {
               const win = iframeRef.current?.contentWindow;
-              if (win) win.postMessage({ tipo: 'EDITOR_PING' }, window.location.origin);
+              if (!win) return;
+              win.postMessage({ tipo: 'EDITOR_PING' }, window.location.origin);
+              if (limparScrollRef.current) { limparScrollRef.current(); limparScrollRef.current = null; }
+              let lastY = win.scrollY || 0;
+              const onScroll = () => {
+                const y = win.scrollY || 0;
+                const delta = y - lastY;
+                if (Math.abs(delta) > 10) {
+                  setBarraVisivel(delta < 0 || y < 40);
+                  lastY = y;
+                }
+              };
+              win.addEventListener('scroll', onScroll, { passive: true });
+              limparScrollRef.current = () => win.removeEventListener('scroll', onScroll);
             }}
           />
         </div>
