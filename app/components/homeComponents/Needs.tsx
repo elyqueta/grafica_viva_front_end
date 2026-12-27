@@ -112,7 +112,7 @@ export default function Needs() {
                   type="button"
                   data-editor-allow="true"
                   aria-label={`Editar imagem de ${need.title}`}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarImagemRegisto('servicos', need.slug, 'imagem', `Serviço › ${need.title}`, e.currentTarget as HTMLElement); }}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarImagemRegisto('servicos', need.slug, 'imagem', `Serviço › ${need.title}`, e.currentTarget as HTMLElement, need.originalImage); }}
                   className="absolute inset-0 z-20 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
                   title="Editar imagem"
                 />
@@ -121,11 +121,21 @@ export default function Needs() {
               <CardArrow />
             </Link>
 
-            <div data-needs-caption className="px-1 py-4">
+            <div data-needs-caption className="px-1 py-4 relative">
               <p className="text-base font-semibold text-black sm:text-lg">
-                {need.title}
+                {editor?.obterCampoRegisto('servicos', need.slug, 'needTitle') ?? need.title}
               </p>
-              <p className="mt-1 text-sm text-black/45">{need.category}</p>
+              <p className="mt-1 text-sm text-black/45">{editor?.obterCampoRegisto('servicos', need.slug, 'needCategory') ?? need.category}</p>
+              {modoEdicao && (
+                <button
+                  type="button"
+                  data-editor-allow="true"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarTextoRegisto('servicos', need.slug, `Serviço › ${need.title}`, e.currentTarget as HTMLElement, { needTitle: editor?.obterCampoRegisto('servicos', need.slug, 'needTitle') ?? need.title, needCategory: editor?.obterCampoRegisto('servicos', need.slug, 'needCategory') ?? need.category }); }}
+                  className="absolute inset-0 cursor-pointer rounded-sm ring-1 ring-transparent hover:ring-2 hover:ring-dashed hover:ring-rose-600/50"
+                  aria-label={`Editar textos de ${need.title}`}
+                  title="Editar texto"
+                />
+              )}
             </div>
           </div>
         ))}

@@ -109,7 +109,7 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
                   type="button"
                   data-editor-allow="true"
                   aria-label={`Editar logo de ${partner.name}`}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarImagemRegisto('parceiros', partner.slug, 'logo', `Parceiro › ${partner.name}`, e.currentTarget as HTMLElement); }}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarImagemRegisto('parceiros', partner.slug, 'logo', `Parceiro › ${partner.name}`, e.currentTarget as HTMLElement, basePartners.find((bp)=>bp.slug===partner.slug)?.logo ?? partner.logo ?? null); }}
                   className="absolute inset-0 z-20 cursor-pointer rounded-sm transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
                   title="Editar logo"
                 />

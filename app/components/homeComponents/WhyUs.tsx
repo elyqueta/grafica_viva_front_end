@@ -88,7 +88,7 @@ export default function WhyUs() {
           <div key={index} data-why-us-card>
             <div className="group relative h-64 w-full overflow-hidden sm:h-72 lg:h-150">
               {src === null ? (
-                <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector(`[data-editor-image="home.why.${index}.image"]`) as HTMLElement | null; if (el) editor?.seleccionar(`home.why.${index}.image`,'imagem',el); }} />
+                <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector(`[data-editor-image="home.why.${index}.image"]`) as HTMLElement | null; if (el) editor?.seleccionar(`home.why.${index}.image`,'imagem',el, src); }} />
               ) : (
                 <Image
                   src={src}
@@ -105,7 +105,7 @@ export default function WhyUs() {
                   data-editor-allow="true"
                   data-editor-image={`home.why.${index}.image`}
                   aria-label={`Editar imagem ${index + 1}`}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar(`home.why.${index}.image`,'imagem', e.currentTarget as HTMLElement); }}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar(`home.why.${index}.image`,'imagem', e.currentTarget as HTMLElement, src); }}
                   className="absolute inset-0 z-10 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
                   title="Editar imagem"
                 />

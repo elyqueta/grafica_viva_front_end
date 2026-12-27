@@ -101,28 +101,31 @@ export default function About() {
           data-about-image
           className="w-full shrink-0 sm:w-64 lg:w-110"
           >
-          <div className="relative overflow-hidden">
-            {(() => {
-              const img = editor?.obterImagem('home.about.image');
-              const url = img && 'url' in img ? (img.url as string | null | undefined) : undefined;
-              const src = url === null ? null : (url || 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&q=80');
-              if (src === null) {
-                return <div className="relative aspect-[4/5] w-full"><PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector('[data-editor-image="home.about.image"]') as HTMLElement | null; if (el) editor?.seleccionar('home.about.image','imagem',el); }} /></div>;
-              }
-              return <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className="h-auto w-full object-cover" />;
-            })()}
-            {modoEdicao && (
-              <button
-                type="button"
-                data-editor-allow="true"
-                data-editor-image="home.about.image"
-                aria-label="Editar imagem"
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar('home.about.image','imagem', e.currentTarget as HTMLElement); }}
-                className="absolute inset-0 cursor-pointer transition-all hover:ring-2 hover:ring-dashed hover:ring-rose-600/70"
-                title="Editar imagem"
-              />
-            )}
-          </div>
+          {(() => {
+            const img = editor?.obterImagem('home.about.image');
+            const url = img && 'url' in img ? (img.url as string | null | undefined) : undefined;
+            const src = url === null ? null : (url || 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?w=600&q=80');
+            return (
+              <div className="relative overflow-hidden">
+                {src === null ? (
+                  <div className="relative aspect-[4/5] w-full"><PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector('[data-editor-image="home.about.image"]') as HTMLElement | null; if (el) editor?.seleccionar('home.about.image','imagem',el, null); }} /></div>
+                ) : (
+                  <Image src={src} alt={t.home.about.imageAlt} width={600} height={750} className="h-auto w-full object-cover" />
+                )}
+                {modoEdicao && (
+                  <button
+                    type="button"
+                    data-editor-allow="true"
+                    data-editor-image="home.about.image"
+                    aria-label="Editar imagem"
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar('home.about.image','imagem', e.currentTarget as HTMLElement, src); }}
+                    className="absolute inset-0 cursor-pointer transition-all hover:ring-2 hover:ring-dashed hover:ring-rose-600/70"
+                    title="Editar imagem"
+                  />
+                )}
+              </div>
+            );
+          })()}
         </div>
 
         <div data-about-text className="w-full lg:w-1/3">

@@ -4,6 +4,7 @@ export type CampoTexto = {
   tamanho?: 'P' | 'M' | 'G';
   peso?: 'normal' | 'negrito';
   italico?: boolean;
+  cor?: string; // hex #RRGGBB
 };
 
 export type CampoImagem = {

@@ -18,8 +18,9 @@ export type MsgDoSite =
 export type TipoRegistoCms = 'servicos' | 'projetos' | 'artigos' | 'parceiros';
 
 export type Seleccao =
-  | { id: string; tipo: 'texto' | 'imagem' | 'botao'; rect: DOMRect }
-  | { id: string; tipo: 'imagem-registo'; rect: DOMRect; registo: { tipo: TipoRegistoCms; id: string; campo: 'imagem' | 'logo'; rotulo: string } };
+  | { id: string; tipo: 'texto' | 'imagem' | 'botao'; rect: DOMRect; srcAtual?: string | null; textoAtual?: string }
+  | { id: string; tipo: 'imagem-registo'; rect: DOMRect; srcAtual?: string | null; registo: { tipo: TipoRegistoCms; id: string; campo: 'imagem' | 'logo'; rotulo: string } }
+  | { id: string; tipo: 'registo-texto'; rect: DOMRect; registo: { tipo: TipoRegistoCms; id: string; rotulo: string; textos?: Record<string, string> } };
 
 type EditorContextValue = {
   modoEdicao: boolean;
@@ -30,8 +31,9 @@ type EditorContextValue = {
   versao: number;
   idiomaPainel: 'pt' | 'en';
   setIdiomaPainel: (v: 'pt' | 'en') => void;
-  seleccionar: (id: string, tipo: 'texto' | 'imagem' | 'botao', el: HTMLElement) => void;
-  seleccionarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', rotulo: string, el: HTMLElement) => void;
+  seleccionar: (id: string, tipo: 'texto' | 'imagem' | 'botao', el: HTMLElement, srcAtual?: string | null, textoAtual?: string) => void;
+  seleccionarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', rotulo: string, el: HTMLElement, srcAtual?: string | null) => void;
+  seleccionarTextoRegisto: (tipo: TipoRegistoCms, idRegisto: string, rotulo: string, el: HTMLElement, textos?: Record<string, string>) => void;
   seleccao: Seleccao | null;
   fecharSeleccao: () => void;
   obterTexto: (id: string) => CampoTexto | undefined;
@@ -41,6 +43,8 @@ type EditorContextValue = {
   obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => string | null | undefined;
   actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => void;
   reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => void;
+  obterCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string) => string | undefined;
+  actualizarCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string, valor: string) => void;
   registarRascunhoLocal: (rascunho: EditorRascunho | null) => void;
 };
 
@@ -125,10 +129,10 @@ export function ContentProvider({
     return () => document.removeEventListener('click', onClick, true);
   }, [modoEdicao]);
 
-  const seleccionar = useCallback((id: string, tipo: 'texto' | 'imagem' | 'botao', el: HTMLElement) => {
+  const seleccionar = useCallback((id: string, tipo: 'texto' | 'imagem' | 'botao', el: HTMLElement, srcAtual?: string | null, textoAtual?: string) => {
     if (!modoEdicao || window.parent === window) return;
     const r = el.getBoundingClientRect();
-    setSeleccao({ id, tipo, rect: r });
+    setSeleccao({ id, tipo, rect: r, srcAtual, textoAtual });
     window.parent.postMessage({
       tipo: 'EDITOR_SELECCIONAR',
       id,
@@ -137,11 +141,18 @@ export function ContentProvider({
     } satisfies MsgDoSite, window.location.origin);
   }, [modoEdicao]);
 
-  const seleccionarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', rotulo: string, el: HTMLElement) => {
+  const seleccionarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', rotulo: string, el: HTMLElement, srcAtual?: string | null) => {
     if (!modoEdicao || window.parent === window) return;
     const r = el.getBoundingClientRect();
     const id = `registo:${tipo}:${idRegisto}:${campo}`;
-    setSeleccao({ id, tipo: 'imagem-registo', rect: r, registo: { tipo, id: idRegisto, campo, rotulo } });
+    setSeleccao({ id, tipo: 'imagem-registo', rect: r, srcAtual, registo: { tipo, id: idRegisto, campo, rotulo } });
+  }, [modoEdicao]);
+
+  const seleccionarTextoRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, rotulo: string, el: HTMLElement, textos?: Record<string, string>) => {
+    if (!modoEdicao || window.parent === window) return;
+    const r = el.getBoundingClientRect();
+    const id = `registo-texto:${tipo}:${idRegisto}`;
+    setSeleccao({ id, tipo: 'registo-texto', rect: r, registo: { tipo, id: idRegisto, rotulo, textos } });
   }, [modoEdicao]);
 
   const fecharSeleccao = useCallback(() => setSeleccao(null), []);
@@ -238,18 +249,42 @@ export function ContentProvider({
     });
   }, []);
 
+  const obterCampoRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: string): string | undefined => {
+    const v = (rascunho?.registos as any)?.[tipo]?.[idRegisto]?.campos?.[campo];
+    return typeof v === 'string' ? v : undefined;
+  }, [rascunho]);
+
+  const actualizarCampoRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: string, valor: string) => {
+    setRascunho((prev) => {
+      const base: EditorRascunho = prev ? { ...prev } : {};
+      const registos = { ...(base.registos ?? {}) } as any;
+      const grupo = { ...(registos[tipo] ?? {}) };
+      const item = { ...(grupo[idRegisto] ?? {}) };
+      const campos = { ...(item.campos ?? {}) };
+      campos[campo] = valor;
+      item.campos = campos;
+      grupo[idRegisto] = item;
+      registos[tipo] = grupo;
+      base.registos = registos;
+      if (window.parent !== window) {
+        window.parent.postMessage({ tipo: 'EDITOR_RASCUNHO_ALTERADO', rascunho: base, temAlteracoes: true } satisfies MsgDoSite, window.location.origin);
+      }
+      return base;
+    });
+  }, []);
+
   const registarRascunhoLocal = useCallback((r: EditorRascunho | null) => { setRascunho(r); }, []);
 
   const value = useMemo<EditorContextValue>(() => ({
     modoEdicao, modoEmbutido, pagina, publicado, rascunho, versao, idiomaPainel, setIdiomaPainel,
-    seleccionar, seleccionarImagemRegisto, seleccao, fecharSeleccao, obterTexto, obterImagem, actualizarCampo, reporCampo,
-    obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto, registarRascunhoLocal,
-  }), [modoEdicao, modoEmbutido, pagina, publicado, rascunho, versao, idiomaPainel, seleccionar, seleccionarImagemRegisto, seleccao, fecharSeleccao, obterTexto, obterImagem, actualizarCampo, reporCampo, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto, registarRascunhoLocal]);
+    seleccionar, seleccionarImagemRegisto, seleccionarTextoRegisto, seleccao, fecharSeleccao, obterTexto, obterImagem, actualizarCampo, reporCampo,
+    obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto, obterCampoRegisto, actualizarCampoRegisto, registarRascunhoLocal,
+  }), [modoEdicao, modoEmbutido, pagina, publicado, rascunho, versao, idiomaPainel, seleccionar, seleccionarImagemRegisto, seleccionarTextoRegisto, seleccao, fecharSeleccao, obterTexto, obterImagem, actualizarCampo, reporCampo, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto, obterCampoRegisto, actualizarCampoRegisto, registarRascunhoLocal]);
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      {modoEdicao && seleccao && <EditorOverlay key={seleccao.id + ':' + String(seleccao.rect.top)} seleccao={seleccao} aoFechar={fecharSeleccao} obterTexto={obterTexto} actualizarCampo={actualizarCampo} reporCampo={reporCampo} obterImagem={obterImagem} actualizarCampoImagem={actualizarCampo} obterImagemRegisto={obterImagemRegisto} actualizarImagemRegisto={actualizarImagemRegisto} reporImagemRegisto={reporImagemRegisto} />}
+      {modoEdicao && seleccao && <EditorOverlay key={seleccao.id + ':' + String(seleccao.rect.top)} seleccao={seleccao} aoFechar={fecharSeleccao} obterTexto={obterTexto} actualizarCampo={actualizarCampo} reporCampo={reporCampo} obterImagem={obterImagem} actualizarCampoImagem={actualizarCampo} obterImagemRegisto={obterImagemRegisto} actualizarImagemRegisto={actualizarImagemRegisto} reporImagemRegisto={reporImagemRegisto} obterCampoRegisto={obterCampoRegisto} actualizarCampoRegisto={actualizarCampoRegisto} />}
     </Ctx.Provider>
   );
 }

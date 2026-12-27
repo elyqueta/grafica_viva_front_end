@@ -66,7 +66,7 @@ export default function Hero() {
           <div className="absolute inset-0 bg-black">
             <PlaceholderImagem escuro modoEdicao={modoEdicao} onAdicionar={() => {
               const el = sectionRef.current?.querySelector('[data-editor-image="home.hero.image"]') as HTMLElement | null;
-              if (el && editor) editor.seleccionar('home.hero.image', 'imagem', el);
+              if (el && editor) editor.seleccionar('home.hero.image', 'imagem', el, posterFinal ?? null);
             }} />
           </div>
         ) : (
@@ -87,7 +87,7 @@ export default function Hero() {
               e.preventDefault();
               e.stopPropagation();
               const el = e.currentTarget as HTMLElement;
-              editor?.seleccionar('home.hero.image', 'imagem', el);
+              editor?.seleccionar('home.hero.image', 'imagem', el, posterFinal ?? null);
             }}
             className="absolute inset-x-0 top-0 bottom-0 z-[5] cursor-pointer ring-inset transition-all hover:ring-2 hover:ring-dashed hover:ring-rose-400/70"
             title="Editar imagem de fundo"

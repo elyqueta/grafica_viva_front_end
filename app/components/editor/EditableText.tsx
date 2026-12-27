@@ -54,8 +54,10 @@ export default function EditableText({ id, as = 'span', className = '', children
   const { extra, remove } = useMemo(() => classesEstilo(campo, tamanhos, classNameTamanho), [campo, tamanhos, classNameTamanho]);
   const classeFinal = juntarClasses(className, extra, remove);
 
+  const estiloCor = campo?.cor ? { color: campo.cor } : undefined;
+
   if (!editor?.modoEdicao) {
-    return React.createElement(as, { className: classeFinal }, texto);
+    return React.createElement(as, { className: classeFinal, style: estiloCor }, texto);
   }
 
   return React.createElement(
@@ -63,19 +65,20 @@ export default function EditableText({ id, as = 'span', className = '', children
     {
       ref,
       className: `${classeFinal} pointer-events-auto cursor-pointer relative outline-none transition-all ${hover ? 'ring-2 ring-dashed ring-rose-600 ring-offset-2 ring-offset-amber-50 bg-rose-600/5' : 'ring-1 ring-dashed ring-black/10 ring-offset-1 ring-offset-transparent'}`,
+      style: estiloCor,
       onMouseEnter: () => setHover(true),
       onMouseLeave: () => setHover(false),
       onClick: (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
         const el = ref.current;
-        if (el) editor.seleccionar(id, tipo, el);
+        if (el) editor.seleccionar(id, tipo, el, undefined, texto);
       },
       onKeyDown: (e: React.KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           const el = ref.current;
-          if (el) editor.seleccionar(id, tipo, el);
+          if (el) editor.seleccionar(id, tipo, el, undefined, texto);
         }
       },
       tabIndex: 0,

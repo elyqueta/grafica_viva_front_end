@@ -19,6 +19,7 @@ export default function Blog() {
   const { t, locale } = useI18n();
   const editor = useEditor();
   const modoEmbutido = editor?.modoEmbutido ?? false;
+  const modoEdicao = editor?.modoEdicao ?? false;
   useEffect(() => { fetchArtigos().then(setBasePosts).catch(() => undefined); }, []);
   const posts = basePosts.map((p) => localizeBlogPost(p, locale));
 
@@ -76,7 +77,7 @@ export default function Blog() {
                 data-blog-reveal
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={(e) => handleItemClick(e, index)}
-                className="block py-6"
+                className="relative block py-6"
               >
                 <div className="flex items-baseline gap-4">
                   <span className="text-xs text-black/40">
@@ -105,6 +106,15 @@ export default function Blog() {
                     <p className="mt-2 text-xs text-black/40">{post.date}</p>
                   </div>
                 </div>
+                {modoEdicao && (
+                  <button
+                    type="button"
+                    data-editor-allow="true"
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarTextoRegisto('artigos', post.slug, `Artigo › ${post.title}`, e.currentTarget as HTMLElement, { titulo: post.title, resumo: post.excerpt, data: post.date, categoria: (post as any).category ?? '' }); }}
+                    className="absolute right-0 top-6 rounded-full border border-black/15 bg-white/90 px-3 py-1 text-[10px] font-semibold text-black/70 hover:bg-white"
+                    aria-label={`Editar texto de ${post.title}`}
+                  >Editar texto</button>
+                )}
               </Link>
             );
           })}

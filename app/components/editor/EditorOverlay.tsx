@@ -17,7 +17,7 @@ function obterOriginalTexto(id: string, dicionario: unknown): string {
   return typeof actual === 'string' ? actual : '';
 }
 
-export default function EditorOverlay({ seleccao, aoFechar, obterTexto, actualizarCampo, reporCampo, obterImagem, actualizarCampoImagem, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto }: {
+export default function EditorOverlay({ seleccao, aoFechar, obterTexto, actualizarCampo, reporCampo, obterImagem, actualizarCampoImagem, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto, obterCampoRegisto, actualizarCampoRegisto }: {
   seleccao: Seleccao;
   aoFechar: () => void;
   obterTexto: (id: string) => CampoTexto | undefined;
@@ -28,12 +28,17 @@ export default function EditorOverlay({ seleccao, aoFechar, obterTexto, actualiz
   obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => string | null | undefined;
   actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => void;
   reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => void;
+  obterCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string) => string | undefined;
+  actualizarCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string, valor: string) => void;
 }) {
   if (seleccao.tipo === 'imagem') {
     return <EditorImagemModal seleccao={seleccao} aoFechar={aoFechar} obterImagem={obterImagem} actualizarCampoImagem={actualizarCampoImagem} reporCampo={reporCampo} />;
   }
   if (seleccao.tipo === 'imagem-registo') {
     return <EditorImagemRegistoModal seleccao={seleccao} aoFechar={aoFechar} obterImagemRegisto={obterImagemRegisto} actualizarImagemRegisto={actualizarImagemRegisto} reporImagemRegisto={reporImagemRegisto} />;
+  }
+  if (seleccao.tipo === 'registo-texto') {
+    return <EditorTextoRegistoModal seleccao={seleccao} aoFechar={aoFechar} obterCampoRegisto={obterCampoRegisto} actualizarCampoRegisto={actualizarCampoRegisto} />;
   }
   return <EditorTextoModal seleccao={seleccao} aoFechar={aoFechar} obterTexto={obterTexto} actualizarCampo={actualizarCampo} reporCampo={reporCampo} />;
 }
@@ -47,14 +52,18 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
 }) {
   const dicionarioPt = dictionaries.pt;
   const dicionarioEn = dictionaries.en;
-  const originalPt = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioPt), [seleccao.id, dicionarioPt]);
-  const originalEn = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioEn), [seleccao.id, dicionarioEn]);
+  const originalPtBase = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioPt), [seleccao.id, dicionarioPt]);
+  const originalEnBase = useMemo(() => obterOriginalTexto(seleccao.id, dicionarioEn), [seleccao.id, dicionarioEn]);
+  const textoAtual = (seleccao as any).textoAtual as string | undefined;
+  const originalPt = originalPtBase || textoAtual || '';
+  const originalEn = originalEnBase || '';
   const inicial = useMemo(() => obterTexto(seleccao.id), [seleccao.id, obterTexto]);
   const [pt, setPt] = useState(inicial?.pt ?? originalPt);
   const [en, setEn] = useState(inicial?.en ?? originalEn);
   const [tamanho, setTamanho] = useState<'P' | 'M' | 'G' | ''>((inicial?.tamanho as 'P'|'M'|'G') ?? '');
   const [peso, setPeso] = useState<'normal' | 'negrito' | ''>((inicial?.peso as 'normal'|'negrito') ?? '');
   const [italico, setItalico] = useState(inicial?.italico ?? false);
+  const [cor, setCor] = useState<string>(inicial?.cor ?? '');
   const snapshotRef = useRef<CampoTexto | undefined>(inicial ? { ...inicial } : undefined);
   const caixaRef = useRef<HTMLDivElement | null>(null);
 
@@ -97,8 +106,10 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
       ...(tamanho ? { tamanho } : {}),
       ...(peso ? { peso } : {}),
       italico,
+      ...(cor ? { cor } : {}),
       ...parcial,
     };
+    if (!cor && !parcial?.cor) delete (proximo as any).cor;
     actualizarCampo(seleccao.id, proximo);
   }
 
@@ -139,7 +150,7 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
           <label className="block">
             <span className="text-xs font-semibold text-black/55">Português</span>
             <textarea data-editor-allow="true" value={pt} onChange={(e) => onChangePt(e.target.value)} rows={3} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm outline-none focus:border-rose-600" />
@@ -171,6 +182,17 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
               <button type="button" data-editor-allow="true" onClick={onItalico} className={`mt-1 rounded-sm px-3 py-1.5 text-xs font-semibold ${italico ? 'bg-black text-white' : 'bg-black/5 text-black/65 hover:bg-black/10'}`}>{italico ? 'Ligado' : 'Desligado'}</button>
             </div>
           </div>
+
+          <div>
+            <p className="text-xs font-semibold text-black/55">Cor</p>
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              {['#111111','#FFFFFF','#E11D48','#D97706','#2563EB','#16A34A'].map((c) => (
+                <button key={c} type="button" data-editor-allow="true" onClick={() => { setCor(c); aplicar({ cor: c }); }} className={`h-7 w-7 rounded-full border ${cor===c ? 'border-black ring-2 ring-black/20' : 'border-black/15'}`} style={{ backgroundColor: c }} aria-label={`Cor ${c}`} title={c} />
+              ))}
+              <input type="color" data-editor-allow="true" value={cor || '#111111'} onChange={(e) => { const v = e.target.value.toUpperCase(); setCor(v); aplicar({ cor: v }); }} className="h-7 w-9 cursor-pointer rounded border border-black/15 bg-white p-0.5" aria-label="Cor personalizada" />
+              {cor && <button type="button" data-editor-allow="true" onClick={() => { setCor(''); if (seleccao) { const actual = obterTexto(seleccao.id) ?? {}; const prox: any = { ...actual, pt, en, ...(tamanho?{tamanho}:{}), ...(peso?{peso}:{}), italico }; delete prox.cor; actualizarCampo(seleccao.id, prox); } }} className="text-xs text-black/50 hover:text-black">Repor cor</button>}
+            </div>
+          </div>
         </div>
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
           <button type="button" data-editor-allow="true" onClick={repor} className="text-xs font-semibold text-black/50 hover:text-black">Repor original</button>
@@ -185,6 +207,100 @@ function EditorTextoModal({ seleccao, aoFechar, obterTexto, actualizarCampo, rep
 }
 
 
+function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actualizarCampoRegisto }: {
+  seleccao: Extract<Seleccao, { tipo: 'registo-texto' }>;
+  aoFechar: () => void;
+  obterCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string) => string | undefined;
+  actualizarCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string, valor: string) => void;
+}) {
+  const { tipo, id: idRegisto, rotulo } = seleccao.registo;
+  const caixaRef = useRef<HTMLDivElement | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) { if (e.key === 'Escape') aoFechar(); }
+    function onPointerDown(e: MouseEvent) {
+      const alvo = e.target as Node | null;
+      if (caixaRef.current && alvo && !caixaRef.current.contains(alvo)) aoFechar();
+    }
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('click', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onPointerDown);
+    };
+  }, [aoFechar]);
+
+  const rect = seleccao.rect;
+  const mobile = window.innerWidth < 640;
+  const larguraModal = mobile ? window.innerWidth : 440;
+  const margem = 12;
+  const espacoDireita = window.innerWidth - (rect.left + rect.width);
+  const espacoEsquerda = rect.left;
+  const abrirDireita = espacoDireita >= (larguraModal + margem) || espacoDireita >= espacoEsquerda;
+  const left = mobile ? 0 : (abrirDireita ? Math.min(window.innerWidth - larguraModal - margem, rect.left + rect.width + margem) : Math.max(margem, rect.left - larguraModal - margem));
+  const maxH = mobile ? Math.floor(window.innerHeight * 0.78) : (window.innerHeight - margem * 2);
+  const top = mobile ? undefined : Math.max(margem, Math.min(window.innerHeight - maxH - margem, rect.top - 20));
+
+  const camposTexto = tipo === 'servicos'
+    ? [{ campo: 'needTitle', label: 'Título (PT)' }, { campo: 'needTitleEn', label: 'Título (EN)' }, { campo: 'needCategory', label: 'Categoria (PT)' }, { campo: 'needCategoryEn', label: 'Categoria (EN)' }]
+    : tipo === 'projetos'
+    ? [{ campo: 'titulo', label: 'Título (PT)' }, { campo: 'tituloEn', label: 'Título (EN)' }, { campo: 'categoria', label: 'Categoria (PT)' }, { campo: 'categoriaEn', label: 'Categoria (EN)' }]
+    : tipo === 'parceiros'
+    ? [{ campo: 'nome', label: 'Nome' }, { campo: 'descricao', label: 'Descrição (PT)' }, { campo: 'descricaoEn', label: 'Descrição (EN)' }]
+    : tipo === 'artigos'
+    ? [{ campo: 'titulo', label: 'Título (PT)' }, { campo: 'tituloEn', label: 'Título (EN)' }, { campo: 'resumo', label: 'Resumo (PT)' }, { campo: 'resumoEn', label: 'Resumo (EN)' }, { campo: 'categoria', label: 'Categoria (PT)' }, { campo: 'categoriaEn', label: 'Categoria (EN)' }, { campo: 'data', label: 'Data (PT)' }, { campo: 'dataEn', label: 'Data (EN)' }]
+    : [];
+
+  return (
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar texto">
+      <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
+        <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/45">Editar texto</p>
+            <p className="mt-0.5 text-sm font-semibold text-black">{rotulo}</p>
+          </div>
+          <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+        </div>
+
+        <div ref={scrollRef} onWheel={(e) => { const el = scrollRef.current; if (!el) return; el.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          {camposTexto.map(({ campo: c, label }) => {
+            const atual = obterCampoRegisto(tipo, idRegisto, c) ?? (seleccao.registo.textos?.[c] ?? '');
+            const multiline = c.includes('resumo') || c.includes('descricao');
+            return (
+              <label key={c} className="block">
+                <span className="text-xs font-semibold text-black/55">{label}</span>
+                {multiline ? (
+                  <textarea
+                    data-editor-allow="true"
+                    value={atual}
+                    onChange={(e) => actualizarCampoRegisto(tipo, idRegisto, c, e.target.value)}
+                    rows={3}
+                    className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm text-black outline-none focus:border-rose-400"
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    data-editor-allow="true"
+                    value={atual}
+                    onChange={(e) => actualizarCampoRegisto(tipo, idRegisto, c, e.target.value)}
+                    className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm text-black outline-none focus:border-rose-400"
+                  />
+                )}
+              </label>
+            );
+          })}
+        </div>
+
+        <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
+          <span className="text-xs text-black/45">As alterações são guardadas no rascunho.</span>
+          <button type="button" data-editor-allow="true" onClick={() => { if (window.parent !== window) window.parent.postMessage({ tipo: 'EDITOR_PEDIR_GUARDAR' }, window.location.origin); aoFechar(); }} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700">Guardar</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto }: {
   seleccao: Extract<Seleccao, { tipo: 'imagem-registo' }>;
   aoFechar: () => void;
@@ -198,6 +314,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
   const [erro, setErro] = useState<string | null>(null);
   const [progresso, setProgresso] = useState<number | null>(null);
   const caixaRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) { if (e.key === 'Escape') aoFechar(); }
@@ -265,7 +382,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
   const maxH = mobile ? Math.floor(window.innerHeight * 0.78) : (window.innerHeight - margem * 2);
   const top = mobile ? undefined : Math.max(margem, Math.min(window.innerHeight - maxH - margem, rect.top - 20));
 
-  const preview = url === null ? null : (url || null);
+  const preview = url === null ? null : (url || seleccao.srcAtual || null);
 
   return (
     <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar imagem">
@@ -278,25 +395,25 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100">
+        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-black/35">
                 <ImagePlus className="h-8 w-8" />
-                <span className="text-xs font-medium">{url === null ? 'Imagem removida (ficará sem imagem)' : 'Sem imagem definida'}</span>
+                <span className="text-xs font-medium">{url === null ? 'Imagem removida. Clica para escolher outra.' : 'Sem imagem. Clica para escolher.'}</span>
               </div>
             )}
-          </div>
+          </button>
+          <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="hidden" data-editor-allow="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviar(f); e.currentTarget.value = ''; }} />
 
           <div className="flex flex-wrap gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
+            <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
               <Upload className="h-3.5 w-3.5" />
               {progresso !== null ? `A enviar ${progresso}%` : 'Carregar imagem'}
-              <input type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="hidden" data-editor-allow="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviar(f); e.currentTarget.value = ''; }} />
-            </label>
+            </button>
             <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-sm border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
               <Trash2 className="h-3.5 w-3.5" /> Apagar
             </button>
@@ -331,6 +448,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const [erro, setErro] = useState<string | null>(null);
   const [progresso, setProgresso] = useState<number | null>(null);
   const caixaRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   async function apagarImagemCloudinary(id?: string) {
     if (!id) return;
@@ -439,7 +557,8 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const maxH = mobile ? Math.floor(window.innerHeight * 0.78) : (window.innerHeight - margem * 2);
   const top = mobile ? undefined : Math.max(margem, Math.min(window.innerHeight - maxH - margem, rect.top - 20));
 
-  const preview = url === null ? '' : (url || '');
+  const srcAtualSeleccao = (seleccao as { srcAtual?: string | null }).srcAtual;
+  const preview = url === null ? null : (url || srcAtualSeleccao || null);
 
   return (
     <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-label="Editar imagem">
@@ -452,18 +571,19 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100">
+        <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y" style={{ WebkitOverflowScrolling: 'touch' }}>
+          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
             {preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="Imagem actual" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-amber-100 via-stone-100 to-rose-100 text-black/45">
                 <ImagePlus className="h-7 w-7 text-black/25" />
-                <span className="text-sm font-medium">Sem imagem</span>
+                <span className="text-sm font-medium">{url === null ? 'Imagem removida. Clica para escolher outra.' : 'Sem imagem. Clica para escolher.'}</span>
               </div>
             )}
-          </div>
+          </button>
+          <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarFicheiro(f); e.target.value = ''; }} />
 
           {eHero && (
             <div className="space-y-2 rounded-sm bg-amber-50 px-3 py-2">
@@ -499,10 +619,9 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
           )}
 
           <div className="flex flex-wrap gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
+            <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
               <Upload className="h-3.5 w-3.5" /> Trocar imagem
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarFicheiro(f); e.target.value = ''; }} />
-            </label>
+            </button>
             <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5"><Trash2 className="h-3.5 w-3.5" /> Apagar imagem</button>
           </div>
 

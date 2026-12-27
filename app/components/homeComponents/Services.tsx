@@ -55,12 +55,19 @@ export default function Services() {
                   type="button"
                   data-editor-allow="true"
                   aria-label={`Editar imagem de ${p.label}`}
-                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarImagemRegisto('projetos', p.slug, 'imagem', `Projecto › ${p.label}`, e.currentTarget as HTMLElement); }}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarImagemRegisto('projetos', p.slug, 'imagem', `Projecto › ${p.label}`, e.currentTarget as HTMLElement, baseProjects.find((bp)=>bp.slug===p.slug)?.image ?? p.image ?? null); }}
                   className="absolute inset-0 z-20 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
                   title="Editar imagem"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3">
-                  <p className="text-xs font-semibold text-white">{p.label}</p>
+                <div className="absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/70 to-transparent p-3">
+                  <p className="text-xs font-semibold text-white">{editor?.obterCampoRegisto('projetos', p.slug, 'titulo') ?? p.label}</p>
+                  <p className="text-[10px] text-white/75">{editor?.obterCampoRegisto('projetos', p.slug, 'categoria') ?? (baseProjects.find((bp)=>bp.slug===p.slug)?.category ?? '')}</p>
+                  <button
+                    type="button"
+                    data-editor-allow="true"
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionarTextoRegisto('projetos', p.slug, `Projecto › ${p.label}`, e.currentTarget as HTMLElement, { titulo: editor?.obterCampoRegisto('projetos', p.slug, 'titulo') ?? p.label, categoria: editor?.obterCampoRegisto('projetos', p.slug, 'categoria') ?? (baseProjects.find((bp)=>bp.slug===p.slug)?.category ?? '') }); }}
+                    className="mt-2 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-black hover:bg-white"
+                  >Editar texto</button>
                 </div>
               </div>
             ))}
