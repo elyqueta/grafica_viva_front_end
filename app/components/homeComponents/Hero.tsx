@@ -103,7 +103,7 @@ export default function Hero() {
                 e.stopPropagation();
                 editor?.seleccionar('home.hero.video', 'imagem', e.currentTarget as HTMLElement, videoUrlOverride === null ? null : (videoUrlOverride || HERO_VIDEO));
               }}
-              className="absolute right-4 top-24 z-40 rounded-full border border-white/25 bg-black/35 px-3 py-2 text-xs font-semibold text-white backdrop-blur hover:bg-black/50"
+              className="absolute right-4 top-28 z-40 cursor-pointer rounded-full border border-white/25 bg-black/45 px-3 py-2 text-xs font-semibold text-white backdrop-blur hover:bg-black/60 sm:top-32 lg:right-6 lg:top-36"
             >
               Editar vídeo de fundo
             </button>
