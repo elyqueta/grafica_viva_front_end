@@ -44,13 +44,13 @@ export function ModalAcao({
   // uma transição de página aplica transform/filter a um ancestor.
   return createPortal(
     <div
-      className="t-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4"
+      className="t-modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center sm:px-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-acao-titulo"
       onClick={(e) => { if (e.target === e.currentTarget) onFechar(); }}
     >
-      <div className={`t-resize t-modal-card max-h-[90vh] w-full overflow-y-auto rounded-sm border border-black/10 bg-white p-6 shadow-xl ${largo ? 'max-w-3xl' : 'max-w-md'}`}>
+      <div className={`t-resize t-modal-card max-h-[92vh] w-full overflow-y-auto rounded-t-2xl border border-black/10 bg-white p-5 shadow-xl sm:max-h-[90vh] sm:rounded-sm sm:p-6 ${largo ? 'sm:max-w-3xl' : 'sm:max-w-md'}`}>
         <div>
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-rose-600/10 text-rose-600">
