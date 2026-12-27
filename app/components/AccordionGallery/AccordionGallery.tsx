@@ -32,6 +32,7 @@ type AccordionGalleryProps = {
   showLabels?: boolean;
   grayscale?: boolean;
   className?: string;
+  onItemClick?: (index: number, item: AccordionGalleryItem) => void;
 };
 
 const DEFAULT_ITEMS: AccordionGalleryItem[] = [
@@ -62,6 +63,7 @@ export default function AccordionGallery({
   showLabels = true,
   grayscale = true,
   className = '',
+  onItemClick,
 }: AccordionGalleryProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<(HTMLElement | null)[]>([]);
@@ -180,6 +182,11 @@ export default function AccordionGallery({
     if (i !== active) {
       e.preventDefault();
       setActive(i);
+      return;
+    }
+    if (onItemClick) {
+      e.preventDefault();
+      onItemClick(i, items[i]);
     }
   };
 
@@ -217,7 +224,7 @@ export default function AccordionGallery({
             ref={(el: HTMLElement | null) => {
               panelRefs.current[i] = el;
             }}
-            className={`ag-panel${isActive ? ' ag-panel--active' : ''}`}
+            className={`ag-panel cursor-pointer${isActive ? ' ag-panel--active' : ''}`}
             style={{ borderRadius: `${radius}px` }}
             href={item.link || undefined}
             onClick={(e: React.MouseEvent) => handleClick(i, e)}

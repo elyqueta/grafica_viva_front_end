@@ -7,6 +7,7 @@ import Footer from '../../components/Footer';
 import PageShell from '../../components/homeComponents/PageShell';
 import RelatedProjects from '../../components/servicosComponents/RelatedProjects';
 import MediaReveal from '../../components/MediaReveal';
+import GaleriaImagens from '../../components/GaleriaImagens';
 import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
 import { localizeService, type ServiceItem } from '../../data/servicos';
@@ -125,15 +126,11 @@ export default function ProjectDetailClient({ project, service, relatedProjects,
       </section>
 
       <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-7xl">
           <p className="text-xs font-semibold tracking-widest text-black/40">{copy.gallery}</p>
           <h2 className="mt-3 text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.galleryTitle}</h2>
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {p.gallery.map((src) => (
-              <div key={src} className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
-                <Image src={src} alt={`${p.title} — galeria`} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover" />
-              </div>
-            ))}
+          <div className="mt-10">
+            <GaleriaImagens imagens={p.gallery.map((src) => ({ src, alt: `${p.title} — galeria` }))} />
           </div>
         </div>
       </section>
