@@ -57,14 +57,14 @@ export default function EditableText({ id, as = 'span', className = '', children
   const estiloCor = campo?.cor ? { color: campo.cor } : undefined;
 
   if (!editor?.modoEdicao) {
-    return React.createElement(as, { className: `${classeFinal} transition-[font-size,color] duration-300`, style: estiloCor }, texto);
+    return React.createElement(as, { className: `${classeFinal} transition-[font-size,color,line-height,letter-spacing] duration-500 ease-out`, style: estiloCor }, texto);
   }
 
   return React.createElement(
     as,
     {
       ref,
-      className: `${classeFinal} pointer-events-auto cursor-pointer relative outline-none transition-all ${hover ? 'ring-2 ring-dashed ring-rose-600 ring-offset-2 ring-offset-amber-50 bg-rose-600/5' : 'ring-1 ring-dashed ring-black/10 ring-offset-1 ring-offset-transparent'}`,
+      className: `${classeFinal} pointer-events-auto cursor-pointer relative outline-none transition-all duration-500 ease-out ${hover ? 'ring-2 ring-dashed ring-rose-600 ring-offset-2 ring-offset-amber-50 bg-rose-600/5' : 'ring-1 ring-dashed ring-black/10 ring-offset-1 ring-offset-transparent'}`,
       style: estiloCor,
       onMouseEnter: () => setHover(true),
       onMouseLeave: () => setHover(false),
