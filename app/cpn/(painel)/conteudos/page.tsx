@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { AlertCircle, BriefcaseBusiness, CheckCircle2, FileText, FolderKanban, Handshake, Loader2, Pencil, Plus, Trash2, Type } from 'lucide-react';
+import { AlertCircle, BriefcaseBusiness, CheckCircle2, FileText, FolderKanban, Handshake, Loader2, Pencil, Plus, Trash2, Type, X } from 'lucide-react';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
@@ -70,77 +70,107 @@ function validarUrl(v: string) {
   }
 }
 
-function validarSlug(slug: string): string | null {
-  return slugificar(slug) !== slug.trim() ? 'O slug deve usar apenas letras sem acento, números e hífen.' : null;
+type ErroCampo = { campo: string; mensagem: string };
+
+function validarSlug(slug: string): ErroCampo | null {
+  return slugificar(slug) !== slug.trim() ? { campo: 'slug', mensagem: 'O slug deve usar apenas letras sem acento, números e hífen.' } : null;
 }
 
-function validarArtigo(a: Artigo): string | null {
+function validarArtigo(a: Artigo): ErroCampo | null {
   return validarSlug(a.slug)
-    || (!a.titulo.trim() ? 'Indique o título do artigo.' : null)
-    || (!a.resumo.trim() ? 'Indique o resumo do artigo.' : null)
-    || (!a.data.trim() ? 'Indique a data do artigo.' : null)
-    || (!a.categoria.trim() ? 'Indique a categoria do artigo.' : null)
-    || (!a.imagem.trim() || !validarUrl(a.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null)
-    || (a.corpo.filter(Boolean).length === 0 ? 'Escreva pelo menos um parágrafo no corpo.' : null);
+    || (!a.titulo.trim() ? { campo: 'titulo', mensagem: 'Indique o título do artigo.' } : null)
+    || (!a.resumo.trim() ? { campo: 'resumo', mensagem: 'Indique o resumo do artigo.' } : null)
+    || (!a.data.trim() ? { campo: 'data', mensagem: 'Indique a data do artigo.' } : null)
+    || (!a.categoria.trim() ? { campo: 'categoria', mensagem: 'Indique a categoria do artigo.' } : null)
+    || (!a.imagem.trim() || !validarUrl(a.imagem.trim()) ? { campo: 'imagem', mensagem: 'Indique um URL válido para a imagem.' } : null)
+    || (a.corpo.filter(Boolean).length === 0 ? { campo: 'corpo', mensagem: 'Escreva pelo menos um parágrafo no corpo.' } : null);
 }
 
-function validarProjeto(p: Projeto): string | null {
+function validarProjeto(p: Projeto): ErroCampo | null {
   return validarSlug(p.slug)
-    || (!p.cliente.trim() ? 'Indique o cliente do projecto.' : null)
-    || (!p.titulo.trim() ? 'Indique o título do projecto.' : null)
-    || (!p.categoria.trim() ? 'Indique a categoria do projecto.' : null)
-    || (!p.imagem.trim() || !validarUrl(p.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null)
-    || (!p.objectivo.trim() ? 'Indique o objectivo do projecto.' : null)
-    || (p.solucao.filter(Boolean).length === 0 ? 'Descreva pelo menos um ponto da solução.' : null);
+    || (!p.cliente.trim() ? { campo: 'cliente', mensagem: 'Indique o cliente do projecto.' } : null)
+    || (!p.titulo.trim() ? { campo: 'titulo', mensagem: 'Indique o título do projecto.' } : null)
+    || (!p.categoria.trim() ? { campo: 'categoria', mensagem: 'Indique a categoria do projecto.' } : null)
+    || (!p.imagem.trim() || !validarUrl(p.imagem.trim()) ? { campo: 'imagem', mensagem: 'Indique um URL válido para a imagem.' } : null)
+    || (!p.objectivo.trim() ? { campo: 'objectivo', mensagem: 'Indique o objectivo do projecto.' } : null)
+    || (p.solucao.filter(Boolean).length === 0 ? { campo: 'solucao', mensagem: 'Descreva pelo menos um ponto da solução.' } : null);
 }
 
-function validarServico(s: Servico): string | null {
+function validarServico(s: Servico): ErroCampo | null {
   return validarSlug(s.slug)
-    || (!s.numero.trim() ? 'Indique o número do serviço.' : null)
-    || (!s.titulo.trim() ? 'Indique o título do serviço.' : null)
-    || (!s.categoria.trim() ? 'Indique a categoria do serviço.' : null)
-    || (!s.descricao.trim() ? 'Indique a descrição do serviço.' : null)
-    || (s.itens.filter(Boolean).length === 0 ? 'Indique pelo menos um item do serviço.' : null)
-    || (!s.imagem.trim() || !validarUrl(s.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null)
-    || (!s.needTitle.trim() ? 'Indique o título da secção de necessidades.' : null)
-    || (!s.needCategory.trim() ? 'Indique a categoria da secção de necessidades.' : null)
-    || (!s.serviceTitle.trim() ? 'Indique o título da secção de serviço.' : null)
-    || (!s.subtitulo.trim() ? 'Indique o subtítulo do serviço.' : null);
+    || (!s.numero.trim() ? { campo: 'numero', mensagem: 'Indique o número do serviço.' } : null)
+    || (!s.titulo.trim() ? { campo: 'titulo', mensagem: 'Indique o título do serviço.' } : null)
+    || (!s.categoria.trim() ? { campo: 'categoria', mensagem: 'Indique a categoria do serviço.' } : null)
+    || (!s.descricao.trim() ? { campo: 'descricao', mensagem: 'Indique a descrição do serviço.' } : null)
+    || (s.itens.filter(Boolean).length === 0 ? { campo: 'itens', mensagem: 'Indique pelo menos um item do serviço.' } : null)
+    || (!s.imagem.trim() || !validarUrl(s.imagem.trim()) ? { campo: 'imagem', mensagem: 'Indique um URL válido para a imagem.' } : null)
+    || (!s.needTitle.trim() ? { campo: 'needTitle', mensagem: 'Indique o título da secção de necessidades.' } : null)
+    || (!s.needCategory.trim() ? { campo: 'needCategory', mensagem: 'Indique a categoria da secção de necessidades.' } : null)
+    || (!s.serviceTitle.trim() ? { campo: 'serviceTitle', mensagem: 'Indique o título da secção de serviço.' } : null)
+    || (!s.subtitulo.trim() ? { campo: 'subtitulo', mensagem: 'Indique o subtítulo do serviço.' } : null);
 }
 
-function validarParceiro(p: Parceiro): string | null {
+function validarParceiro(p: Parceiro): ErroCampo | null {
   return validarSlug(p.slug)
-    || (!p.nome.trim() ? 'Indique o nome do parceiro.' : null)
-    || (!p.logo.trim() || !validarUrl(p.logo.trim()) ? 'Indique um URL válido para o logótipo.' : null)
-    || (!p.url.trim() || !validarUrl(p.url.trim()) ? 'Indique um URL válido para o site do parceiro.' : null)
-    || (!p.categoria.trim() ? 'Indique a categoria do parceiro.' : null)
-    || (!p.descricao.trim() ? 'Indique a descrição do parceiro.' : null)
-    || (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contactEmail.trim()) ? 'Indique um email de contacto válido.' : null)
-    || (p.contactPhone.trim().length < 5 ? 'Indique o telefone de contacto.' : null);
+    || (!p.nome.trim() ? { campo: 'nome', mensagem: 'Indique o nome do parceiro.' } : null)
+    || (!p.logo.trim() || !validarUrl(p.logo.trim()) ? { campo: 'logo', mensagem: 'Indique um URL válido para o logótipo.' } : null)
+    || (!p.url.trim() || !validarUrl(p.url.trim()) ? { campo: 'url', mensagem: 'Indique um URL válido para o site do parceiro.' } : null)
+    || (!p.categoria.trim() ? { campo: 'categoria', mensagem: 'Indique a categoria do parceiro.' } : null)
+    || (!p.descricao.trim() ? { campo: 'descricao', mensagem: 'Indique a descrição do parceiro.' } : null)
+    || (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.contactEmail.trim()) ? { campo: 'contactEmail', mensagem: 'Indique um email de contacto válido.' } : null)
+    || (p.contactPhone.trim().length < 5 ? { campo: 'contactPhone', mensagem: 'Indique o telefone de contacto.' } : null);
 }
 
-function validarTexto(t: TextoPagina): string | null {
-  return (!/^[a-z0-9]+(?:\.[a-zA-Z0-9_]+)*$/.test(t.chave.trim()) ? 'A chave deve usar letras sem acento, números e pontos.' : null)
-    || (!t.pagina.trim() ? 'Indique a página.' : null)
-    || (!t.titulo.trim() ? 'Indique um rótulo para o texto.' : null)
-    || (!t.texto?.trim() && !t.textoEn?.trim() ? 'Escreva o texto em português ou em inglês.' : null)
-    || (t.imagem?.trim() && !validarUrl(t.imagem.trim()) ? 'Indique um URL válido para a imagem.' : null);
+function validarTexto(t: TextoPagina): ErroCampo | null {
+  return (!/^[a-z0-9]+(?:\.[a-zA-Z0-9_]+)*$/.test(t.chave.trim()) ? { campo: 'chave', mensagem: 'A chave deve usar letras sem acento, números e pontos.' } : null)
+    || (!t.pagina.trim() ? { campo: 'pagina', mensagem: 'Indique a página.' } : null)
+    || (!t.titulo.trim() ? { campo: 'titulo', mensagem: 'Indique um rótulo para o texto.' } : null)
+    || (!t.texto?.trim() && !t.textoEn?.trim() ? { campo: 'texto', mensagem: 'Escreva o texto em português ou em inglês.' } : null)
+    || (t.imagem?.trim() && !validarUrl(t.imagem.trim()) ? { campo: 'imagem', mensagem: 'Indique um URL válido para a imagem.' } : null);
 }
 
-function PrevisaoImagem({ url, alt }: { url: string; alt: string }) {
+function PrevisaoImagem({ url, alt, aoRemover }: { url: string; alt: string; aoRemover?: () => void }) {
   if (!url.trim() || !validarUrl(url.trim())) return null;
   return (
     <div className="relative mt-2 h-28 w-full overflow-hidden rounded-sm border border-black/10 bg-amber-50">
       <Image src={url.trim()} alt={alt} fill sizes="(max-width: 640px) 100vw, 480px" unoptimized className="object-cover" />
+      {aoRemover && (
+        <button type="button" onClick={aoRemover} className="absolute left-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black" aria-label="Remover imagem" title="Remover imagem">
+          <X className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }
 
-function Campo({ label, obrigatorio, filhos }: { label: string; obrigatorio?: boolean; filhos: React.ReactNode }) {
-  return <label className="block"><span className="text-xs font-semibold text-black/55">{label}{obrigatorio ? ' *' : ''}</span><div className="mt-1">{filhos}</div></label>;
+function GaleriaEditor({ urls, onChange, aoPedirRemocao }: { urls: string[]; onChange: (v: string[]) => void; aoPedirRemocao: (idx: number) => void }) {
+  const lista = urls.filter(Boolean);
+  if (lista.length === 0) return null;
+  return (
+    <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
+      {lista.map((url, idx) => (
+        <div key={`${url}-${idx}`} className="relative aspect-square overflow-hidden rounded-sm border border-black/10 bg-amber-50">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={`Imagem ${idx + 1}`} className="h-full w-full object-cover" />
+          <button type="button" onClick={() => aoPedirRemocao(idx)} className="absolute left-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black" aria-label={`Remover imagem ${idx + 1}`} title="Remover imagem">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Campo({ label, obrigatorio, filhos, nome, erro }: { label: string; obrigatorio?: boolean; filhos: React.ReactNode; nome?: string; erro?: string | null }) {
+  const invalido = !!erro && !!nome && erro === nome;
+  return <label className="block" data-field={nome}>
+    <span className="text-xs font-semibold text-black/55">{label}{obrigatorio ? ' *' : ''}</span>
+    <div className={`mt-1 ${invalido ? 'rounded-sm ring-2 ring-rose-400 animate-[shake_.28s_ease-in-out_0s_2]' : ''}`}>{filhos}</div>
+  </label>;
 }
 
 const inputCls = 'w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600';
+const inputErroCls = 'w-full rounded-sm border border-rose-400 bg-rose-50/40 px-3 py-2.5 outline-none focus:border-rose-600';
 
 export default function ConteudosPage() {
   const { fetchProtegido } = usePainelAuth();
@@ -158,13 +188,16 @@ export default function ConteudosPage() {
   const [toast, setToast] = useState<{ variante: 'sucesso' | 'erro' | 'aviso' | 'info'; titulo: string; mensagem: string } | null>(null);
   const [aGuardar, setAGuardar] = useState(false);
   const [erroFormulario, setErroFormulario] = useState<string | null>(null);
+  const [campoInvalido, setCampoInvalido] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState<Confirmar | null>(null);
   const [aApagar, setAApagar] = useState(false);
+  const [confirmarImagem, setConfirmarImagem] = useState<{ tipo: 'principal' | 'galeria'; tab: 'artigos' | 'projetos' | 'servicos' | 'textos'; indice?: number } | null>(null);
   const [editarArtigo, setEditarArtigo] = useState<Artigo | null>(null);
   const [editarProjeto, setEditarProjeto] = useState<Projeto | null>(null);
   const [editarServico, setEditarServico] = useState<Servico | null>(null);
   const [editarParceiro, setEditarParceiro] = useState<Parceiro | null>(null);
   const [editarTexto, setEditarTexto] = useState<TextoPagina | null>(null);
+  const [snapshotEdicao, setSnapshotEdicao] = useState<string>('');
 
   async function carregar() {
     setLoading(true); setErro(null);
@@ -227,9 +260,27 @@ export default function ConteudosPage() {
     const actual = mapa[tipo];
     const valor = actual.estado as { id: string } | null;
     if (!valor) return;
-    const invalido = (actual.validar as (v: unknown) => string | null)(valor);
-    if (invalido) { setErroFormulario(invalido); setToast({ variante: 'erro', titulo: 'Verifique os dados', mensagem: invalido }); return; }
+    const invalido = (actual.validar as (v: unknown) => ErroCampo | null)(valor);
+    if (invalido) {
+      setErroFormulario(invalido.mensagem);
+      setCampoInvalido(invalido.campo);
+      setToast({ variante: 'erro', titulo: 'Verifique os dados', mensagem: invalido.mensagem });
+      window.setTimeout(() => {
+        const el = document.querySelector(`[data-field="${invalido.campo}"]`) as HTMLElement | null;
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const input = el.querySelector('input, textarea, select') as HTMLElement | null;
+          input?.focus?.();
+          el.classList.remove('animate-[shake_.28s_ease-in-out_0s_2]');
+          // force reflow
+          void el.offsetWidth;
+          el.classList.add('animate-[shake_.28s_ease-in-out_0s_2]');
+        }
+      }, 50);
+      return;
+    }
     setErroFormulario(null);
+    setCampoInvalido(null);
     setAGuardar(true);
     try {
       const novo = !valor.id;
@@ -361,6 +412,29 @@ export default function ConteudosPage() {
         </ModalAcao>
       )}
 
+      {confirmarImagem && (
+        <ModalAcao titulo="Remover imagem" descricao="Confirme antes de remover." icone={<Trash2 className="h-5 w-5" aria-hidden="true" />} onFechar={() => setConfirmarImagem(null)}>
+          <p className="text-sm text-black/70">{confirmarImagem.tipo === 'principal' ? 'Deseja remover a imagem principal? Poderá escolher outra depois.' : 'Deseja remover esta imagem da galeria?'}</p>
+          <div className="mt-6 flex justify-end gap-3">
+            <button type="button" onClick={() => setConfirmarImagem(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
+            <button type="button" onClick={() => {
+              const c = confirmarImagem;
+              if (!c) return;
+              if (c.tipo === 'principal') {
+                if (c.tab === 'artigos') setEditarArtigo((v) => v ? { ...v, imagem: '' } : v);
+                if (c.tab === 'projetos') setEditarProjeto((v) => v ? { ...v, imagem: '' } : v);
+                if (c.tab === 'servicos') setEditarServico((v) => v ? { ...v, imagem: '' } : v);
+                if (c.tab === 'textos') setEditarTexto((v) => v ? { ...v, imagem: '' } : v);
+              } else {
+                if (c.tab === 'artigos') setEditarArtigo((v) => v ? { ...v, galeria: v.galeria.filter((_, i) => i !== c.indice) } : v);
+                if (c.tab === 'projetos') setEditarProjeto((v) => v ? { ...v, galeria: v.galeria.filter((_, i) => i !== c.indice) } : v);
+              }
+              setConfirmarImagem(null);
+            }} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Remover</button>
+          </div>
+        </ModalAcao>
+      )}
+
       <div className="mt-6">
         <RevelacaoPainel pronto={!loading} variante="tabela">
           {erro ? (
@@ -446,30 +520,30 @@ export default function ConteudosPage() {
       {editarArtigo && (
         <ModalAcao titulo={editarArtigo.id ? 'Editar artigo' : 'Novo artigo'} descricao="Preencha os campos do artigo." icone={<FileText className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarArtigo(null)} largo>
           <div className="grid gap-4 text-sm">
-            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
-            <Campo label="Título" obrigatorio filhos={<input value={editarArtigo.titulo} onChange={(e) => setEditarArtigo({ ...editarArtigo, titulo: e.target.value, slug: editarArtigo.id ? editarArtigo.slug : slugificar(e.target.value) })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="titulo" label="Título" obrigatorio filhos={<input value={editarArtigo.titulo} onChange={(e) => setEditarArtigo({ ...editarArtigo, titulo: e.target.value, slug: editarArtigo.id ? editarArtigo.slug : slugificar(e.target.value) })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarArtigo.slug} readOnly placeholder="titulo-do-artigo" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarArtigo.id && <button type="button" onClick={() => setEditarArtigo({ ...editarArtigo, slug: slugificar(editarArtigo.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
-              <Campo label="Data" obrigatorio filhos={<input type="date" value={dataParaCalendario(editarArtigo.data)} onChange={(e) => { if (!e.target.value) return; setEditarArtigo({ ...editarArtigo, data: e.target.value, dataEn: dataCurta(e.target.value, 'en') }); }} className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="slug" label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarArtigo.slug} readOnly placeholder="titulo-do-artigo" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarArtigo.id && <button type="button" onClick={() => setEditarArtigo({ ...editarArtigo, slug: slugificar(editarArtigo.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+              <Campo erro={campoInvalido} nome="data" label="Data" obrigatorio filhos={<input type="date" value={dataParaCalendario(editarArtigo.data)} onChange={(e) => { if (!e.target.value) return; setEditarArtigo({ ...editarArtigo, data: e.target.value, dataEn: dataCurta(e.target.value, 'en') }); }} className={inputCls} />} />
             </div>
-            <Campo label="Título (EN)" filhos={<input value={editarArtigo.tituloEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, tituloEn: e.target.value })} className={inputCls} />} />
-            <Campo label="Resumo" obrigatorio filhos={<textarea value={editarArtigo.resumo} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumo: e.target.value })} rows={2} className={inputCls} />} />
-            <Campo label="Resumo (EN)" filhos={<textarea value={editarArtigo.resumoEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumoEn: e.target.value })} rows={2} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Título (EN)" filhos={<input value={editarArtigo.tituloEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, tituloEn: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="resumo" label="Resumo" obrigatorio filhos={<textarea value={editarArtigo.resumo} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumo: e.target.value })} rows={2} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Resumo (EN)" filhos={<textarea value={editarArtigo.resumoEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, resumoEn: e.target.value })} rows={2} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Categoria" obrigatorio filhos={<input value={editarArtigo.categoria} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoria: e.target.value })} className={inputCls} />} />
-              <Campo label="Categoria (EN)" filhos={<input value={editarArtigo.categoriaEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoriaEn: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="categoria" label="Categoria" obrigatorio filhos={<input value={editarArtigo.categoria} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoria: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Categoria (EN)" filhos={<input value={editarArtigo.categoriaEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <Campo label="Imagem principal (URL)" obrigatorio filhos={<input value={editarArtigo.imagem} onChange={(e) => setEditarArtigo({ ...editarArtigo, imagem: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="imagem" label="Imagem principal (URL)" obrigatorio filhos={<input value={editarArtigo.imagem} onChange={(e) => setEditarArtigo({ ...editarArtigo, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarArtigo((a) => a ? { ...a, imagem: urls[0] } : a)} />
-            <PrevisaoImagem url={editarArtigo.imagem} alt="Pré-visualização da imagem do artigo" />
-            <Campo label="Corpo (um parágrafo por linha)" obrigatorio filhos={<textarea value={texto(editarArtigo.corpo)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpo: linhas(e.target.value) })} rows={5} className={inputCls} />} />
-            <Campo label="Corpo (EN, um parágrafo por linha)" filhos={<textarea value={texto(editarArtigo.corpoEn)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
-            <Campo label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarArtigo.galeria)} onChange={(e) => setEditarArtigo({ ...editarArtigo, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
+            <PrevisaoImagem url={editarArtigo.imagem} alt="Pré-visualização da imagem do artigo" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'artigos' })} />
+            <Campo erro={campoInvalido} nome="corpo" label="Corpo (um parágrafo por linha)" obrigatorio filhos={<textarea value={texto(editarArtigo.corpo)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpo: linhas(e.target.value) })} rows={5} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Corpo (EN, um parágrafo por linha)" filhos={<textarea value={texto(editarArtigo.corpoEn)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarArtigo.galeria)} onChange={(e) => setEditarArtigo({ ...editarArtigo, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
             <UploadImagens rotulo="Adicionar imagens à galeria" aoConcluir={(urls) => setEditarArtigo((a) => a ? { ...a, galeria: [...a.galeria.filter(Boolean), ...urls] } : a)} />
+            <GaleriaEditor urls={editarArtigo.galeria} onChange={(v) => setEditarArtigo({ ...editarArtigo, galeria: v })} aoPedirRemocao={(indice) => setConfirmarImagem({ tipo: 'galeria', tab: 'artigos', indice })} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarArtigo.publicado} onChange={(e) => setEditarArtigo({ ...editarArtigo, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarArtigo(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('artigos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('artigos')} disabled={aGuardar || JSON.stringify(editarArtigo) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -478,31 +552,31 @@ export default function ConteudosPage() {
       {editarProjeto && (
         <ModalAcao titulo={editarProjeto.id ? 'Editar projecto' : 'Novo projecto'} descricao="Preencha os campos do projecto." icone={<FolderKanban className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarProjeto(null)} largo>
           <div className="grid gap-4 text-sm">
-            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
-            <Campo label="Cliente" obrigatorio filhos={<input value={editarProjeto.cliente} onChange={(e) => setEditarProjeto({ ...editarProjeto, cliente: e.target.value })} className={inputCls} />} />
-            <Campo label="Título" obrigatorio filhos={<input value={editarProjeto.titulo} onChange={(e) => setEditarProjeto({ ...editarProjeto, titulo: e.target.value, slug: editarProjeto.id || editarProjeto.slug ? editarProjeto.slug : slugificar(e.target.value) })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="cliente" label="Cliente" obrigatorio filhos={<input value={editarProjeto.cliente} onChange={(e) => setEditarProjeto({ ...editarProjeto, cliente: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="titulo" label="Título" obrigatorio filhos={<input value={editarProjeto.titulo} onChange={(e) => setEditarProjeto({ ...editarProjeto, titulo: e.target.value, slug: editarProjeto.id || editarProjeto.slug ? editarProjeto.slug : slugificar(e.target.value) })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarProjeto.slug} readOnly placeholder="titulo-do-projecto" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarProjeto.id && <button type="button" onClick={() => setEditarProjeto({ ...editarProjeto, slug: slugificar(editarProjeto.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
-              <Campo label="Serviço" filhos={<select value={editarProjeto.servicoId ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, servicoId: e.target.value })} className={inputCls}><option value="">Sem serviço associado</option>{servicos.map((s) => <option key={s.id} value={s.slug}>{s.titulo}</option>)}</select>} />
+              <Campo erro={campoInvalido} nome="slug" label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarProjeto.slug} readOnly placeholder="titulo-do-projecto" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarProjeto.id && <button type="button" onClick={() => setEditarProjeto({ ...editarProjeto, slug: slugificar(editarProjeto.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+              <Campo erro={campoInvalido} label="Serviço" filhos={<select value={editarProjeto.servicoId ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, servicoId: e.target.value })} className={inputCls}><option value="">Sem serviço associado</option>{servicos.map((s) => <option key={s.id} value={s.slug}>{s.titulo}</option>)}</select>} />
             </div>
-            <Campo label="Título (EN)" filhos={<input value={editarProjeto.tituloEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, tituloEn: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Título (EN)" filhos={<input value={editarProjeto.tituloEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, tituloEn: e.target.value })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Categoria" obrigatorio filhos={<input value={editarProjeto.categoria} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoria: e.target.value })} className={inputCls} />} />
-              <Campo label="Categoria (EN)" filhos={<input value={editarProjeto.categoriaEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoriaEn: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="categoria" label="Categoria" obrigatorio filhos={<input value={editarProjeto.categoria} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoria: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Categoria (EN)" filhos={<input value={editarProjeto.categoriaEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <Campo label="Imagem principal (URL)" obrigatorio filhos={<input value={editarProjeto.imagem} onChange={(e) => setEditarProjeto({ ...editarProjeto, imagem: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="imagem" label="Imagem principal (URL)" obrigatorio filhos={<input value={editarProjeto.imagem} onChange={(e) => setEditarProjeto({ ...editarProjeto, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarProjeto((p) => p ? { ...p, imagem: urls[0] } : p)} />
-            <PrevisaoImagem url={editarProjeto.imagem} alt="Pré-visualização da imagem do projecto" />
-            <Campo label="Objectivo" obrigatorio filhos={<textarea value={editarProjeto.objectivo} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivo: e.target.value })} rows={3} className={inputCls} />} />
-            <Campo label="Objectivo (EN)" filhos={<textarea value={editarProjeto.objectivoEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivoEn: e.target.value })} rows={3} className={inputCls} />} />
-            <Campo label="Solução (um ponto por linha)" obrigatorio filhos={<textarea value={texto(editarProjeto.solucao)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucao: linhas(e.target.value) })} rows={4} className={inputCls} />} />
-            <Campo label="Solução (EN, um ponto por linha)" filhos={<textarea value={texto(editarProjeto.solucaoEn)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucaoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
-            <Campo label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarProjeto.galeria)} onChange={(e) => setEditarProjeto({ ...editarProjeto, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
+            <PrevisaoImagem url={editarProjeto.imagem} alt="Pré-visualização da imagem do projecto" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'projetos' })} />
+            <Campo erro={campoInvalido} nome="objectivo" label="Objectivo" obrigatorio filhos={<textarea value={editarProjeto.objectivo} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivo: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Objectivo (EN)" filhos={<textarea value={editarProjeto.objectivoEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivoEn: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="solucao" label="Solução (um ponto por linha)" obrigatorio filhos={<textarea value={texto(editarProjeto.solucao)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucao: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Solução (EN, um ponto por linha)" filhos={<textarea value={texto(editarProjeto.solucaoEn)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucaoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarProjeto.galeria)} onChange={(e) => setEditarProjeto({ ...editarProjeto, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
             <UploadImagens rotulo="Adicionar imagens à galeria" aoConcluir={(urls) => setEditarProjeto((p) => p ? { ...p, galeria: [...p.galeria.filter(Boolean), ...urls] } : p)} />
+            <GaleriaEditor urls={editarProjeto.galeria} onChange={(v) => setEditarProjeto({ ...editarProjeto, galeria: v })} aoPedirRemocao={(indice) => setConfirmarImagem({ tipo: 'galeria', tab: 'projetos', indice })} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarProjeto.publicado} onChange={(e) => setEditarProjeto({ ...editarProjeto, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarProjeto(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('projetos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('projetos')} disabled={aGuardar || JSON.stringify(editarProjeto) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -511,38 +585,37 @@ export default function ConteudosPage() {
       {editarServico && (
         <ModalAcao titulo={editarServico.id ? 'Editar serviço' : 'Novo serviço'} descricao="Preencha os campos do serviço." icone={<BriefcaseBusiness className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarServico(null)} largo>
           <div className="grid gap-4 text-sm">
-            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Número" obrigatorio filhos={<input value={editarServico.numero} onChange={(e) => setEditarServico({ ...editarServico, numero: e.target.value })} placeholder="01" className={inputCls} />} />
-              <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarServico.slug} readOnly placeholder="nome-do-servico" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarServico.id && <button type="button" onClick={() => setEditarServico({ ...editarServico, slug: slugificar(editarServico.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+              <Campo erro={campoInvalido} nome="numero" label="Número" obrigatorio filhos={<input value={editarServico.numero} onChange={(e) => setEditarServico({ ...editarServico, numero: e.target.value })} placeholder="01" className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="slug" label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarServico.slug} readOnly placeholder="nome-do-servico" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarServico.id && <button type="button" onClick={() => setEditarServico({ ...editarServico, slug: slugificar(editarServico.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
             </div>
-            <Campo label="Título" obrigatorio filhos={<input value={editarServico.titulo} onChange={(e) => setEditarServico({ ...editarServico, titulo: e.target.value, slug: editarServico.id || editarServico.slug ? editarServico.slug : slugificar(e.target.value), href: editarServico.id || editarServico.href ? editarServico.href : `/servicos/${slugificar(e.target.value)}` })} className={inputCls} />} />
-            <Campo label="Título (EN)" filhos={<input value={editarServico.tituloEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, tituloEn: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="titulo" label="Título" obrigatorio filhos={<input value={editarServico.titulo} onChange={(e) => setEditarServico({ ...editarServico, titulo: e.target.value, slug: editarServico.id || editarServico.slug ? editarServico.slug : slugificar(e.target.value), href: editarServico.id || editarServico.href ? editarServico.href : `/servicos/${slugificar(e.target.value)}` })} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Título (EN)" filhos={<input value={editarServico.tituloEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, tituloEn: e.target.value })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Categoria" obrigatorio filhos={<input value={editarServico.categoria} onChange={(e) => setEditarServico({ ...editarServico, categoria: e.target.value })} className={inputCls} />} />
-              <Campo label="Categoria (EN)" filhos={<input value={editarServico.categoriaEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, categoriaEn: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="categoria" label="Categoria" obrigatorio filhos={<input value={editarServico.categoria} onChange={(e) => setEditarServico({ ...editarServico, categoria: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Categoria (EN)" filhos={<input value={editarServico.categoriaEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <Campo label="Descrição" obrigatorio filhos={<textarea value={editarServico.descricao} onChange={(e) => setEditarServico({ ...editarServico, descricao: e.target.value })} rows={3} className={inputCls} />} />
-            <Campo label="Descrição (EN)" filhos={<textarea value={editarServico.descricaoEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, descricaoEn: e.target.value })} rows={3} className={inputCls} />} />
-            <Campo label="Itens (um por linha)" obrigatorio filhos={<textarea value={texto(editarServico.itens)} onChange={(e) => setEditarServico({ ...editarServico, itens: linhas(e.target.value) })} rows={4} className={inputCls} />} />
-            <Campo label="Itens (EN, um por linha)" filhos={<textarea value={texto(editarServico.itensEn)} onChange={(e) => setEditarServico({ ...editarServico, itensEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
-            <Campo label="Cor de acento" filhos={<select value={editarServico.acento} onChange={(e) => setEditarServico({ ...editarServico, acento: e.target.value })} className={inputCls}>{acentos.map((c) => <option key={c} value={c}>{c.replace('bg-', '')}</option>)}</select>} />
-            <Campo label="Imagem (URL)" obrigatorio filhos={<input value={editarServico.imagem} onChange={(e) => setEditarServico({ ...editarServico, imagem: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="descricao" label="Descrição" obrigatorio filhos={<textarea value={editarServico.descricao} onChange={(e) => setEditarServico({ ...editarServico, descricao: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Descrição (EN)" filhos={<textarea value={editarServico.descricaoEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, descricaoEn: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="itens" label="Itens (um por linha)" obrigatorio filhos={<textarea value={texto(editarServico.itens)} onChange={(e) => setEditarServico({ ...editarServico, itens: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Itens (EN, um por linha)" filhos={<textarea value={texto(editarServico.itensEn)} onChange={(e) => setEditarServico({ ...editarServico, itensEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Cor de acento" filhos={<select value={editarServico.acento} onChange={(e) => setEditarServico({ ...editarServico, acento: e.target.value })} className={inputCls}>{acentos.map((c) => <option key={c} value={c}>{c.replace('bg-', '')}</option>)}</select>} />
+            <Campo erro={campoInvalido} label="Imagem (URL)" obrigatorio filhos={<input value={editarServico.imagem} onChange={(e) => setEditarServico({ ...editarServico, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem do serviço" aoConcluir={(urls) => setEditarServico((s) => s ? { ...s, imagem: urls[0] } : s)} />
-            <PrevisaoImagem url={editarServico.imagem} alt="Pré-visualização da imagem do serviço" />
+            <PrevisaoImagem url={editarServico.imagem} alt="Pré-visualização da imagem do serviço" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'servicos' })} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Título da necessidade" obrigatorio filhos={<input value={editarServico.needTitle} onChange={(e) => setEditarServico({ ...editarServico, needTitle: e.target.value })} className={inputCls} />} />
-              <Campo label="Título da necessidade (EN)" filhos={<input value={editarServico.needTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needTitleEn: e.target.value })} className={inputCls} />} />
-              <Campo label="Categoria da necessidade" obrigatorio filhos={<input value={editarServico.needCategory} onChange={(e) => setEditarServico({ ...editarServico, needCategory: e.target.value })} className={inputCls} />} />
-              <Campo label="Categoria da necessidade (EN)" filhos={<input value={editarServico.needCategoryEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needCategoryEn: e.target.value })} className={inputCls} />} />
-              <Campo label="Título da secção de serviço" obrigatorio filhos={<input value={editarServico.serviceTitle} onChange={(e) => setEditarServico({ ...editarServico, serviceTitle: e.target.value })} className={inputCls} />} />
-              <Campo label="Título da secção de serviço (EN)" filhos={<input value={editarServico.serviceTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, serviceTitleEn: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Título da necessidade" obrigatorio filhos={<input value={editarServico.needTitle} onChange={(e) => setEditarServico({ ...editarServico, needTitle: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Título da necessidade (EN)" filhos={<input value={editarServico.needTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needTitleEn: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Categoria da necessidade" obrigatorio filhos={<input value={editarServico.needCategory} onChange={(e) => setEditarServico({ ...editarServico, needCategory: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Categoria da necessidade (EN)" filhos={<input value={editarServico.needCategoryEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needCategoryEn: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="serviceTitle" label="Título da secção de serviço" obrigatorio filhos={<input value={editarServico.serviceTitle} onChange={(e) => setEditarServico({ ...editarServico, serviceTitle: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Título da secção de serviço (EN)" filhos={<input value={editarServico.serviceTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, serviceTitleEn: e.target.value })} className={inputCls} />} />
             </div>
-            <Campo label="Subtítulo" obrigatorio filhos={<input value={editarServico.subtitulo} onChange={(e) => setEditarServico({ ...editarServico, subtitulo: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="subtitulo" label="Subtítulo" obrigatorio filhos={<input value={editarServico.subtitulo} onChange={(e) => setEditarServico({ ...editarServico, subtitulo: e.target.value })} className={inputCls} />} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarServico.publicado} onChange={(e) => setEditarServico({ ...editarServico, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarServico(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('servicos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('servicos')} disabled={aGuardar || JSON.stringify(editarServico) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -551,27 +624,26 @@ export default function ConteudosPage() {
       {editarParceiro && (
         <ModalAcao titulo={editarParceiro.id ? 'Editar parceiro' : 'Novo parceiro'} descricao="Preencha os campos do parceiro." icone={<Handshake className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarParceiro(null)} largo>
           <div className="grid gap-4 text-sm">
-            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
-            <Campo label="Nome" obrigatorio filhos={<input value={editarParceiro.nome} onChange={(e) => setEditarParceiro({ ...editarParceiro, nome: e.target.value, slug: editarParceiro.id || editarParceiro.slug ? editarParceiro.slug : slugificar(e.target.value) })} className={inputCls} />} />
-            <Campo label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarParceiro.slug} readOnly placeholder="nome-do-parceiro" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarParceiro.id && <button type="button" onClick={() => setEditarParceiro({ ...editarParceiro, slug: slugificar(editarParceiro.nome) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
+            <Campo erro={campoInvalido} nome="nome" label="Nome" obrigatorio filhos={<input value={editarParceiro.nome} onChange={(e) => setEditarParceiro({ ...editarParceiro, nome: e.target.value, slug: editarParceiro.id || editarParceiro.slug ? editarParceiro.slug : slugificar(e.target.value) })} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarParceiro.slug} readOnly placeholder="nome-do-parceiro" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarParceiro.id && <button type="button" onClick={() => setEditarParceiro({ ...editarParceiro, slug: slugificar(editarParceiro.nome) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Categoria" obrigatorio filhos={<input value={editarParceiro.categoria} onChange={(e) => setEditarParceiro({ ...editarParceiro, categoria: e.target.value })} className={inputCls} />} />
-              <Campo label="Categoria (EN)" filhos={<input value={editarParceiro.categoriaEn ?? ''} onChange={(e) => setEditarParceiro({ ...editarParceiro, categoriaEn: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="categoria" label="Categoria" obrigatorio filhos={<input value={editarParceiro.categoria} onChange={(e) => setEditarParceiro({ ...editarParceiro, categoria: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Categoria (EN)" filhos={<input value={editarParceiro.categoriaEn ?? ''} onChange={(e) => setEditarParceiro({ ...editarParceiro, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <Campo label="Descrição" obrigatorio filhos={<textarea value={editarParceiro.descricao} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricao: e.target.value })} rows={3} className={inputCls} />} />
-            <Campo label="Descrição (EN)" filhos={<textarea value={editarParceiro.descricaoEn ?? ''} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricaoEn: e.target.value })} rows={3} className={inputCls} />} />
-            <Campo label="Logótipo (URL)" obrigatorio filhos={<input value={editarParceiro.logo} onChange={(e) => setEditarParceiro({ ...editarParceiro, logo: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="descricao" label="Descrição" obrigatorio filhos={<textarea value={editarParceiro.descricao} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricao: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Descrição (EN)" filhos={<textarea value={editarParceiro.descricaoEn ?? ''} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricaoEn: e.target.value })} rows={3} className={inputCls} />} />
+            <Campo erro={campoInvalido} nome="logo" label="Logótipo (URL)" obrigatorio filhos={<input value={editarParceiro.logo} onChange={(e) => setEditarParceiro({ ...editarParceiro, logo: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar logótipo" aoConcluir={(urls) => setEditarParceiro((p) => p ? { ...p, logo: urls[0] } : p)} />
             <PrevisaoImagem url={editarParceiro.logo} alt="Pré-visualização do logótipo" />
-            <Campo label="Site do parceiro (URL)" obrigatorio filhos={<input value={editarParceiro.url} onChange={(e) => setEditarParceiro({ ...editarParceiro, url: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Site do parceiro (URL)" obrigatorio filhos={<input value={editarParceiro.url} onChange={(e) => setEditarParceiro({ ...editarParceiro, url: e.target.value })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Email de contacto" obrigatorio filhos={<input type="email" value={editarParceiro.contactEmail} onChange={(e) => setEditarParceiro({ ...editarParceiro, contactEmail: e.target.value })} className={inputCls} />} />
-              <Campo label="Telefone de contacto" obrigatorio filhos={<input value={editarParceiro.contactPhone} onChange={(e) => setEditarParceiro({ ...editarParceiro, contactPhone: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} label="Email de contacto" obrigatorio filhos={<input type="email" value={editarParceiro.contactEmail} onChange={(e) => setEditarParceiro({ ...editarParceiro, contactEmail: e.target.value })} className={inputCls} />} />
+              <Campo erro={campoInvalido} nome="contactPhone" label="Telefone de contacto" obrigatorio filhos={<input value={editarParceiro.contactPhone} onChange={(e) => setEditarParceiro({ ...editarParceiro, contactPhone: e.target.value })} className={inputCls} />} />
             </div>
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarParceiro.publicado} onChange={(e) => setEditarParceiro({ ...editarParceiro, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarParceiro(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('parceiros')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('parceiros')} disabled={aGuardar || JSON.stringify(editarParceiro) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>
@@ -580,28 +652,27 @@ export default function ConteudosPage() {
       {editarTexto && (
         <ModalAcao titulo={editarTexto.id ? 'Editar texto' : 'Novo texto'} descricao="Edite o texto apresentado no site." icone={<Type className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarTexto(null)} largo>
           <div className="grid gap-4 text-sm">
-            {erroFormulario && <EstadoMensagem variante="erro" titulo="Verifique os dados" mensagem={erroFormulario} />}
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Página" obrigatorio filhos={<input value={editarTexto.pagina} onChange={(e) => {
+              <Campo erro={campoInvalido} nome="pagina" label="Página" obrigatorio filhos={<input value={editarTexto.pagina} onChange={(e) => {
                 const pagina = e.target.value;
                 const chave = editarTexto.id ? editarTexto.chave : [slugificar(pagina || 'pagina'), slugificar(editarTexto.titulo || 'texto')].filter(Boolean).join('.');
                 setEditarTexto({ ...editarTexto, pagina, chave });
               }} placeholder="home" className={inputCls} />} />
-              <Campo label="Nome (só para si)" obrigatorio filhos={<input value={editarTexto.titulo} onChange={(e) => {
+              <Campo erro={campoInvalido} label="Nome (só para si)" obrigatorio filhos={<input value={editarTexto.titulo} onChange={(e) => {
                 const titulo = e.target.value;
                 const chave = editarTexto.id ? editarTexto.chave : [slugificar(editarTexto.pagina || 'pagina'), slugificar(titulo || 'texto')].filter(Boolean).join('.');
                 setEditarTexto({ ...editarTexto, titulo, chave });
               }} placeholder="Título do herói" className={inputCls} />} />
             </div>
-            <Campo label="Texto (PT)" obrigatorio filhos={<textarea value={editarTexto.texto ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, texto: e.target.value })} rows={5} className={inputCls} />} />
-            <Campo label="Texto (EN)" filhos={<textarea value={editarTexto.textoEn ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, textoEn: e.target.value })} rows={5} className={inputCls} />} />
-            <Campo label="Imagem (URL, opcional)" filhos={<input value={editarTexto.imagem ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, imagem: e.target.value })} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Texto (PT)" obrigatorio filhos={<textarea value={editarTexto.texto ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, texto: e.target.value })} rows={5} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Texto (EN)" filhos={<textarea value={editarTexto.textoEn ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, textoEn: e.target.value })} rows={5} className={inputCls} />} />
+            <Campo erro={campoInvalido} label="Imagem (URL, opcional)" filhos={<input value={editarTexto.imagem ?? ''} onChange={(e) => setEditarTexto({ ...editarTexto, imagem: e.target.value })} className={inputCls} />} />
             <UploadImagens multiplos={false} rotulo="Enviar imagem (opcional)" aoConcluir={(urls) => setEditarTexto((t) => t ? { ...t, imagem: urls[0] } : t)} />
-            <PrevisaoImagem url={editarTexto.imagem ?? ''} alt="Pré-visualização da imagem do texto" />
+            <PrevisaoImagem url={editarTexto.imagem ?? ''} alt="Pré-visualização da imagem do texto" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'textos' })} />
             <label className="inline-flex items-center gap-2 text-sm text-black/75"><input type="checkbox" checked={editarTexto.publicado} onChange={(e) => setEditarTexto({ ...editarTexto, publicado: e.target.checked })} /> Publicado no site</label>
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarTexto(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
-              <button type="button" onClick={() => void guardar('textos')} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+              <button type="button" onClick={() => void guardar('textos')} disabled={aGuardar || JSON.stringify(editarTexto) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
             </div>
           </div>
         </ModalAcao>

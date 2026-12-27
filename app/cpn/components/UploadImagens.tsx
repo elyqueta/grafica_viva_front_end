@@ -11,6 +11,7 @@ type Item = {
   estado: Estado;
   progresso: number;
   erro?: string;
+  ficheiro: File;
 };
 
 type UploadImagensProps = {
@@ -36,9 +37,13 @@ export function UploadImagens({ aoConcluir, multiplos = true, rotulo = 'Arraste 
     setItens((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
   }
 
-  function enviarUm(ficheiro: File) {
-    const id = `f-${++seq.current}`;
-    setItens((prev) => [...prev.slice(-5), { id, nome: ficheiro.name, estado: 'enviando', progresso: 0 }]);
+  function enviarUm(ficheiro: File, idExistente?: string) {
+    const id = idExistente ?? `f-${++seq.current}`;
+    setItens((prev) => {
+      const existe = prev.some((i) => i.id === id);
+      if (existe) return prev.map((i) => i.id === id ? { ...i, estado: 'enviando', progresso: 0, erro: undefined } : i);
+      return [...prev.slice(-5), { id, nome: ficheiro.name, estado: 'enviando', progresso: 0, ficheiro }];
+    });
 
     const form = new FormData();
     form.set('ficheiro', ficheiro);
@@ -83,8 +88,12 @@ export function UploadImagens({ aoConcluir, multiplos = true, rotulo = 'Arraste 
   function adicionar(lista: FileList | null) {
     if (!lista?.length) return;
     const ficheiros = Array.from(lista);
-    (multiplos ? ficheiros : ficheiros.slice(0, 1)).forEach(enviarUm);
+    (multiplos ? ficheiros : ficheiros.slice(0, 1)).forEach((f) => enviarUm(f));
     if (inputRef.current) inputRef.current.value = '';
+  }
+
+  function tentarNovamente(item: Item) {
+    enviarUm(item.ficheiro, item.id);
   }
 
   return (
@@ -131,17 +140,22 @@ export function UploadImagens({ aoConcluir, multiplos = true, rotulo = 'Arraste 
               data-done={item.estado !== 'enviando' ? '' : undefined}
               data-estado={item.estado}
             >
-              <div className="t-dropzone-row">
-                <FileImage className="h-4 w-4 shrink-0 text-black/45" aria-hidden="true" />
-                <div className="t-dropzone-meta">
+              <div className="t-dropzone-row min-h-[56px] items-start py-2">
+                <FileImage className="mt-0.5 h-4 w-4 shrink-0 text-black/45" aria-hidden="true" />
+                <div className="t-dropzone-meta min-w-0">
                   <div className="t-dropzone-name truncate text-xs font-medium text-black/80">{item.nome}</div>
                   {item.erro ? (
-                    <div className="text-[11px] text-rose-600">{item.erro}</div>
+                    <div className="mt-1 space-y-2">
+                      <div className="whitespace-normal break-words text-[11px] leading-4 text-rose-600">{item.erro}</div>
+                      <button type="button" onClick={() => tentarNovamente(item)} className="inline-flex cursor-pointer rounded-full border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-50">
+                        Tentar novamente
+                      </button>
+                    </div>
                   ) : (
-                    <div className="t-dropzone-bar"><i style={{ scale: `${item.progresso / 100} 1` }} /></div>
+                    <div className="t-dropzone-bar mt-1"><i style={{ scale: `${item.progresso / 100} 1` }} /></div>
                   )}
                 </div>
-                <div className="t-dropzone-status">
+                <div className="t-dropzone-status shrink-0">
                   <span className="t-dropzone-pct">{item.progresso}%</span>
                   <Check className="t-dropzone-check h-4 w-4 text-emerald-600" aria-hidden="true" />
                   <AlertCircle className="t-dropzone-erro h-4 w-4 text-rose-600" aria-hidden="true" />
