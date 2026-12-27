@@ -170,30 +170,7 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
         </div>
       </section>
 
-      <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
-        <div className="mx-auto max-w-3xl flex items-center justify-between gap-4">
-          <div>
-            {prev ? (
-              <Link href={`/blog/${prev.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 transition-colors hover:text-black">
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-                {prev.title}
-              </Link>
-            ) : (
-              <span className="text-sm text-black/30">{copy.prev}</span>
-            )}
-          </div>
-          <div>
-            {next ? (
-              <Link href={`/blog/${next.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-black/70 transition-colors hover:text-black">
-                {next.title}
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
-              </Link>
-            ) : (
-              <span className="text-sm text-black/30">{copy.next}</span>
-            )}
-          </div>
-        </div>
-      </section>
+
     </PageShell>
   );
 }
