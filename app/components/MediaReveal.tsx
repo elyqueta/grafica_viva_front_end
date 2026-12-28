@@ -28,9 +28,19 @@ export default function MediaReveal({
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [tentouUnoptimized, setTentouUnoptimized] = useState(false);
+  const [permitirVideo, setPermitirVideo] = useState(false);
   const ctxRef = useRef<gsap.Context | null>(null);
 
   const posterValido = typeof poster === 'string' && poster.trim().length > 0;
+
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conn = (navigator as any).connection;
+    const saveData = !!conn?.saveData;
+    const slow = ['slow-2g', '2g'].includes(conn?.effectiveType);
+    setPermitirVideo(!(mobile || reduced || saveData || slow));
+  }, []);
 
   useEffect(() => {
     setImageFailed(!posterValido);
@@ -39,7 +49,7 @@ export default function MediaReveal({
   }, [poster, posterValido]);
 
   useEffect(() => {
-    if (!videoSrc || videoFailed) return;
+    if (!videoSrc || videoFailed || !permitirVideo) return;
 
     const video = videoRef.current;
     if (!video) return;
@@ -96,9 +106,9 @@ export default function MediaReveal({
     return () => {
       ctxRef.current?.revert();
     };
-  }, [videoSrc, videoFailed, imageLoaded, imageFailed]);
+  }, [videoSrc, videoFailed, imageLoaded, imageFailed, permitirVideo]);
 
-  const showVideo = !!(videoSrc && !videoFailed);
+  const showVideo = !!(videoSrc && !videoFailed && permitirVideo);
   const showPlaceholder = imageFailed && !showVideo;
 
   return (
@@ -118,6 +128,7 @@ export default function MediaReveal({
               alt=""
               fill
               aria-hidden="true"
+              sizes="100vw"
               className="absolute inset-0 scale-110 object-cover blur-2xl opacity-40"
               unoptimized={tentouUnoptimized}
             />
@@ -128,6 +139,7 @@ export default function MediaReveal({
             alt={alt}
             fill
             priority={priority}
+            sizes="100vw"
             className={`absolute inset-0 ${fit === 'contain' ? 'object-contain' : fit === 'contain-mobile' ? 'object-contain sm:object-cover' : 'object-cover'}`}
             style={{ opacity: imageLoaded ? 1 : 1 }}
             unoptimized={tentouUnoptimized}

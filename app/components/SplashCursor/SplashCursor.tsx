@@ -315,6 +315,9 @@ function SplashCursor({
     window.clearTimeout(releaseRef.current);
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
+    const isMobile = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isMobile || reduced) return undefined;
     const gl = canvas.getContext('webgl2', {
       alpha: true,
       premultipliedAlpha: true,
