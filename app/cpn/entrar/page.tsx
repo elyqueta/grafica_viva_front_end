@@ -54,7 +54,7 @@ export default function EntrarPage() {
 
       <section className="flex items-center justify-center px-6 py-12">
         <div className="fade-up-soft w-full max-w-sm">
-          <Image src="/logo.png" alt="Gráfica Viva" width={96} height={96} priority className="h-24 w-24 object-contain" />
+          <Image src="/logo.png" alt="Gráfica Viva" width={160} height={160} priority className="h-32 w-32 object-contain sm:h-40 sm:w-40" />
           <h1 className="mt-8 text-3xl font-extrabold text-black sm:text-4xl">Bem-vindo de volta</h1>
           <p className="mt-2 text-sm text-black/60">Entre para gerir o seu site.</p>
 

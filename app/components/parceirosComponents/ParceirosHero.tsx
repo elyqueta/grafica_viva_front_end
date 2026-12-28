@@ -6,6 +6,7 @@ import { useI18n } from '../../lib/LanguageContext';
 import { useEditor } from '../editor/ContentProvider';
 import EditableText from '../editor/EditableText';
 import PlaceholderImagem from '../editor/PlaceholderImagem';
+import SplashCursor from '../SplashCursor/SplashCursor';
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const PARCEIROS_HERO_VIDEO = '/videos/parceiros.mp4';
@@ -84,6 +85,7 @@ export default function ParceirosHero() {
           )}
         </div>
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        {!modoEmbutido && <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />}
         <div className={`absolute inset-x-0 bottom-0 z-10 px-6 pb-10 lg:px-10 lg:pb-16 ${modoEdicao ? 'pointer-events-none' : ''}`}>
           <div className="mx-auto max-w-4xl">
             <EditableText

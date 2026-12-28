@@ -13,6 +13,7 @@ import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
 import { localizeService, type ServiceItem } from '../../data/servicos';
 import { localizeProject, type PortfolioCard } from '../../data/portfolio';
+import SplashCursor from '../../components/SplashCursor/SplashCursor';
 
 type Props = {
   project: PortfolioCard | null;
@@ -90,6 +91,7 @@ export default function ProjectDetailClient({ project, service, relatedProjects,
             className="absolute inset-0"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">{copy.projectLabel}</p>

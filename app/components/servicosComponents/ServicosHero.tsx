@@ -10,6 +10,7 @@ import { useEditor } from '../editor/ContentProvider';
 import EditableText from '../editor/EditableText';
 import PlaceholderImagem from '../editor/PlaceholderImagem';
 import { WHATSAPP_LINK, ORCAMENTO_LINK } from '../../lib/constants';
+import SplashCursor from '../SplashCursor/SplashCursor';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -121,6 +122,7 @@ export default function ServicosHero() {
           </>
         )}
         <div className="absolute inset-0 bg-amber-50/80" />
+        {!modoEmbutido && <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />}
       </div>
 
       <div className={`relative z-10 mx-auto max-w-4xl text-center ${modoEdicao ? 'pointer-events-none' : ''}`}>

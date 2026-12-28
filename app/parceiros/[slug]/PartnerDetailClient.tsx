@@ -6,6 +6,7 @@ import Navbar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import PageShell from '../../components/homeComponents/PageShell';
 import MediaReveal from '../../components/MediaReveal';
+import SplashCursor from '../../components/SplashCursor/SplashCursor';
 import PlaceholderImagem from '../../components/editor/PlaceholderImagem';
 import EditableText from '../../components/editor/EditableText';
 import { ContentProvider, useEditor } from '../../components/editor/ContentProvider';
@@ -146,6 +147,7 @@ function PartnerDetailInner({ partner }: { partner: Partner }) {
             )}
           </div>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+          {!modoEmbutido && <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />}
           <div className={`absolute inset-x-0 bottom-0 z-10 px-6 pb-10 lg:px-10 lg:pb-16 ${modoEdicao ? 'pointer-events-none' : ''}`}>
             <div className="mx-auto max-w-4xl">
               <p

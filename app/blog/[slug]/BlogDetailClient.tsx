@@ -12,6 +12,7 @@ import AccordionGallery from '../../components/AccordionGallery/AccordionGallery
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
 import { localizeBlogPost, type BlogPost } from '../../data/blog';
+import SplashCursor from '../../components/SplashCursor/SplashCursor';
 
 type Props = {
   post: BlogPost | null;
@@ -79,6 +80,7 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
         <div className="relative h-[55vh] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
           <MediaReveal poster={p.image} alt={p.title} priority videoSrc="/videos/blog-individual.mp4" className="absolute inset-0" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">[{locale === 'en' ? (p.categoryEn ?? p.category) : p.category}]</p>

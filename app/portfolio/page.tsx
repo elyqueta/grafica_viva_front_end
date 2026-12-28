@@ -13,6 +13,7 @@ import { usePaginacaoScroll } from '../lib/usePaginacaoScroll';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
+import SplashCursor from '../components/SplashCursor/SplashCursor';
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const PORTFOLIO_HERO_VIDEO = '/videos/portfolio.mp4';
@@ -37,6 +38,7 @@ export default function PortfolioPage() {
             className="absolute inset-0"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+          <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />
           <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <p className="text-xs font-semibold tracking-widest text-white/70">
