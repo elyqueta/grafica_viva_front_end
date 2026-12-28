@@ -18,6 +18,7 @@ const PAGINAS = [
   { id: 'home', nome: 'Início', caminho: '/' },
   { id: 'servicos', nome: 'Serviços', caminho: '/servicos' },
   { id: 'portfolio', nome: 'Portfólio', caminho: '/portfolio' },
+  { id: 'manifesto', nome: 'Manifesto', caminho: '/manifesto' },
   { id: 'sobre', nome: 'Sobre', caminho: '/sobre' },
   { id: 'blog', nome: 'Blog', caminho: '/blog' },
   { id: 'parceiros', nome: 'Parceiros', caminho: '/parceiros' },

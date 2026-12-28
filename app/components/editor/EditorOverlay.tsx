@@ -340,8 +340,8 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
                     data-editor-allow="true"
                     value={atual}
                     onChange={(e) => actualizarCampoRegisto(tipo, idRegisto, c, e.target.value)}
-                    rows={c.startsWith('corpo') || c.startsWith('solucao') ? 8 : 3}
-                    className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm text-black outline-none focus:border-rose-400"
+                    rows={c.startsWith('corpo') || c.startsWith('solucao') ? 10 : (c.startsWith('objectivo') || c.includes('descricao') || c.includes('resumo')) ? 6 : 3}
+                    className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm leading-relaxed text-black outline-none focus:border-rose-400"
                   />
                 ) : (
                   <input

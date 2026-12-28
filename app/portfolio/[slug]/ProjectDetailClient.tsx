@@ -119,7 +119,6 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
       objectivoEn: proj.objectiveEn ?? '',
       solucao: (proj.solution ?? []).join('\n\n'),
       solucaoEn: (proj.solutionEn ?? []).join('\n\n'),
-      galeria: JSON.stringify(normalizarGaleria(proj.gallery)),
     });
   }
 

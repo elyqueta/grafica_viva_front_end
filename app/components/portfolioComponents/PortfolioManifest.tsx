@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useI18n } from "../../lib/LanguageContext";
+import EditableText from "../editor/EditableText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,6 +31,7 @@ const MANIFESTO_BRANCO_VIDEO = '/videos/portfolio-manifest.mp4';
 /* ------------------------------------------------------------------ */
 
 type ManifestSectionProps = {
+  id: string;
   label: string;
   text: string;
   more?: string;
@@ -38,6 +40,7 @@ type ManifestSectionProps = {
 };
 
 function ManifestSection({
+  id,
   label,
   text,
   more,
@@ -45,7 +48,7 @@ function ManifestSection({
   children,
 }: ManifestSectionProps) {
   const [expanded, setExpanded] = useState(false);
-  const { locale, texto } = useI18n();
+  const { locale } = useI18n();
 
   return (
     <section
@@ -53,12 +56,12 @@ function ManifestSection({
       className="flex min-h-screen flex-col justify-center gap-20 py-20 lg:py-28"
     >
       <div data-manifest-reveal className="max-w-2xl">
-        <p className="text-sm font-semibold tracking-widest text-black/40">
+        <EditableText id={`pages.manifesto.${id}.label`} as="p" className="text-sm font-semibold tracking-widest text-black/40">
           {label}
-        </p>
-        <p className="mt-4 text-xl leading-relaxed text-black sm:text-2xl">
+        </EditableText>
+        <EditableText id={`pages.manifesto.${id}.text`} as="p" className="mt-4 text-xl leading-relaxed text-black sm:text-2xl">
           {text}
-        </p>
+        </EditableText>
 
         {more && (
           <>
@@ -70,7 +73,7 @@ function ManifestSection({
               }`}
             >
               <div className="overflow-hidden">
-                <p className="text-base text-black/60">{more}</p>
+                <EditableText id={`pages.manifesto.${id}.more`} as="p" className="text-base text-black/60">{more}</EditableText>
               </div>
             </div>
             <button
@@ -634,21 +637,21 @@ export default function PortfolioManifest() {
       {/* intro */}
       <section className="flex min-h-screen w-full flex-col justify-center px-6 pb-20 pt-36 lg:px-10 lg:pt-44">
         <div className="ml-auto max-w-2xl text-right">
-          <p
-            data-manifest-intro
-            className="text-sm font-semibold tracking-widest text-black/40"
-          >
-            {texto('manifesto.intro.label', '[manifesto]')}
-          </p>
-          <p
-            data-manifest-intro
-            className="mt-8 text-2xl leading-relaxed text-black sm:text-3xl lg:text-4xl"
-          >
-            {texto('manifesto.intro.text', 'Não vemos o design como decoração. Tiramos o que é desnecessário de uma peça gráfica, de uma frase, de um dia inteiro de trabalho. O que fica não é menos, é mais claro.')}
-          </p>
-          <p data-manifest-intro className="mt-12 text-sm text-black/40">
-            {texto('manifesto.intro.scroll', 'As ideias começam abaixo, desliza')}
-          </p>
+          <div data-manifest-intro>
+            <EditableText id="pages.manifesto.intro.label" as="p" className="text-sm font-semibold tracking-widest text-black/40">
+              {texto('manifesto.intro.label', '[manifesto]')}
+            </EditableText>
+          </div>
+          <div data-manifest-intro>
+            <EditableText id="pages.manifesto.intro.text" as="p" className="mt-8 text-2xl leading-relaxed text-black sm:text-3xl lg:text-4xl">
+              {texto('manifesto.intro.text', 'Não vemos o design como decoração. Tiramos o que é desnecessário de uma peça gráfica, de uma frase, de um dia inteiro de trabalho. O que fica não é menos, é mais claro.')}
+            </EditableText>
+          </div>
+          <div data-manifest-intro>
+            <EditableText id="pages.manifesto.intro.scroll" as="p" className="mt-12 text-sm text-black/40">
+              {texto('manifesto.intro.scroll', 'As ideias começam abaixo, desliza')}
+            </EditableText>
+          </div>
         </div>
       </section>
 
@@ -687,6 +690,7 @@ export default function PortfolioManifest() {
         {/* secções */}
         <div className="flex-1">
           <ManifestSection
+            id="01"
             sectionRef={(el) => {
               sectionRefs.current[0] = el;
             }}
@@ -698,6 +702,7 @@ export default function PortfolioManifest() {
           </ManifestSection>
 
           <ManifestSection
+            id="02"
             sectionRef={(el) => {
               sectionRefs.current[1] = el;
             }}
@@ -709,6 +714,7 @@ export default function PortfolioManifest() {
           </ManifestSection>
 
           <ManifestSection
+            id="03"
             sectionRef={(el) => {
               sectionRefs.current[2] = el;
             }}
@@ -720,6 +726,7 @@ export default function PortfolioManifest() {
           </ManifestSection>
 
           <ManifestSection
+            id="04"
             sectionRef={(el) => {
               sectionRefs.current[3] = el;
             }}
@@ -731,6 +738,7 @@ export default function PortfolioManifest() {
           </ManifestSection>
 
           <ManifestSection
+            id="05"
             sectionRef={(el) => {
               sectionRefs.current[4] = el;
             }}
@@ -742,6 +750,7 @@ export default function PortfolioManifest() {
           </ManifestSection>
 
           <ManifestSection
+            id="06"
             sectionRef={(el) => {
               sectionRefs.current[5] = el;
             }}
@@ -753,6 +762,7 @@ export default function PortfolioManifest() {
           </ManifestSection>
 
           <ManifestSection
+            id="07"
             sectionRef={(el) => {
               sectionRefs.current[6] = el;
             }}
@@ -764,6 +774,7 @@ export default function PortfolioManifest() {
           </ManifestSection>
 
           <ManifestSection
+            id="08"
             sectionRef={(el) => {
               sectionRefs.current[7] = el;
             }}
