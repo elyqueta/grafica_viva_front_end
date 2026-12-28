@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
-const API_BASE = process.env.API_PROXY_URL || 'http://localhost:3000';
-const SITE_API_KEY = process.env.SITE_API_KEY || '';
+const API_BASE = process.env.API_PROXY_URL || process.env.NEXT_PUBLIC_API_URL || 'https://grafica-viva.onrender.com';
+const SITE_API_KEY = process.env.SITE_API_KEY || process.env.API_SITE_KEY || '';
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
