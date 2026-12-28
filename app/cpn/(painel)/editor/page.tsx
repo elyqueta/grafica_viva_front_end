@@ -376,20 +376,35 @@ export default function EditorPagina() {
             onLoad={() => {
               const win = iframeRef.current?.contentWindow;
               if (!win) return;
-              win.postMessage({ tipo: 'EDITOR_PING' }, window.location.origin);
-              if (limparScrollRef.current) { limparScrollRef.current(); limparScrollRef.current = null; }
-              let lastY = win.scrollY || 0;
-              const onScroll = () => {
-                if (window.innerWidth < 1024) { setBarraVisivel(true); return; }
-                const y = win.scrollY || 0;
-                const delta = y - lastY;
-                if (Math.abs(delta) > 10) {
-                  setBarraVisivel(delta < 0 || y < 40);
-                  lastY = y;
-                }
-              };
-              win.addEventListener('scroll', onScroll, { passive: true });
-              limparScrollRef.current = () => win.removeEventListener('scroll', onScroll);
+              try {
+                win.postMessage({ tipo: 'EDITOR_PING' }, window.location.origin);
+              } catch { /* iframe pode estar a navegar */ }
+              if (limparScrollRef.current) {
+                try { limparScrollRef.current(); } catch { /* ignore */ }
+                limparScrollRef.current = null;
+              }
+              try {
+                // evita acesso cross-origin se o iframe navegou para fora
+                if (win.location.origin !== window.location.origin) return;
+                let lastY = win.scrollY || 0;
+                const onScroll = () => {
+                  try {
+                    if (window.innerWidth < 1024) { setBarraVisivel(true); return; }
+                    const y = win.scrollY || 0;
+                    const delta = y - lastY;
+                    if (Math.abs(delta) > 10) {
+                      setBarraVisivel(delta < 0 || y < 40);
+                      lastY = y;
+                    }
+                  } catch { /* ignore */ }
+                };
+                win.addEventListener('scroll', onScroll, { passive: true });
+                limparScrollRef.current = () => {
+                  try { win.removeEventListener('scroll', onScroll); } catch { /* ignore */ }
+                };
+              } catch {
+                // iframe cross-origin ou indisponível
+              }
             }}
           />
         </div>
