@@ -24,6 +24,7 @@ const PAGINAS = [
 
 type PaginaId = (typeof PAGINAS)[number]['id'];
 type ParceiroOpcao = { slug: string; nome: string };
+type BlogOpcao = { slug: string; titulo: string };
 
 export default function EditorPagina() {
   const { fetchProtegido } = usePainelAuth();
@@ -40,6 +41,8 @@ export default function EditorPagina() {
   const [barraVisivel, setBarraVisivel] = useState(true);
   const [parceirosOpcoes, setParceirosOpcoes] = useState<ParceiroOpcao[]>([]);
   const [parceiroSlug, setParceiroSlug] = useState<string>('');
+  const [blogOpcoes, setBlogOpcoes] = useState<BlogOpcao[]>([]);
+  const [blogSlug, setBlogSlug] = useState<string>('');
   const rascunhoRef = useRef<EditorRascunho | null>(null);
   const versaoRef = useRef(0);
   const paginaRef = useRef<PaginaId>(pagina);
@@ -50,8 +53,16 @@ export default function EditorPagina() {
   const paginaApiRef = useRef<string>('home');
 
   const paginaActual = PAGINAS.find((p) => p.id === pagina) ?? PAGINAS[0];
-  const paginaApi = pagina === 'parceiros' && parceiroSlug ? 'parceiros-detalhe' : pagina;
-  const caminhoActual = pagina === 'parceiros' && parceiroSlug ? `/parceiros/${parceiroSlug}` : paginaActual.caminho;
+  const paginaApi = pagina === 'parceiros' && parceiroSlug
+    ? 'parceiros-detalhe'
+    : pagina === 'blog' && blogSlug
+      ? 'blog-detalhe'
+      : pagina;
+  const caminhoActual = pagina === 'parceiros' && parceiroSlug
+    ? `/parceiros/${parceiroSlug}`
+    : pagina === 'blog' && blogSlug
+      ? `/blog/${blogSlug}`
+      : paginaActual.caminho;
 
   useEffect(() => { paginaRef.current = pagina; }, [pagina]);
   useEffect(() => { paginaApiRef.current = paginaApi; }, [paginaApi]);
@@ -84,6 +95,21 @@ export default function EditorPagina() {
     })();
   }, [pagina, parceirosOpcoes.length, fetchProtegido]);
 
+  useEffect(() => {
+    if (pagina !== 'blog') return;
+    if (blogOpcoes.length > 0) return;
+    void (async () => {
+      try {
+        const res = await fetchProtegido('/api/v1/conteudos/artigos?limite=50');
+        if (!res) return;
+        const json = await lerResposta<{ dados: Array<{ slug: string; titulo: string }> }>(res);
+        setBlogOpcoes((json.dados ?? []).map((p) => ({ slug: p.slug, titulo: p.titulo })));
+      } catch {
+        // silencioso
+      }
+    })();
+  }, [pagina, blogOpcoes.length, fetchProtegido]);
+
   useEffect(() => { rascunhoRef.current = rascunho; }, [rascunho]);
   useEffect(() => { versaoRef.current = versao; }, [versao]);
   useEffect(() => { estadoRef.current = estado; }, [estado]);
@@ -109,12 +135,13 @@ export default function EditorPagina() {
   }
 
   async function mudarPagina(nova: PaginaId) {
-    if (nova === paginaRef.current && !(nova === 'parceiros' && parceiroSlug)) return;
+    if (nova === paginaRef.current && !((nova === 'parceiros' && parceiroSlug) || (nova === 'blog' && blogSlug))) return;
     const ok = await guardarSeNecessarioAntesDeTrocar();
     if (!ok) return;
     paginaRef.current = nova;
     setPagina(nova);
     setParceiroSlug('');
+    setBlogSlug('');
     resetEditorLocal();
   }
 
@@ -123,6 +150,14 @@ export default function EditorPagina() {
     const ok = await guardarSeNecessarioAntesDeTrocar();
     if (!ok) return;
     setParceiroSlug(slug);
+    resetEditorLocal();
+  }
+
+  async function mudarBlogSlug(slug: string) {
+    if (slug === blogSlug) return;
+    const ok = await guardarSeNecessarioAntesDeTrocar();
+    if (!ok) return;
+    setBlogSlug(slug);
     resetEditorLocal();
   }
 
@@ -308,7 +343,7 @@ export default function EditorPagina() {
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <div className="hidden min-w-0 sm:block">
               <p className="truncate text-sm font-semibold text-black">
-                {paginaActual.nome}{pagina === 'parceiros' && parceiroSlug ? <span className="text-black/40"> · Detalhe</span> : null}
+                {paginaActual.nome}{(pagina === 'parceiros' && parceiroSlug) || (pagina === 'blog' && blogSlug) ? <span className="text-black/40"> · Detalhe</span> : null}
                 <span className="hidden text-black/40 sm:inline"> · Editor visual</span>
               </p>
             </div>
@@ -334,6 +369,19 @@ export default function EditorPagina() {
                   <option value="">Listagem</option>
                   {parceirosOpcoes.map((p) => (
                     <option key={p.slug} value={p.slug}>{p.nome}</option>
+                  ))}
+                </select>
+              )}
+              {pagina === 'blog' && (
+                <select
+                  value={blogSlug}
+                  onChange={(e) => void mudarBlogSlug(e.target.value)}
+                  className="max-w-[10rem] rounded-sm border border-black/10 bg-white px-2 py-1.5 text-xs text-black/70 sm:max-w-[14rem]"
+                  aria-label="Escolher artigo"
+                >
+                  <option value="">Listagem</option>
+                  {blogOpcoes.map((p) => (
+                    <option key={p.slug} value={p.slug}>{p.titulo}</option>
                   ))}
                 </select>
               )}

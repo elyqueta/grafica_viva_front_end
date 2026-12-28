@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { fetchArtigo, fetchArtigos } from '../../lib/cms';
+import { fetchArtigo, fetchArtigos, fetchPaginaPublicada } from '../../lib/cms';
 import { criarMetadata } from '../../lib/seo';
 import BlogDetailClient from './BlogDetailClient';
 
 type BlogPostPageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ editar?: string }>;
 };
 
 export const dynamic = 'force-dynamic';
@@ -29,16 +30,17 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   });
 }
 
-export default async function BlogPostPage({ params }: BlogPostPageProps) {
+export default async function BlogPostPage({ params, searchParams }: BlogPostPageProps) {
   const { slug } = await params;
-  const posts = await fetchArtigos();
+  const sp = await searchParams;
+  const [posts, dadosPagina] = await Promise.all([fetchArtigos(), fetchPaginaPublicada('blog-detalhe')]);
   const post = posts.find((item) => item.slug === slug);
   const currentIndex = posts.findIndex((item) => item.slug === slug);
   const previousPost = currentIndex > 0 ? posts[currentIndex - 1] : null;
   const nextPost = currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 
   if (!post) {
-    return <BlogDetailClient post={null} relatedPosts={[]} previousPost={null} nextPost={null} notFound />;
+    return <BlogDetailClient post={null} relatedPosts={[]} previousPost={null} nextPost={null} notFound publicado={dadosPagina?.publicado ?? null} modoEmbutidoInicial={sp?.editar === '1'} />;
   }
 
   const relatedPosts = posts.filter(
@@ -55,6 +57,8 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       relatedPosts={finalRelated}
       previousPost={previousPost}
       nextPost={nextPost}
+      publicado={dadosPagina?.publicado ?? null}
+      modoEmbutidoInicial={sp?.editar === '1'}
     />
   );
 }

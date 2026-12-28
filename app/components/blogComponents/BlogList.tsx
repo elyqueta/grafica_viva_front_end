@@ -32,7 +32,7 @@ export default function BlogList() {
   const carregar = async (c?: string | null, append = false) => {
     if (append) setACarregarMais(true); else setEstado('carregando');
     try {
-      const r = await fetchArtigosPagina({ limite: 6, cursor: c ?? undefined });
+      const r = await fetchArtigosPagina({ limite: 7, cursor: c ?? undefined });
       setBasePosts((prev) => append ? [...prev, ...r.items] : r.items);
       setCursor(r.nextCursor);
       if (!append && r.items.length === 0) setEstado('vazio'); else setEstado('sucesso');
@@ -134,27 +134,40 @@ export default function BlogList() {
           <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
             <div className="mx-auto max-w-7xl">
               {(() => {
+                const videoCampo = editor?.obterImagem('pages.blog.featuredVideo');
+                const videoUrlOverride = videoCampo && 'url' in videoCampo ? (videoCampo.url as string | null | undefined) : undefined;
+                const videoAtivo = modoEmbutido ? undefined : (videoUrlOverride === null ? undefined : (videoUrlOverride || BLOG_HERO_VIDEO));
                 const inner = (
                   <>
                     <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
                       {featuredPost.image ? (
-                        <MediaReveal poster={featuredPost.image} alt={featuredPost.title} priority videoSrc={modoEdicao ? undefined : BLOG_HERO_VIDEO} />
+                        <MediaReveal poster={featuredPost.image} alt={featuredPost.title} priority videoSrc={modoEdicao ? undefined : videoAtivo} />
                       ) : (
                         <div className="absolute inset-0 bg-stone-200"><PlaceholderImagem modoEdicao={modoEdicao} /></div>
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                       {modoEdicao && (
-                        <button
-                          type="button"
-                          data-editor-allow="true"
-                          aria-label={`Editar imagem de ${featuredPost.title}`}
-                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirImagem(featuredPost, e.currentTarget as HTMLElement); }}
-                          className="absolute inset-0 z-20 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
-                          title="Editar imagem"
-                        />
+                        <>
+                          <button
+                            type="button"
+                            data-editor-allow="true"
+                            aria-label={`Editar imagem de ${featuredPost.title}`}
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirImagem(featuredPost, e.currentTarget as HTMLElement); }}
+                            className="absolute inset-0 z-20 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70"
+                            title="Editar imagem do artigo em destaque"
+                          />
+                          <button
+                            type="button"
+                            data-editor-allow="true"
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar('pages.blog.featuredVideo', 'imagem', e.currentTarget as HTMLElement, videoUrlOverride === null ? null : (videoUrlOverride || BLOG_HERO_VIDEO)); }}
+                            className="absolute right-4 top-4 z-40 cursor-pointer rounded-full border border-black/15 bg-white/90 px-3 py-2 text-xs font-semibold text-black shadow-sm hover:bg-white"
+                          >
+                            Editar vídeo de fundo
+                          </button>
+                        </>
                       )}
                     </div>
-                    <div className="absolute inset-x-0 bottom-0 px-6 pb-8 lg:px-10 lg:pb-12">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-6 pb-8 lg:px-10 lg:pb-12">
                       <div className="mx-auto max-w-4xl">
                         <p className="text-xs font-semibold tracking-widest text-white/70">[{featuredPost.category}]</p>
                         <h2 className="mt-3 text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-4xl">{featuredPost.title}</h2>

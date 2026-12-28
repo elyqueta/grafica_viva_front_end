@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
+import { Pencil } from 'lucide-react';
 import ImagemComFallback from '../../components/ImagemComFallback';
 import Navbar from '../../components/NavBar';
 import Footer from '../../components/Footer';
@@ -13,6 +13,10 @@ import { ORCAMENTO_LINK } from '../../lib/constants';
 import { useI18n } from '../../lib/LanguageContext';
 import { localizeBlogPost, type BlogPost } from '../../data/blog';
 import SplashCursor from '../../components/SplashCursor/SplashCursor';
+import { ContentProvider, useEditor } from '../../components/editor/ContentProvider';
+import EditableText from '../../components/editor/EditableText';
+import PlaceholderImagem from '../../components/editor/PlaceholderImagem';
+import type { EditorRascunho } from '../../lib/editor-types';
 
 type Props = {
   post: BlogPost | null;
@@ -20,11 +24,27 @@ type Props = {
   previousPost: BlogPost | null;
   nextPost: BlogPost | null;
   notFound?: boolean;
+  publicado: EditorRascunho | null;
+  modoEmbutidoInicial?: boolean;
 };
 
-export default function BlogDetailClient({ post, relatedPosts, previousPost, nextPost, notFound }: Props) {
+function Conteudo({ post, relatedPosts, previousPost, nextPost, notFound }: Omit<Props, 'publicado' | 'modoEmbutidoInicial'>) {
   const { locale } = useI18n();
-  const p = post ? localizeBlogPost(post, locale) : null;
+  const editor = useEditor();
+  const modoEdicao = editor?.modoEdicao ?? false;
+  const modoEmbutido = editor?.modoEmbutido ?? false;
+
+  const pBase = post ? localizeBlogPost(post, locale) : null;
+  const p = pBase && post ? (() => {
+    const imgOverride = editor?.obterImagemRegisto('artigos', post.slug, 'imagem');
+    const imagem = imgOverride === null ? '' : (imgOverride || pBase.image);
+    const titulo = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'tituloEn' : 'titulo') ?? pBase.title;
+    const resumo = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'resumoEn' : 'resumo') ?? pBase.excerpt;
+    const categoria = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'categoriaEn' : 'categoria') ?? pBase.category;
+    const data = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'dataEn' : 'data') ?? pBase.date;
+    return { ...pBase, title: titulo, excerpt: resumo, category: categoria, date: data, image: imagem };
+  })() : null;
+
   const related = relatedPosts.map((item) => localizeBlogPost(item, locale));
   const prev = previousPost ? localizeBlogPost(previousPost, locale) : null;
   const next = nextPost ? localizeBlogPost(nextPost, locale) : null;
@@ -54,7 +74,25 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
     next: 'Artigo seguinte',
   };
 
-  if (notFound || !p) {
+  function abrirTextoArtigo(el: HTMLElement) {
+    if (!post) return;
+    editor?.seleccionarTextoRegisto('artigos', post.slug, `Artigo › ${post.title}`, el, {
+      titulo: post.title,
+      tituloEn: post.titleEn ?? '',
+      resumo: post.excerpt,
+      resumoEn: post.excerptEn ?? '',
+      categoria: post.category,
+      categoriaEn: post.categoryEn ?? '',
+      data: post.date,
+      dataEn: post.dateEn ?? '',
+    });
+  }
+  function abrirImagemArtigo(el: HTMLElement) {
+    if (!post) return;
+    editor?.seleccionarImagemRegisto('artigos', post.slug, 'imagem', `Artigo › ${post.title}`, el, post.image || null);
+  }
+
+  if (notFound || !p || !post) {
     return (
       <PageShell footer={<Footer />}>
         <Navbar />
@@ -72,20 +110,39 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
     );
   }
 
+  const videoCampo = editor?.obterImagem('pages.blogDetail.heroVideo');
+  const videoUrlOverride = videoCampo && 'url' in videoCampo ? (videoCampo.url as string | null | undefined) : undefined;
+  const videoAtivo = modoEmbutido ? undefined : (videoUrlOverride === null ? undefined : (videoUrlOverride || '/videos/blog-individual.mp4'));
+
   return (
     <PageShell footer={<Footer />}>
       <Navbar />
 
       <section className="relative w-full bg-amber-50">
         <div className="relative h-[55vh] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
-          <MediaReveal poster={p.image} alt={p.title} priority videoSrc="/videos/blog-individual.mp4" className="absolute inset-0" />
+          {p.image ? (
+            <MediaReveal poster={p.image} alt={p.title} priority videoSrc={modoEdicao ? undefined : videoAtivo} className="absolute inset-0" />
+          ) : (
+            <div className="absolute inset-0 bg-stone-200"><PlaceholderImagem modoEdicao={modoEdicao} /></div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-          <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />
-          <div className="absolute inset-x-0 bottom-0 px-6 pb-10 lg:px-10 lg:pb-16">
+          {!modoEmbutido && !modoEdicao && <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />}
+          {modoEdicao && (
+            <>
+              <button type="button" data-editor-allow="true" aria-label={`Editar imagem de ${p.title}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirImagemArtigo(e.currentTarget as HTMLElement); }} className="absolute inset-0 z-20 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70" title="Editar imagem do artigo" />
+              <button type="button" data-editor-allow="true" onClick={(e) => { e.preventDefault(); e.stopPropagation(); editor?.seleccionar('pages.blogDetail.heroVideo', 'imagem', e.currentTarget as HTMLElement, videoUrlOverride === null ? null : (videoUrlOverride || '/videos/blog-individual.mp4')); }} className="absolute right-4 top-28 z-40 cursor-pointer rounded-full border border-black/15 bg-white/90 px-3 py-2 text-xs font-semibold text-black shadow-sm hover:bg-white sm:top-32 lg:right-6 lg:top-36">Editar vídeo de fundo</button>
+            </>
+          )}
+          <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-30 px-6 pb-10 lg:px-10 lg:pb-16`}>
             <div className="mx-auto max-w-4xl">
-              <p className="text-xs font-semibold tracking-widest text-white/70">[{locale === 'en' ? (p.categoryEn ?? p.category) : p.category}]</p>
+              <p className="text-xs font-semibold tracking-widest text-white/70">[{p.category}]</p>
               <h1 className="mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">{p.title}</h1>
               <p className="mt-2 text-base text-white/70 sm:text-lg">{p.date}</p>
+              {modoEdicao && (
+                <button type="button" data-editor-allow="true" onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirTextoArtigo(e.currentTarget as HTMLElement); }} className="pointer-events-auto mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/30 bg-black/30 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/50">
+                  <Pencil className="h-3 w-3" /> Editar texto do artigo
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -99,13 +156,16 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
               <p key={paragraph} className="text-base leading-relaxed text-black/80 sm:text-lg">{paragraph}</p>
             ))}
           </div>
+          {modoEdicao && (
+            <p className="mt-8 text-xs text-black/45">O corpo do artigo (parágrafos) edita-se no painel em Conteúdos &gt; Artigos.</p>
+          )}
         </div>
       </section>
 
       {p.gallery.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
           <div className="mx-auto max-w-7xl">
-            <p className="text-xs font-semibold tracking-widest text-black/40">{copy.gallery}</p>
+            <EditableText id="pages.blogDetail.gallery" as="p" className="text-xs font-semibold tracking-widest text-black/40">{copy.gallery}</EditableText>
             <div className="mt-6">
               <GaleriaImagens imagens={p.gallery.map((src) => ({ src, alt: p.title }))} />
             </div>
@@ -116,8 +176,8 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
       {related.length > 0 && (
         <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
           <div className="mx-auto max-w-7xl">
-            <p className="text-xs font-semibold tracking-widest text-black/40">{copy.related}</p>
-            <h2 className="mt-3 text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.keepReading}</h2>
+            <EditableText id="pages.blogDetail.related" as="p" className="text-xs font-semibold tracking-widest text-black/40">{copy.related}</EditableText>
+            <EditableText id="pages.blogDetail.keepReading" as="h2" className="mt-3 text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.keepReading}</EditableText>
 
             <div className="mt-8 hidden md:block">
               <AccordionGallery
@@ -162,18 +222,24 @@ export default function BlogDetailClient({ post, relatedPosts, previousPost, nex
 
       <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
         <div className="mx-auto max-w-3xl text-center">
-          <h2 className="text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl">{copy.ctaTitle}</h2>
-          <p className="mt-6 text-base text-black/60 sm:text-lg">{copy.ctaSubtitle}</p>
+          <EditableText id="pages.blogDetail.ctaTitle" as="h2" className="text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl">{copy.ctaTitle}</EditableText>
+          <EditableText id="pages.blogDetail.ctaSubtitle" as="p" className="mt-6 text-base text-black/60 sm:text-lg">{copy.ctaSubtitle}</EditableText>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Link href={ORCAMENTO_LINK} className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700">
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
-              {copy.quote}
+              <EditableText id="pages.blogDetail.quote" as="span" tipo="botao">{copy.quote}</EditableText>
             </Link>
           </div>
         </div>
       </section>
-
-
     </PageShell>
+  );
+}
+
+export default function BlogDetailClient(props: Props) {
+  return (
+    <ContentProvider pagina="blog-detalhe" publicado={props.publicado} modoEmbutidoInicial={!!props.modoEmbutidoInicial}>
+      <Conteudo {...props} />
+    </ContentProvider>
   );
 }
