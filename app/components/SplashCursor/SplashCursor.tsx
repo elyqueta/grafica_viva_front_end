@@ -814,7 +814,6 @@ function SplashCursor({
 
     const pointers = new Map();
     const bursts = [];
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const introPointer = { x: 0, y: 0, px: 0, py: 0, ready: false, moved: false, offset: Math.random() };
     let introStart = introRef.current && !reduced ? performance.now() + 150 : -1;
     let raf = 0;
