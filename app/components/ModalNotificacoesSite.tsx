@@ -16,6 +16,7 @@ export default function ModalNotificacoesSite() {
   const [aberto, setAberto] = useState(false);
   const [aActivar, setAActivar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [obrigado, setObrigado] = useState(false);
 
   useEffect(() => {
     try {
@@ -68,6 +69,8 @@ export default function ModalNotificacoesSite() {
 
       localStorage.setItem(STORAGE_KEY, 'granted');
       setAberto(false);
+      setObrigado(true);
+      window.setTimeout(() => setObrigado(false), 3500);
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível activar as notificações.');
     } finally {
@@ -78,6 +81,16 @@ export default function ModalNotificacoesSite() {
   function negar() {
     try { localStorage.setItem(STORAGE_KEY, 'dismissed'); } catch {}
     setAberto(false);
+  }
+
+  if (obrigado) {
+    return (
+      <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[500] flex justify-center px-4">
+        <div className="pointer-events-auto rounded-full bg-black px-5 py-3 text-sm font-medium text-white shadow-2xl">
+          Muito obrigado!
+        </div>
+      </div>
+    );
   }
 
   if (!aberto) return null;
