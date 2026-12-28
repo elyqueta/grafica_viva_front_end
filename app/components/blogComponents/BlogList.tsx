@@ -86,6 +86,8 @@ export default function BlogList() {
       categoriaEn: post._original.categoryEn ?? '',
       data: post._original.date,
       dataEn: post._original.dateEn ?? '',
+      corpo: (post._original.body ?? []).join('\n\n'),
+      corpoEn: (post._original.bodyEn ?? []).join('\n\n'),
     });
   }
 

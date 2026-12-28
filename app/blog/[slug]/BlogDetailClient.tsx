@@ -42,7 +42,11 @@ function Conteudo({ post, relatedPosts, previousPost, nextPost, notFound }: Omit
     const resumo = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'resumoEn' : 'resumo') ?? pBase.excerpt;
     const categoria = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'categoriaEn' : 'categoria') ?? pBase.category;
     const data = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'dataEn' : 'data') ?? pBase.date;
-    return { ...pBase, title: titulo, excerpt: resumo, category: categoria, date: data, image: imagem };
+    const corpoRaw = editor?.obterCampoRegisto('artigos', post.slug, locale === 'en' ? 'corpoEn' : 'corpo');
+    const body = typeof corpoRaw === 'string'
+      ? corpoRaw.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)
+      : pBase.body;
+    return { ...pBase, title: titulo, excerpt: resumo, category: categoria, date: data, image: imagem, body: body.length > 0 ? body : pBase.body };
   })() : null;
 
   const related = relatedPosts.map((item) => localizeBlogPost(item, locale));
@@ -85,6 +89,8 @@ function Conteudo({ post, relatedPosts, previousPost, nextPost, notFound }: Omit
       categoriaEn: post.categoryEn ?? '',
       data: post.date,
       dataEn: post.dateEn ?? '',
+      corpo: (post.body ?? []).join('\n\n'),
+      corpoEn: (post.bodyEn ?? []).join('\n\n'),
     });
   }
   function abrirImagemArtigo(el: HTMLElement) {
@@ -150,15 +156,24 @@ function Conteudo({ post, relatedPosts, previousPost, nextPost, notFound }: Omit
 
       <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-3xl">
-          <p className="text-base leading-relaxed text-black/70 sm:text-lg">{p.excerpt}</p>
+          {modoEdicao ? (
+            <button type="button" data-editor-allow="true" onClick={(e) => abrirTextoArtigo(e.currentTarget as HTMLElement)} className="block w-full cursor-pointer rounded-sm text-left ring-1 ring-dashed ring-black/10 ring-offset-4 ring-offset-amber-50 hover:ring-rose-600/60">
+              <p className="text-base leading-relaxed text-black/70 sm:text-lg">{p.excerpt}</p>
+            </button>
+          ) : (
+            <p className="text-base leading-relaxed text-black/70 sm:text-lg">{p.excerpt}</p>
+          )}
           <div className="mt-12 space-y-8">
-            {p.body.map((paragraph) => (
-              <p key={paragraph} className="text-base leading-relaxed text-black/80 sm:text-lg">{paragraph}</p>
+            {p.body.map((paragraph, idx) => (
+              modoEdicao ? (
+                <button key={`${idx}-${paragraph.slice(0, 24)}`} type="button" data-editor-allow="true" onClick={(e) => abrirTextoArtigo(e.currentTarget as HTMLElement)} className="block w-full cursor-pointer rounded-sm text-left ring-1 ring-dashed ring-black/10 ring-offset-4 ring-offset-amber-50 hover:ring-rose-600/60">
+                  <p className="text-base leading-relaxed text-black/80 sm:text-lg">{paragraph}</p>
+                </button>
+              ) : (
+                <p key={`${idx}-${paragraph.slice(0, 24)}`} className="text-base leading-relaxed text-black/80 sm:text-lg">{paragraph}</p>
+              )
             ))}
           </div>
-          {modoEdicao && (
-            <p className="mt-8 text-xs text-black/45">O corpo do artigo (parágrafos) edita-se no painel em Conteúdos &gt; Artigos.</p>
-          )}
         </div>
       </section>
 
