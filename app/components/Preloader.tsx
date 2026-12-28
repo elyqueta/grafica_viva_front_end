@@ -186,7 +186,7 @@ export default function Preloader() {
   if (skip || done) return null;
 
   return (
-    <div ref={containerRef} className="fixed inset-0 z-100 flex items-center justify-center bg-amber-50">
+    <div ref={containerRef} className="fixed inset-0 z-100 hidden items-center justify-center bg-amber-50 lg:flex">
       <div ref={particlesRef} className="absolute inset-0" />
       <img
         ref={logoRef}

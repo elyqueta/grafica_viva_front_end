@@ -1,21 +1,23 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { ContentProvider } from '../editor/ContentProvider';
 import type { EditorRascunho } from '../../lib/editor-types';
 import Preloader from '../Preloader';
 import Navbar from '../NavBar';
 import Hero from './Hero';
-import About from './About';
-import Services from './Services';
-import Blog from './Blog';
-import Contact from './Contact';
 import Footer from '../Footer';
 import PageShell from './PageShell';
-import Needs from './Needs';
-import HowItWorks from './HowItWorks';
-import WhyUs from './WhyUs';
-import Partners from './Partners';
-import FinalCta from './FinalCta';
+
+const Needs = dynamic(() => import('./Needs'));
+const About = dynamic(() => import('./About'));
+const Services = dynamic(() => import('./Services'));
+const HowItWorks = dynamic(() => import('./HowItWorks'));
+const WhyUs = dynamic(() => import('./WhyUs'));
+const Partners = dynamic(() => import('./Partners'));
+const Blog = dynamic(() => import('./Blog'));
+const FinalCta = dynamic(() => import('./FinalCta'));
+const Contact = dynamic(() => import('./Contact'));
 
 export default function HomePageClient({ publicado, semPreloader }: { publicado: EditorRascunho | null; semPreloader?: boolean }) {
   return (

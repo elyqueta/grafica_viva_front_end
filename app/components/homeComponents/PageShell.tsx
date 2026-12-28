@@ -4,7 +4,6 @@ import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_URL } from "../../lib/constants";
 import { AvisoConteudoToast } from "../AvisoConteudoToast";
 import ModalNotificacoesSite from "../ModalNotificacoesSite";
@@ -35,7 +34,7 @@ const LOCAL_BUSINESS_JSON_LD = JSON.stringify({
 export default function PageShell({ children, footer }: PageShellProps) {
   const footerRef = useRef<HTMLDivElement>(null);
   const [footerHeight, setFooterHeight] = useState(0);
-  const lenisRef = useRef<Lenis | null>(null);
+  const lenisRef = useRef<any>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -46,25 +45,35 @@ export default function PageShell({ children, footer }: PageShellProps) {
       window.scrollTo(0, 0);
     }
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
-      smoothWheel: true,
-    });
+    const mobile = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (mobile || reduced) return;
 
-    lenisRef.current = lenis;
-    if (!window.location.hash) {
-      lenis.scrollTo(0, { immediate: true });
-    }
+    let cancelled = false;
+    let lenis: any = null;
+    const tick = (time: number) => { lenis?.raf(time * 1000); };
 
-    lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
+    (async () => {
+      const { default: Lenis } = await import('lenis');
+      if (cancelled) return;
+      lenis = new Lenis({
+        duration: 1.2,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+        smoothWheel: true,
+      });
+      lenisRef.current = lenis;
+      if (!window.location.hash) {
+        lenis.scrollTo(0, { immediate: true });
+      }
+      lenis.on("scroll", ScrollTrigger.update);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    })();
 
     return () => {
-      lenis.destroy();
+      cancelled = true;
+      gsap.ticker.remove(tick);
+      lenis?.destroy();
       lenisRef.current = null;
     };
   }, []);
@@ -117,7 +126,6 @@ export default function PageShell({ children, footer }: PageShellProps) {
 
   useEffect(() => {
     const lenis = lenisRef.current;
-    if (!lenis) return;
 
     const scrollToTarget = () => {
       const hash = window.location.hash;
@@ -125,13 +133,15 @@ export default function PageShell({ children, footer }: PageShellProps) {
         const element = document.querySelector(hash);
         if (element instanceof HTMLElement) {
           requestAnimationFrame(() => {
-            lenis.scrollTo(element, { offset: 0, immediate: true });
+            if (lenis) lenis.scrollTo(element, { offset: 0, immediate: true });
+            else element.scrollIntoView({ behavior: 'auto', block: 'start' });
             ScrollTrigger.refresh();
           });
         }
       } else {
         requestAnimationFrame(() => {
-          lenis.scrollTo(0, { immediate: true });
+          if (lenis) lenis.scrollTo(0, { immediate: true });
+          else window.scrollTo(0, 0);
           ScrollTrigger.refresh();
         });
       }

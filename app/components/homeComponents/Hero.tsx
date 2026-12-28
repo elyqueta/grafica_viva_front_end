@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MediaReveal from '../MediaReveal';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,7 +9,8 @@ import { useI18n } from '../../lib/LanguageContext';
 import { useEditor } from '../editor/ContentProvider';
 import EditableText from '../editor/EditableText';
 import PlaceholderImagem from '../editor/PlaceholderImagem';
-import SplashCursor from '../SplashCursor/SplashCursor';
+import dynamic from 'next/dynamic';
+const SplashCursor = dynamic(() => import('../SplashCursor/SplashCursor'), { ssr: false });
 
 // vídeo de placeholder para teste de performance, substituir por vídeo real da marca
 const HERO_VIDEO = '/videos/hero.mp4';
@@ -32,6 +33,13 @@ export default function Hero() {
   const videoUrlOverride = videoCampo && 'url' in videoCampo ? (videoCampo.url as string | null | undefined) : undefined;
   const semVideo = imagemHero?.semVideo === true || (imagemFoiAlterada && videoUrlOverride === undefined) || videoUrlOverride === null;
   const videoAtivo = semVideo ? undefined : (videoUrlOverride || HERO_VIDEO);
+
+  const [desktopFx, setDesktopFx] = useState(false);
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setDesktopFx(!(mobile || reduced));
+  }, []);
 
   useEffect(() => {
     if (!sectionRef.current || modoEmbutido) return;
@@ -61,7 +69,7 @@ export default function Hero() {
       id="inicio"
       data-hero-fade
       ref={sectionRef}
-      className={`relative flex min-h-screen w-full items-center overflow-hidden bg-black ${modoEmbutido ? 'opacity-100' : 'opacity-0'}`}
+      className={`relative flex min-h-screen w-full items-center overflow-hidden bg-black ${modoEmbutido ? 'opacity-100' : 'opacity-100 lg:opacity-0'}`}
     >
       <div ref={mediaRef} className="absolute inset-0">
         {posterFinal === null ? (
@@ -112,7 +120,7 @@ export default function Hero() {
       </div>
       <div className="absolute inset-0 bg-black/30" />
 
-      {!modoEmbutido && !modoEdicao && (
+      {desktopFx && !modoEmbutido && !modoEdicao && (
         <SplashCursor
           rainbow
           size={1}
