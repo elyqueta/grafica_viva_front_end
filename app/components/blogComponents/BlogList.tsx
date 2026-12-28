@@ -94,7 +94,7 @@ export default function BlogList() {
   return (
     <>
       <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-2">
+        <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto whitespace-nowrap pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:justify-center">
           <button
             onClick={() => setActiveCategory(null)}
             className={`cursor-pointer rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
@@ -133,7 +133,7 @@ export default function BlogList() {
         </div>
 
         {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && featuredPost && (
-          <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
+          <section className="relative w-full bg-amber-50 pb-16 sm:px-6 lg:px-10 lg:pb-24">
             <div className="mx-auto max-w-7xl">
               {(() => {
                 const videoCampo = editor?.obterImagem('pages.blog.featuredVideo');
@@ -141,7 +141,7 @@ export default function BlogList() {
                 const videoAtivo = modoEmbutido ? undefined : (videoUrlOverride === null ? undefined : (videoUrlOverride || BLOG_HERO_VIDEO));
                 const inner = (
                   <>
-                    <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
+                    <div className="relative aspect-[4/5] min-h-[420px] w-full sm:aspect-[21/9] sm:min-h-0">
                       {featuredPost.image ? (
                         <MediaReveal poster={featuredPost.image} alt={featuredPost.title} priority videoSrc={modoEdicao ? undefined : videoAtivo} />
                       ) : (
@@ -169,12 +169,12 @@ export default function BlogList() {
                         </>
                       )}
                     </div>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-6 pb-8 lg:px-10 lg:pb-12">
-                      <div className="mx-auto max-w-4xl">
-                        <p className="text-xs font-semibold tracking-widest text-white/70">[{featuredPost.category}]</p>
-                        <h2 className="mt-3 text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-4xl">{featuredPost.title}</h2>
-                        <p className="mt-3 text-base text-white/80 sm:text-lg">{featuredPost.excerpt}</p>
-                        <p className="mt-3 text-xs text-white/60">{featuredPost.date}</p>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-5 pb-6 sm:px-6 sm:pb-8 lg:px-10 lg:pb-12">
+                      <div className="max-w-4xl sm:mx-auto">
+                        <p className="text-[11px] font-semibold tracking-widest text-white/75 sm:text-xs">[{featuredPost.category}]</p>
+                        <h2 className="mt-3 max-w-[18ch] text-[2rem] font-extrabold leading-[1.05] text-white sm:max-w-none sm:text-3xl lg:text-4xl">{featuredPost.title}</h2>
+                        <p className="mt-3 max-w-[34ch] text-sm leading-relaxed text-white/82 sm:max-w-2xl sm:text-base lg:text-lg">{featuredPost.excerpt}</p>
+                        <p className="mt-4 text-[11px] text-white/60 sm:text-xs">{featuredPost.date}</p>
                         {modoEdicao && (
                           <button type="button" data-editor-allow="true" onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirTexto(featuredPost, e.currentTarget as HTMLElement); }} className="pointer-events-auto mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/30 bg-black/30 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/50">
                             <Pencil className="h-3 w-3" /> Editar texto

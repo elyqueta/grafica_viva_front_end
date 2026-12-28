@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import AccordionGallery from './AccordionGallery/AccordionGallery';
@@ -15,12 +15,28 @@ type Props = {
 
 export default function GaleriaImagens({ imagens, className = '', alturaDesktop = 480 }: Props) {
   const [aberta, setAberta] = useState<number | null>(null);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [direcao, setDirecao] = useState<1 | -1>(1);
+  const scrollerRef = useRef<HTMLDivElement | null>(null);
   const ir = (delta: number) => {
     setDirecao(delta > 0 ? 1 : -1);
-    setAberta((i) => (i === null ? i : (i + delta + imagens.length) % imagens.length));
+    setAberta((i) => {
+      if (i === null) return i;
+      const next = (i + delta + imagens.length) % imagens.length;
+      const el = scrollerRef.current;
+      if (el) el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
+      return next;
+    });
   };
+
+  useEffect(() => {
+    if (aberta === null) return;
+    // posiciona no item aberto ao entrar
+    requestAnimationFrame(() => {
+      const el = scrollerRef.current;
+      if (el) el.scrollLeft = aberta * el.clientWidth;
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aberta !== null]);
 
   useEffect(() => {
     if (aberta === null) return;
@@ -75,37 +91,47 @@ export default function GaleriaImagens({ imagens, className = '', alturaDesktop 
       </div>
 
       {aberta !== null && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true" aria-label="Imagem ampliada" onClick={() => setAberta(null)}>
-          <button type="button" onClick={(e) => { e.stopPropagation(); setAberta(null); }} className="absolute right-4 top-4 z-10 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label="Fechar">
+        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/90 p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="Imagem ampliada" onClick={() => setAberta(null)}>
+          <button type="button" onClick={(e) => { e.stopPropagation(); setAberta(null); }} className="absolute right-4 top-4 z-20 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20" aria-label="Fechar">
             <X className="h-5 w-5" />
           </button>
           {imagens.length > 1 && (
             <>
-              <button type="button" onClick={(e) => { e.stopPropagation(); ir(-1); }} className="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6 sm:inline-flex" aria-label="Imagem anterior">
+              <button type="button" onClick={(e) => { e.stopPropagation(); ir(-1); }} className="absolute left-3 top-1/2 z-20 inline-flex -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6" aria-label="Imagem anterior">
                 <ChevronLeft className="h-6 w-6" />
               </button>
-              <button type="button" onClick={(e) => { e.stopPropagation(); ir(1); }} className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6 sm:inline-flex" aria-label="Imagem seguinte">
+              <button type="button" onClick={(e) => { e.stopPropagation(); ir(1); }} className="absolute right-3 top-1/2 z-20 inline-flex -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6" aria-label="Imagem seguinte">
                 <ChevronRight className="h-6 w-6" />
               </button>
             </>
           )}
-          <div
-            className="relative h-[80vh] w-full max-w-6xl touch-pan-y"
-            onClick={(e) => e.stopPropagation()}
-            onTouchStart={(e) => setTouchStartX(e.touches[0]?.clientX ?? null)}
-            onTouchEnd={(e) => {
-              if (touchStartX === null) return;
-              const endX = e.changedTouches[0]?.clientX ?? touchStartX;
-              const delta = endX - touchStartX;
-              if (Math.abs(delta) > 40) {
-                ir(delta < 0 ? 1 : -1);
-              }
-              setTouchStartX(null);
-            }}
-          >
-            <div key={aberta} className="absolute inset-0" style={{ animation: `galeria-slide .32s ease-out`, ['--galeria-dir' as any]: direcao }}>
-              <Image src={imagens[aberta].src} alt={imagens[aberta].alt || ''} fill sizes="100vw" className="object-contain" priority />
+          <div className="relative h-[82vh] w-full max-w-6xl" onClick={(e) => e.stopPropagation()}>
+            <div
+              ref={scrollerRef}
+              className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                const idx = Math.round(el.scrollLeft / Math.max(el.clientWidth, 1));
+                if (idx !== aberta && idx >= 0 && idx < imagens.length) setAberta(idx);
+              }}
+            >
+              {imagens.map((img, idx) => (
+                <div key={`${img.src}-${idx}`} className="relative h-full min-w-full snap-center">
+                  <div className="absolute inset-0 px-2 sm:px-10">
+                    <div className="relative h-full w-full">
+                      <Image src={img.src} alt={img.alt || ''} fill sizes="100vw" className="object-contain" priority={Math.abs(idx - (aberta ?? 0)) <= 1} />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
+            {imagens.length > 1 && (
+              <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
+                {imagens.map((_, idx) => (
+                  <span key={idx} className={`h-1.5 w-1.5 rounded-full ${idx === aberta ? 'bg-white' : 'bg-white/35'}`} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}
