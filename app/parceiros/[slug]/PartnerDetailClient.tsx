@@ -10,6 +10,7 @@ import SplashCursor from '../../components/SplashCursor/SplashCursor';
 import PlaceholderImagem from '../../components/editor/PlaceholderImagem';
 import EditableText from '../../components/editor/EditableText';
 import { ContentProvider, useEditor } from '../../components/editor/ContentProvider';
+import { useEffect, useState } from 'react';
 import { useI18n } from '../../lib/LanguageContext';
 import { localizePartner, type Partner } from '../../data/partners';
 import type { EditorRascunho } from '../../lib/editor-types';
@@ -68,6 +69,31 @@ function PartnerDetailInner({ partner }: { partner: Partner }) {
   const videoEscolhido = videoParceiro !== undefined ? videoParceiro : (videoGlobal !== undefined ? videoGlobal : PARCEIRO_VIDEO);
   const videoAtivo = modoEmbutido ? undefined : (videoEscolhido === null ? undefined : videoEscolhido);
 
+  const [logoBg, setLogoBg] = useState<string | null>(null);
+  useEffect(() => {
+    if (!logo) { setLogoBg(null); return; }
+    const img = new window.Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 8; c.height = 8;
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, 8, 8);
+        const pts = [[0,0],[7,0],[0,7],[7,7],[3,0],[0,3],[7,3],[3,7]];
+        let r = 0, g = 0, b = 0, n = 0;
+        for (const [x, y] of pts) {
+          const d = ctx.getImageData(x, y, 1, 1).data;
+          r += d[0]; g += d[1]; b += d[2]; n++;
+        }
+        setLogoBg(`rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`);
+      } catch { setLogoBg(null); }
+    };
+    img.onerror = () => setLogoBg(null);
+    img.src = logo;
+  }, [logo]);
+
   function abrirTexto(el: HTMLElement) {
     editor?.seleccionarTextoRegisto('parceiros', partner.slug, `Parceiro › ${nome}`, el, {
       nome: partner.name,
@@ -93,11 +119,26 @@ function PartnerDetailInner({ partner }: { partner: Partner }) {
   return (
     <PageShell footer={<Footer />}>
       <Navbar />
-      <section className="relative w-full bg-amber-50">
-        <div className="relative h-[60vh] min-h-[420px] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
+      <section className="relative w-full bg-black">
+        <div className="relative w-full overflow-hidden aspect-[4/5] max-h-[82svh] sm:aspect-auto sm:max-h-none sm:h-[65vh] lg:h-[75vh]" style={logo ? { backgroundColor: logoBg ?? '#f5f5f4' } : undefined}>
           <div className="absolute inset-0">
             {logo ? (
-              <MediaReveal poster={logo} alt={nome} priority videoSrc={videoAtivo} className="absolute inset-0" />
+              <>
+                {/* Mobile: logótipo inteiro, centrado acima do texto */}
+                <div className="absolute inset-x-0 top-0 bottom-[40%] sm:hidden">
+                  <MediaReveal poster={logo} alt={nome} priority videoSrc={undefined} className="absolute inset-0" fit="contain" />
+                </div>
+                {/* Mobile: vídeo (se existir) cobre toda a hero */}
+                {videoAtivo && (
+                  <div className="absolute inset-0 sm:hidden">
+                    <MediaReveal poster={logo} alt={nome} priority={false} videoSrc={videoAtivo} className="absolute inset-0" />
+                  </div>
+                )}
+                {/* Desktop/tablet: sem alterações */}
+                <div className="absolute inset-0 hidden sm:block">
+                  <MediaReveal poster={logo} alt={nome} priority videoSrc={videoAtivo} className="absolute inset-0" />
+                </div>
+              </>
             ) : (
               <div className="absolute inset-0 bg-stone-200">
                 <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => {
@@ -146,9 +187,10 @@ function PartnerDetailInner({ partner }: { partner: Partner }) {
               </>
             )}
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+          {/* Degradê: no mobile só na zona do texto (não tapa o logótipo) */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-black/85 via-black/45 to-transparent sm:inset-0 sm:h-auto sm:from-black/75 sm:via-black/20 sm:to-transparent" />
           {!modoEmbutido && !modoEdicao && <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />}
-          <div className={`absolute inset-x-0 bottom-0 z-10 px-6 pb-12 sm:pb-10 lg:px-10 lg:pb-16 ${modoEdicao ? 'pointer-events-none' : ''}`}>
+          <div className={`absolute inset-x-0 bottom-0 z-10 px-6 pb-8 sm:pb-10 lg:px-10 lg:pb-16 ${modoEdicao ? 'pointer-events-none' : ''}`}>
             <div className="mx-auto max-w-4xl">
               <p
                 className={`text-xs font-semibold tracking-widest text-white/70 ${modoEdicao ? 'pointer-events-auto cursor-pointer rounded-sm outline-none ring-1 ring-dashed ring-white/20 hover:ring-rose-300' : ''}`}

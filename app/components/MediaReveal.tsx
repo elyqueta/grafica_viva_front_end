@@ -11,7 +11,7 @@ type MediaRevealProps = {
   alt: string;
   className?: string;
   priority?: boolean;
-  fit?: 'cover' | 'contain';
+  fit?: 'cover' | 'contain' | 'contain-mobile';
 };
 
 export default function MediaReveal({
@@ -128,7 +128,7 @@ export default function MediaReveal({
             alt={alt}
             fill
             priority={priority}
-            className={`absolute inset-0 ${fit === 'contain' ? 'object-contain' : 'object-cover'}`}
+            className={`absolute inset-0 ${fit === 'contain' ? 'object-contain' : fit === 'contain-mobile' ? 'object-contain sm:object-cover' : 'object-cover'}`}
             style={{ opacity: imageLoaded ? 1 : 1 }}
             unoptimized={tentouUnoptimized}
             onLoad={() => setImageLoaded(true)}
