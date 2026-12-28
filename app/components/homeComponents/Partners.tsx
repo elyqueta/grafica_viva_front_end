@@ -249,7 +249,7 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
                         alt={partner.name}
                         width={160}
                         height={64}
-                        className="h-10 w-auto object-contain opacity-50 grayscale transition-all duration-300 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0 sm:h-12"
+                        className="h-10 w-auto object-contain opacity-50 grayscale transition-all duration-300 hover:opacity-100 hover:grayscale-0 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0 sm:h-12"
                         draggable={false}
                       />
                     ) : (
