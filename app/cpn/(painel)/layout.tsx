@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BarChart3, FileText, LogOut, Menu, MessageSquare, Users, X, Activity, PencilRuler } from 'lucide-react';
+import { BarChart3, Bell, FileText, LogOut, Menu, MessageSquare, Users, X, Activity, PencilRuler } from 'lucide-react';
 import { PainelAuthProvider } from '../lib/PainelAuthContext';
 import { iniciais } from '../lib/iniciais';
 import { CarregamentoPainel } from '../components/CarregamentoPainel';
@@ -15,6 +15,7 @@ type Sessao = { user?: { name?: string; email?: string; role?: string } } | null
 const links = [
   { href: '/cpn', label: 'Início', icon: BarChart3 },
   { href: '/cpn/orcamentos', label: 'Orçamentos', icon: MessageSquare },
+  { href: '/cpn/notificacoes', label: 'Notificações', icon: Bell },
   { href: '/cpn/conteudos', label: 'Conteúdos', icon: FileText },
   { href: '/cpn/editor', label: 'Editar site', icon: PencilRuler },
   { href: '/cpn/actividade', label: 'Actividade', icon: Activity },
@@ -27,6 +28,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
   const [menu, setMenu] = useState(false);
   const [sidebarAberta, setSidebarAberta] = useState(() => !pathname.startsWith('/cpn/editor'));
   const [loading, setLoading] = useState(true);
+  const [naoLidas, setNaoLidas] = useState(0);
   const eEditor = pathname.startsWith('/cpn/editor');
 
   useEffect(() => {
@@ -50,6 +52,22 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
     })();
     return () => { active = false; };
   }, [router]);
+
+  useEffect(() => {
+    if (!sessao?.user) return;
+    let activo = true;
+    const carregar = async () => {
+      try {
+        const res = await fetch('/api/v1/notificacoes/contagem', { credentials: 'include', cache: 'no-store' });
+        if (!res.ok || !activo) return;
+        const data = await res.json();
+        if (activo) setNaoLidas(data?.dados?.naoLidas ?? 0);
+      } catch {}
+    };
+    void carregar();
+    const t = window.setInterval(carregar, 30000);
+    return () => { activo = false; window.clearInterval(t); };
+  }, [sessao?.user]);
 
   async function sair() {
     await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'include' }).catch(() => undefined);
@@ -78,7 +96,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
       </div>
       <div className="flex-1 space-y-1 p-3">
         {[
-          ...links.filter((l) => sessao.user?.role === 'ADMIN' || l.href !== '/cpn/orcamentos'),
+          ...links,
           ...(sessao.user?.role === 'ADMIN'
             ? [{ href: '/cpn/utilizadores', label: 'Utilizadores', icon: Users }]
             : []),
@@ -87,7 +105,12 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
           return (
             <Link key={href} href={href} onClick={() => setMenu(false)} className={`flex items-center gap-3 rounded-sm px-3 py-2.5 text-sm font-medium transition-colors ${active ? 'bg-rose-600 text-white' : 'text-black/70 hover:bg-black/5 hover:text-black'}`}>
               <Icon className="h-4 w-4" aria-hidden="true" />
-              {label}
+              <span className="flex-1">{label}</span>
+              {href === '/cpn/notificacoes' && naoLidas > 0 && (
+                <span className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? 'bg-white text-rose-700' : 'bg-rose-600 text-white'}`}>
+                  {naoLidas > 99 ? '99+' : naoLidas}
+                </span>
+              )}
             </Link>
           );
         })}
