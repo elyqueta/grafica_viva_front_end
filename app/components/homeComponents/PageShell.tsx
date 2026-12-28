@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_URL } from "../../lib/constants";
 import { AvisoConteudoToast } from "../AvisoConteudoToast";
+import ModalNotificacoesSite from "../ModalNotificacoesSite";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -159,6 +160,7 @@ export default function PageShell({ children, footer }: PageShellProps) {
       </div>
       <Suspense fallback={null}>
         <AvisoConteudoToast />
+      <ModalNotificacoesSite />
       </Suspense>
     </>
   );
