@@ -77,7 +77,7 @@ const base = typeof window === 'undefined' ? API_BASE_URL : '';
 
 async function getJson<T>(url: string): Promise<{ reachable: boolean; dados: T | null }> {
   try {
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetch(url, { next: { revalidate: 60 } });
     if (!res.ok) return { reachable: true, dados: null };
     return { reachable: true, dados: (await res.json()) as T };
   } catch {
