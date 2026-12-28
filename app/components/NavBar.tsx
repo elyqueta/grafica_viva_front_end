@@ -348,7 +348,7 @@ export default function Navbar() {
               }
             }}
           >
-            <img src={(editor?.obterImagem('site.logo')?.url as string) || '/logo.png'} alt="Gráfica Viva" className="h-20 w-auto" />
+            <img src={(editor?.obterImagem('site.logo')?.url as string) || '/logo.webp'} alt="Gráfica Viva" width={120} height={80} className="h-20 w-auto" />
           </Link>
 
           <button
@@ -467,7 +467,7 @@ export default function Navbar() {
           </button>
 
           <div className="flex items-center justify-between">
-            <img src="/logo.png" alt="Gráfica Viva" className="h-10 w-auto" />
+            <img src="/logo.webp" alt="Gráfica Viva" width={60} height={40} className="h-10 w-auto" />
             <a
               href={WHATSAPP_LINK}
               target="_blank"

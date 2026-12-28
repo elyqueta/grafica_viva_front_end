@@ -27,8 +27,7 @@ export default function ModalNotificacoesSite() {
     } catch {
       return;
     }
-    if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
-    if (Notification.permission === 'denied') return;
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'denied') return;
     const t = window.setTimeout(() => setAberto(true), 1800);
     return () => window.clearTimeout(t);
   }, []);
@@ -37,6 +36,9 @@ export default function ModalNotificacoesSite() {
     setAActivar(true);
     setErro(null);
     try {
+      if (!('Notification' in window) || !('serviceWorker' in navigator) || !('PushManager' in window)) {
+        throw new Error('Este navegador não suporta notificações push.');
+      }
       const permissao = await Notification.requestPermission();
       if (permissao !== 'granted') {
         localStorage.setItem(STORAGE_KEY, permissao === 'denied' ? 'denied' : 'dismissed');

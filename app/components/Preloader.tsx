@@ -5,7 +5,7 @@ import gsap from 'gsap';
 
 const PARTICLE_COUNT = 520;
 const PARTICLE_COUNT_MOBILE = 220;
-const LOGO_SRC = '/logo.png';
+const LOGO_SRC = '/logo.webp';
 
 const isMobileViewport = () => window.innerWidth < 1024;
 
@@ -62,7 +62,12 @@ export default function Preloader() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('editar') === '1') {
+    const mobile = window.matchMedia('(max-width: 1023px), (pointer: coarse)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const conn = (navigator as any).connection;
+    const saveData = !!conn?.saveData;
+    const slow = ['slow-2g', '2g'].includes(conn?.effectiveType);
+    if (params.get('editar') === '1' || mobile || reduced || saveData || slow) {
       const heroEls = document.querySelectorAll('[data-hero-fade]');
       heroEls.forEach((el) => { gsap.set(el, { opacity: 1 }); });
       setSkip(true);
