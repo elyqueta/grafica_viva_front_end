@@ -68,7 +68,7 @@ export function ContentProvider({
   publicado: EditorRascunho | null;
   modoEmbutidoInicial?: boolean;
 }) {
-  const [modoEdicao, setModoEdicao] = useState(false);
+  const [modoEdicao, setModoEdicao] = useState(modoEmbutidoInicial);
   const [modoEmbutido] = useState(modoEmbutidoInicial);
   const [rascunho, setRascunho] = useState<EditorRascunho | null>(null);
   const [versao, setVersao] = useState(0);
@@ -88,6 +88,10 @@ export function ContentProvider({
       if (!data || typeof data !== 'object' || !data.tipo) return;
       if (data.tipo === 'EDITOR_PING') {
         window.parent.postMessage({ tipo: 'EDITOR_PRONTO', pagina } satisfies MsgDoSite, window.location.origin);
+        return;
+      }
+      if (data.tipo === 'EDITOR_MODO') {
+        setModoEdicao((data as { ativo?: boolean }).ativo !== false);
         return;
       }
       if (data.tipo === 'EDITOR_INIT' && data.pagina === pagina) {
