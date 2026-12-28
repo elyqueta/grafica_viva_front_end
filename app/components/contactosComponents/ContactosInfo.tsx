@@ -47,7 +47,9 @@ export default function ContactosInfo() {
             <div>
               <p className="text-xs font-semibold text-black/40">{t.home.contact.email}</p>
               <a
-                href={`mailto:${CONTACT_EMAIL}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="mt-1 block text-sm text-black/80 underline underline-offset-4 hover:text-black"
               >
                 {CONTACT_EMAIL}
@@ -72,7 +74,14 @@ export default function ContactosInfo() {
             <MapPin className="h-5 w-5 text-black/40" />
             <div>
               <p className="text-xs font-semibold text-black/40">{t.home.contact.address}</p>
-              <p className="mt-1 text-sm text-black/80">{CONTACT_ADDRESS}</p>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT_ADDRESS)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1 block text-sm text-black/80 underline underline-offset-4 hover:text-black"
+              >
+                {CONTACT_ADDRESS}
+              </a>
             </div>
           </div>
         </div>

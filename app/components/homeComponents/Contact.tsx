@@ -68,9 +68,11 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             <Mail className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
               <p className="text-xs text-black/40">{t.home.contact.email}</p>
-              <EditableText id="home.contact.emailValue" as="p" className="text-sm font-medium text-black/80" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
-                {CONTACT_EMAIL}
-              </EditableText>
+              <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`} target="_blank" rel="noopener noreferrer" className="hover:text-rose-700">
+                <EditableText id="home.contact.emailValue" as="p" className="text-sm font-medium text-black/80 underline decoration-black/20 underline-offset-2" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
+                  {CONTACT_EMAIL}
+                </EditableText>
+              </a>
             </div>
           </div>
 
@@ -78,9 +80,11 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             <Phone className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
               <p className="text-xs text-black/40">{t.home.contact.phone}</p>
-              <EditableText id="home.contact.phoneValue" as="p" className="text-sm font-medium text-black/80" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
-                {CONTACT_PHONE}
-              </EditableText>
+              <a href={`tel:${CONTACT_PHONE.replace(/[^\d+]/g, '')}`} className="hover:text-rose-700">
+                <EditableText id="home.contact.phoneValue" as="p" className="text-sm font-medium text-black/80 underline decoration-black/20 underline-offset-2" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
+                  {CONTACT_PHONE}
+                </EditableText>
+              </a>
             </div>
           </div>
 
@@ -88,9 +92,11 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
             <div>
               <p className="text-xs text-black/40">{t.home.contact.address}</p>
-              <EditableText id="home.contact.addressValue" as="p" className="text-sm font-medium text-black/80" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
-                {CONTACT_ADDRESS}
-              </EditableText>
+              <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT_ADDRESS)}`} target="_blank" rel="noopener noreferrer" className="hover:text-rose-700">
+                <EditableText id="home.contact.addressValue" as="p" className="text-sm font-medium text-black/80 underline decoration-black/20 underline-offset-2" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
+                  {CONTACT_ADDRESS}
+                </EditableText>
+              </a>
             </div>
           </div>
         </div>
