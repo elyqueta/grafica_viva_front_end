@@ -270,6 +270,15 @@ export default function EditorPagina() {
     setMensagem(null);
     try {
       const paginaApiAlvo = paginaApiRef.current;
+      // Sincroniza versão antes de guardar para evitar conflito (mantém as alterações locais).
+      try {
+        const maisRecente = await carregarRascunho(paginaApiAlvo);
+        if (maisRecente && typeof maisRecente.versao === 'number') {
+          versaoRef.current = maisRecente.versao;
+          setVersao(maisRecente.versao);
+        }
+      } catch { /* segue com a versão local */ }
+
       const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaApiAlvo}/rascunho`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -321,6 +330,15 @@ export default function EditorPagina() {
     setEstado('a_publicar');
     setMensagem(null);
     try {
+      // Sincroniza versão antes de publicar para evitar conflito.
+      try {
+        const maisRecente = await carregarRascunho(paginaApiAlvo);
+        if (maisRecente && typeof maisRecente.versao === 'number') {
+          versaoRef.current = maisRecente.versao;
+          setVersao(maisRecente.versao);
+        }
+      } catch { /* segue com a versão local */ }
+
       const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaApiAlvo}/publicar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
