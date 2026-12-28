@@ -46,6 +46,8 @@ export default function EditorPagina() {
   const [parceiroSlug, setParceiroSlug] = useState<string>('');
   const [blogOpcoes, setBlogOpcoes] = useState<BlogOpcao[]>([]);
   const [blogSlug, setBlogSlug] = useState<string>('');
+  const [portfolioOpcoes, setPortfolioOpcoes] = useState<BlogOpcao[]>([]);
+  const [portfolioSlug, setPortfolioSlug] = useState<string>('');
   const rascunhoRef = useRef<EditorRascunho | null>(null);
   const versaoRef = useRef(0);
   const paginaRef = useRef<PaginaId>(pagina);
@@ -60,12 +62,16 @@ export default function EditorPagina() {
     ? 'parceiros-detalhe'
     : pagina === 'blog' && blogSlug
       ? 'blog-detalhe'
-      : pagina;
+      : pagina === 'portfolio' && portfolioSlug
+        ? 'portfolio-detalhe'
+        : pagina;
   const caminhoActual = pagina === 'parceiros' && parceiroSlug
     ? `/parceiros/${parceiroSlug}`
     : pagina === 'blog' && blogSlug
       ? `/blog/${blogSlug}`
-      : paginaActual.caminho;
+      : pagina === 'portfolio' && portfolioSlug
+        ? `/portfolio/${portfolioSlug}`
+        : paginaActual.caminho;
 
   useEffect(() => { paginaRef.current = pagina; }, [pagina]);
   useEffect(() => { paginaApiRef.current = paginaApi; }, [paginaApi]);
@@ -112,6 +118,21 @@ export default function EditorPagina() {
       }
     })();
   }, [pagina, blogOpcoes.length, fetchProtegido]);
+
+  useEffect(() => {
+    if (pagina !== 'portfolio') return;
+    if (portfolioOpcoes.length > 0) return;
+    void (async () => {
+      try {
+        const res = await fetchProtegido('/api/v1/conteudos/projetos?limite=50');
+        if (!res) return;
+        const json = await lerResposta<{ dados: Array<{ slug: string; titulo: string }> }>(res);
+        setPortfolioOpcoes((json.dados ?? []).map((p) => ({ slug: p.slug, titulo: p.titulo })));
+      } catch {
+        // silencioso
+      }
+    })();
+  }, [pagina, portfolioOpcoes.length, fetchProtegido]);
 
   useEffect(() => { rascunhoRef.current = rascunho; }, [rascunho]);
   useEffect(() => { versaoRef.current = versao; }, [versao]);
@@ -161,6 +182,14 @@ export default function EditorPagina() {
     const ok = await guardarSeNecessarioAntesDeTrocar();
     if (!ok) return;
     setBlogSlug(slug);
+    resetEditorLocal();
+  }
+
+  async function mudarPortfolioSlug(slug: string) {
+    if (slug === portfolioSlug) return;
+    const ok = await guardarSeNecessarioAntesDeTrocar();
+    if (!ok) return;
+    setPortfolioSlug(slug);
     resetEditorLocal();
   }
 
@@ -390,7 +419,7 @@ export default function EditorPagina() {
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <div className="hidden min-w-0 sm:block">
               <p className="truncate text-sm font-semibold text-black">
-                {paginaActual.nome}{(pagina === 'parceiros' && parceiroSlug) || (pagina === 'blog' && blogSlug) ? <span className="text-black/40"> · Detalhe</span> : null}
+                {paginaActual.nome}{(pagina === 'parceiros' && parceiroSlug) || (pagina === 'blog' && blogSlug) || (pagina === 'portfolio' && portfolioSlug) ? <span className="text-black/40"> · Detalhe</span> : null}
                 <span className="hidden text-black/40 sm:inline"> · Editor visual</span>
               </p>
             </div>
@@ -428,6 +457,19 @@ export default function EditorPagina() {
                 >
                   <option value="">Listagem</option>
                   {blogOpcoes.map((p) => (
+                    <option key={p.slug} value={p.slug}>{p.titulo}</option>
+                  ))}
+                </select>
+              )}
+              {pagina === 'portfolio' && (
+                <select
+                  value={portfolioSlug}
+                  onChange={(e) => void mudarPortfolioSlug(e.target.value)}
+                  className="max-w-[10rem] rounded-sm border border-black/10 bg-white px-2 py-1.5 text-xs text-black/70 sm:max-w-[14rem]"
+                  aria-label="Escolher projecto"
+                >
+                  <option value="">Listagem</option>
+                  {portfolioOpcoes.map((p) => (
                     <option key={p.slug} value={p.slug}>{p.titulo}</option>
                   ))}
                 </select>

@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import { SERVICES } from '../../data/servicos';
-import { fetchProjeto, fetchProjetos } from '../../lib/cms';
+import { fetchProjeto, fetchProjetos, fetchPaginaPublicada } from '../../lib/cms';
 import { criarMetadata } from '../../lib/seo';
 import ProjectDetailClient from './ProjectDetailClient';
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ editar?: string }>;
 };
 
 export const dynamic = 'force-dynamic';
@@ -30,16 +31,17 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   });
 }
 
-export default async function ProjectPage({ params }: ProjectPageProps) {
+export default async function ProjectPage({ params, searchParams }: ProjectPageProps) {
   const { slug } = await params;
-  const projects = await fetchProjetos();
+  const sp = await searchParams;
+  const [projects, dadosPagina] = await Promise.all([fetchProjetos(), fetchPaginaPublicada('portfolio-detalhe')]);
   const project = projects.find((item) => item.slug === slug);
   const service = project?.serviceId
     ? SERVICES.find((item) => item.id === project.serviceId)
     : undefined;
 
   if (!project) {
-    return <ProjectDetailClient project={null} relatedProjects={[]} notFound />;
+    return <ProjectDetailClient project={null} relatedProjects={[]} notFound publicado={dadosPagina?.publicado ?? null} modoEmbutidoInicial={sp?.editar === '1'} />;
   }
 
   const relatedProjects = projects.filter(
@@ -54,5 +56,5 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     ? relatedProjects
     : fallbackRelated.slice(0, 3);
 
-  return <ProjectDetailClient project={project} service={service} relatedProjects={finalRelated} />;
+  return <ProjectDetailClient project={project} service={service} relatedProjects={finalRelated} publicado={dadosPagina?.publicado ?? null} modoEmbutidoInicial={sp?.editar === '1'} />;
 }
