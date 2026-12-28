@@ -162,15 +162,18 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
 
           <div className="mt-12">
             <EditableText id="pages.portfolioDetail.objectiveLabel" as="h2" className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.objective}</EditableText>
-            <p onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined} className={`mt-4 text-base leading-relaxed text-black/70 sm:text-lg ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 hover:ring-rose-400' : ''}`}>{p.objective}</p>
+            <p data-editor-allow="true" onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined} className={`mt-4 text-base leading-relaxed text-black/70 sm:text-lg ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 hover:ring-rose-400' : ''}`}>{p.objective}</p>
           </div>
         </div>
       </section>
 
       <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-4xl">
-          <EditableText id="pages.portfolioDetail.solutionLabel" as="h2" className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.solution}</EditableText>
-          <div className={`mt-8 space-y-6 ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 p-2 hover:ring-rose-400' : ''}`} onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined}>
+          <div className="flex items-center justify-between gap-4">
+            <EditableText id="pages.portfolioDetail.solutionLabel" as="h2" className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.solution}</EditableText>
+            {modoEdicao && <button type="button" data-editor-allow="true" onClick={(e) => abrirTexto(e.currentTarget as HTMLElement)} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-3 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5"><Pencil className="h-3 w-3" /> Editar solução</button>}
+          </div>
+          <div data-editor-allow="true" className={`mt-8 space-y-6 ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 p-2 hover:ring-rose-400' : ''}`} onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined}>
             {p.solution.map((paragraph, i) => (
               <p key={`${i}-${paragraph.slice(0, 30)}`} className="text-base leading-relaxed text-black/70 sm:text-lg">{paragraph}</p>
             ))}

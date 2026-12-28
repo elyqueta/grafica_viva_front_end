@@ -298,6 +298,11 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
     url: 'Site',
     contactEmail: 'Email',
     contactPhone: 'Telefone',
+    cliente: 'Cliente',
+    objectivo: 'Objectivo (PT)',
+    objectivoEn: 'Objectivo (EN)',
+    solucao: 'Solução (PT, parágrafos separados por linha em branco)',
+    solucaoEn: 'Solução (EN, parágrafos separados por linha em branco)',
   };
 
   const camposTexto = seleccao.registo.textos
@@ -326,7 +331,7 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
         <div ref={scrollRef} onWheel={(e) => { const el = scrollRef.current; if (!el) return; el.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
           {camposTexto.map(({ campo: c, label }) => {
             const atual = obterCampoRegisto(tipo, idRegisto, c) ?? (seleccao.registo.textos?.[c] ?? '');
-            const multiline = c.includes('resumo') || c.includes('descricao') || c.startsWith('corpo');
+            const multiline = c.includes('resumo') || c.includes('descricao') || c.startsWith('corpo') || c.startsWith('solucao') || c.startsWith('objectivo');
             return (
               <label key={c} className="block">
                 <span className="text-xs font-semibold text-black/55">{label}</span>
@@ -335,7 +340,7 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
                     data-editor-allow="true"
                     value={atual}
                     onChange={(e) => actualizarCampoRegisto(tipo, idRegisto, c, e.target.value)}
-                    rows={c.startsWith('corpo') ? 8 : 3}
+                    rows={c.startsWith('corpo') || c.startsWith('solucao') ? 8 : 3}
                     className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2 text-sm text-black outline-none focus:border-rose-400"
                   />
                 ) : (
