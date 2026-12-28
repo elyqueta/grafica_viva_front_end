@@ -174,19 +174,19 @@ function mapearParceiro(p: ParceiroApi): Partner {
 }
 
 export async function fetchServicos(): Promise<ServiceItem[]> {
-  const { reachable, dados } = await getJson<{ dados: ServicoApi[] }>(`${base}/api/v1/publico/conteudos/servicos`);
+  const { reachable, dados } = await getJson<{ dados: ServicoApi[] }>(`${base}/api/v1/publico/conteudos/servicos?limite=6`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return SERVICES;
   return dados.dados.map(mapearServico);
 }
 
 export async function fetchParceiros(): Promise<Partner[]> {
-  const { reachable, dados } = await getJson<{ dados: ParceiroApi[] }>(`${base}/api/v1/publico/conteudos/parceiros`);
+  const { reachable, dados } = await getJson<{ dados: ParceiroApi[] }>(`${base}/api/v1/publico/conteudos/parceiros?limite=6`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return PARTNERS;
   return dados.dados.map(mapearParceiro);
 }
 
 export async function fetchArtigos(): Promise<BlogPost[]> {
-  const { reachable, dados } = await getJson<{ dados: ArtigoApi[] }>(`${base}/api/v1/publico/conteudos/artigos`);
+  const { reachable, dados } = await getJson<{ dados: ArtigoApi[] }>(`${base}/api/v1/publico/conteudos/artigos?limite=6`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return BLOG_POSTS;
   return dados.dados.map(mapearArtigo);
 }
@@ -198,7 +198,7 @@ export async function fetchArtigo(slug: string): Promise<BlogPost | null> {
 }
 
 export async function fetchProjetos(): Promise<PortfolioCard[]> {
-  const { reachable, dados } = await getJson<{ dados: ProjetoApi[] }>(`${base}/api/v1/publico/conteudos/projetos`);
+  const { reachable, dados } = await getJson<{ dados: ProjetoApi[] }>(`${base}/api/v1/publico/conteudos/projetos?limite=6`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return PROJECTS;
   return dados.dados.map(mapearProjeto);
 }
