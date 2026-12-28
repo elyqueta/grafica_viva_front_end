@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { CheckCircle2, Clock, FileSearch, Inbox, X } from 'lucide-react';
 import { useI18n } from '../../lib/LanguageContext';
 
 type Resultado = {
@@ -12,17 +13,21 @@ type Resultado = {
   actualizadoEm: string;
 };
 
-const ESTADOS: Record<string, string> = {
-  NOVO: 'Recebido',
-  LIDO: 'Em análise',
-  EM_TRATAMENTO: 'Em tratamento',
-  RESPONDIDO: 'Respondido',
-  ARQUIVADO: 'Arquivado',
-  SPAM: 'Indisponível',
+const ESTADOS: Record<string, { label: string; desc: string; icon: typeof Inbox; cls: string; bg: string }> = {
+  NOVO: { label: 'Recebido', desc: 'Recebemos o seu pedido e vamos analisá-lo em breve.', icon: Inbox, cls: 'text-rose-700', bg: 'bg-rose-50' },
+  LIDO: { label: 'Em análise', desc: 'A nossa equipa já está a analisar o seu pedido.', icon: FileSearch, cls: 'text-amber-700', bg: 'bg-amber-50' },
+  EM_TRATAMENTO: { label: 'Em tratamento', desc: 'O seu pedido está a ser tratado pela nossa equipa.', icon: Clock, cls: 'text-sky-700', bg: 'bg-sky-50' },
+  RESPONDIDO: { label: 'Respondido', desc: 'O seu pedido já foi respondido. Verifique o seu email.', icon: CheckCircle2, cls: 'text-emerald-700', bg: 'bg-emerald-50' },
+  ARQUIVADO: { label: 'Arquivado', desc: 'Este pedido foi arquivado.', icon: CheckCircle2, cls: 'text-stone-600', bg: 'bg-stone-100' },
+  SPAM: { label: 'Indisponível', desc: 'Não foi possível apresentar o estado deste pedido.', icon: FileSearch, cls: 'text-stone-600', bg: 'bg-stone-100' },
 };
 
 function dataPt(v: string) {
   return new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(v));
+}
+
+function nomeServico(v: string) {
+  return v.includes('-') && !v.includes(' ') ? v.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()) : v;
 }
 
 export function ConsultarHero() {
@@ -72,6 +77,13 @@ export function ConsultarOrcamento() {
     }
   }
 
+  useEffect(() => {
+    if (!resultado) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setResultado(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [resultado]);
+
   return (
     <div className="mx-auto max-w-2xl">
       <form onSubmit={consultar} className="rounded-sm border border-black/10 bg-white p-6 sm:p-8">
@@ -92,18 +104,39 @@ export function ConsultarOrcamento() {
         </div>
       </form>
 
-      {resultado && (
-        <div className="mt-6 rounded-sm border border-black/10 bg-white p-6 sm:p-8">
-          <p className="text-xs font-semibold tracking-widest text-black/40">{texto('orcamento.consultar.resultado', '[resultado]')}</p>
-          <p className="mt-3 text-2xl font-extrabold text-black">{texto(`orcamento.consultar.estado.${resultado.estado}`, ESTADOS[resultado.estado] ?? resultado.estado)}</p>
-          <dl className="mt-6 grid gap-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.referencia', 'Referência')}</dt><dd className="mt-1 text-black">{resultado.referencia}</dd></div>
-            <div><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.servico', 'Serviço')}</dt><dd className="mt-1 text-black">{resultado.servico}</dd></div>
-            <div><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.recebidoEm', 'Recebido em')}</dt><dd className="mt-1 text-black/70">{dataPt(resultado.criadoEm)}</dd></div>
-            <div><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.actualizadoEm', 'Última actualização')}</dt><dd className="mt-1 text-black/70">{dataPt(resultado.actualizadoEm)}</dd></div>
-          </dl>
-        </div>
-      )}
+      {resultado && (() => {
+        const estado = ESTADOS[resultado.estado] ?? { label: resultado.estado, desc: 'Estado do seu pedido.', icon: FileSearch, cls: 'text-black/70', bg: 'bg-stone-100' };
+        const Icon = estado.icon;
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true" aria-label="Estado do pedido" onClick={(e) => { if (e.target === e.currentTarget) setResultado(null); }}>
+            <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-black/10 bg-white shadow-xl sm:rounded-sm">
+              <div className="flex items-start justify-between gap-3 border-b border-black/10 px-6 py-4">
+                <p className="text-sm font-semibold text-black">{texto('orcamento.consultar.resultado', 'Estado do seu pedido')}</p>
+                <button type="button" onClick={() => setResultado(null)} className="cursor-pointer rounded-sm p-1 text-black/40 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+              </div>
+              <div className="px-6 py-8 text-center">
+                <div className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${estado.bg} ${estado.cls}`}>
+                  <Icon className="h-8 w-8" />
+                </div>
+                <p className="mt-5 text-2xl font-extrabold text-black">{texto(`orcamento.consultar.estado.${resultado.estado}`, estado.label)}</p>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-black/60">{estado.desc}</p>
+                <div className="mx-auto mt-6 inline-flex items-center rounded-full border border-black/10 bg-amber-50 px-4 py-2 text-xs font-semibold tracking-wide text-black/70">
+                  {resultado.referencia}
+                </div>
+              </div>
+              <dl className="grid gap-px border-t border-black/10 bg-black/5 text-sm sm:grid-cols-2">
+                <div className="bg-white px-6 py-4"><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.servico', 'Serviço')}</dt><dd className="mt-1 text-black">{nomeServico(resultado.servico)}</dd></div>
+                <div className="bg-white px-6 py-4"><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.referencia', 'Referência')}</dt><dd className="mt-1 text-black">{resultado.referencia}</dd></div>
+                <div className="bg-white px-6 py-4"><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.recebidoEm', 'Recebido em')}</dt><dd className="mt-1 text-black/70">{dataPt(resultado.criadoEm)}</dd></div>
+                <div className="bg-white px-6 py-4"><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.actualizadoEm', 'Última actualização')}</dt><dd className="mt-1 text-black/70">{dataPt(resultado.actualizadoEm)}</dd></div>
+              </dl>
+              <div className="flex justify-end border-t border-black/10 px-6 py-4">
+                <button type="button" onClick={() => setResultado(null)} className="cursor-pointer rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Fechar</button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
