@@ -267,7 +267,7 @@ const inputCls = 'w-full rounded-sm border border-black/15 px-3 py-2.5 outline-n
 const inputErroCls = 'w-full rounded-sm border border-rose-400 bg-rose-50/40 px-3 py-2.5 outline-none focus:border-rose-600';
 
 export default function ConteudosPage() {
-  const { fetchProtegido } = usePainelAuth();
+  const { fetchProtegido, papel } = usePainelAuth();
   const [tab, setTab] = useState<Tab>('artigos');
   const [artigos, setArtigos] = useState<Artigo[]>([]);
   const [projetos, setProjetos] = useState<Projeto[]>([]);
@@ -321,6 +321,9 @@ export default function ConteudosPage() {
   const [snapshotEdicao, setSnapshotEdicao] = useState<string>('');
   const [confirmarSemTraducao, setConfirmarSemTraducao] = useState<{ tipo: Tab; campos: { campo: string; label: string }[] } | null>(null);
   const [imagemModal, setImagemModal] = useState<string | null>(null);
+  const [modalLimpar, setModalLimpar] = useState(false);
+  const [senhaLimpar, setSenhaLimpar] = useState('');
+  const [aLimpar, setALimpar] = useState(false);
 
   const listaConteudoActual = (({ artigos, projetos, servicos, parceiros } as Record<string, unknown[]>)[tab] ?? []).filter((item) => {
         const q = pesquisaConteudo.trim().toLowerCase();
@@ -433,6 +436,33 @@ export default function ConteudosPage() {
       add(!!valor.texto?.trim() && !valor.textoEn?.trim(), 'textoEn', 'Texto (EN)');
     }
     return faltas;
+  }
+
+  async function limparTodoConteudo() {
+    if (!senhaLimpar.trim()) {
+      setToast({ variante: 'erro', titulo: 'Palavra-passe obrigatória', mensagem: 'Introduza a sua palavra-passe para confirmar.' });
+      return;
+    }
+    setALimpar(true);
+    try {
+      const res = await fetchProtegido('/api/v1/conteudos/limpar-todo-conteudo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ palavraPasse: senhaLimpar }),
+      });
+      await lerResposta(res);
+      setModalLimpar(false);
+      setSenhaLimpar('');
+      setArtigos([]); setProjetos([]); setServicos([]); setParceiros([]);
+      setCursores({ artigos: null, projetos: null, servicos: null, parceiros: null });
+      setProximoCursor(null);
+      setToast({ variante: 'sucesso', titulo: 'Conteúdo limpo', mensagem: 'Todo o conteúdo foi limpo.' });
+      void carregar(tab, undefined, false, true);
+    } catch (err) {
+      setToast({ variante: 'erro', titulo: 'Não foi possível limpar', mensagem: err instanceof Error ? err.message : 'Ocorreu um erro.' });
+    } finally {
+      setALimpar(false);
+    }
   }
 
   async function guardar(tipo: Tab | 'textos', forcarSemTraducao = false) {
@@ -563,9 +593,16 @@ export default function ConteudosPage() {
           <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Conteúdos do site</h1>
           <p className="mt-2 text-sm text-black/60">Gerir artigos, projectos, serviços e parceiros.</p>
         </div>
-        <button type="button" onClick={() => ({ artigos: abrirArtigo, projetos: abrirProjeto, servicos: abrirServico, parceiros: abrirParceiro, textos: abrirTexto })[tab](null)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
-          <Plus className="h-4 w-4" aria-hidden="true" /> {nomeNovo[tab]}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {papel === 'ADMIN' && (
+            <button type="button" onClick={() => { setSenhaLimpar(''); setModalLimpar(true); }} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">
+              <Trash2 className="h-4 w-4" aria-hidden="true" /> Limpar todo o conteúdo
+            </button>
+          )}
+          <button type="button" onClick={() => ({ artigos: abrirArtigo, projetos: abrirProjeto, servicos: abrirServico, parceiros: abrirParceiro, textos: abrirTexto })[tab](null)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
+            <Plus className="h-4 w-4" aria-hidden="true" /> {nomeNovo[tab]}
+          </button>
+        </div>
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -993,6 +1030,27 @@ export default function ConteudosPage() {
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={() => setEditarTexto(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
               <button type="button" onClick={() => void guardar('textos')} disabled={aGuardar || JSON.stringify(editarTexto) === snapshotEdicao} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:bg-black/20 disabled:text-black/45">{aGuardar && <Loader2 className="h-4 w-4 animate-spin" />} Guardar</button>
+            </div>
+          </div>
+        </ModalAcao>
+      )}
+
+      {modalLimpar && (
+        <ModalAcao titulo="Limpar todo o conteúdo" descricao="Esta acção apaga o conteúdo do CMS (páginas, artigos, projectos, serviços, parceiros e textos) e só pode ser feita uma vez." icone={<AlertCircle className="h-5 w-5" aria-hidden="true" />} onFechar={() => { if (!aLimpar) { setModalLimpar(false); setSenhaLimpar(''); } }}>
+          <div className="space-y-4 text-sm">
+            <div className="rounded-sm border border-rose-200 bg-rose-50 px-4 py-3 text-rose-800">
+              <p className="font-semibold">Atenção: acção permanente e única.</p>
+              <p className="mt-1 text-rose-700">Depois de confirmar, não será possível repetir esta limpeza.</p>
+            </div>
+            <label className="block">
+              <span className="text-xs font-semibold text-black/55">Confirme com a sua palavra-passe</span>
+              <input type="password" value={senhaLimpar} onChange={(e) => setSenhaLimpar(e.target.value)} className="mt-1 w-full rounded-sm border border-black/15 px-3 py-2.5 outline-none focus:border-rose-600" placeholder="Palavra-passe" autoComplete="current-password" />
+            </label>
+            <div className="flex justify-end gap-3 pt-2">
+              <button type="button" onClick={() => { setModalLimpar(false); setSenhaLimpar(''); }} disabled={aLimpar} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5 disabled:opacity-60">Cancelar</button>
+              <button type="button" onClick={() => void limparTodoConteudo()} disabled={aLimpar || !senhaLimpar.trim()} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60">
+                {aLimpar && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} Limpar conteúdo
+              </button>
             </div>
           </div>
         </ModalAcao>
