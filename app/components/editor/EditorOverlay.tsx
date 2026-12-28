@@ -55,7 +55,7 @@ export default function EditorOverlay({ seleccao, aoFechar, obterTexto, actualiz
     return <EditorImagemModal seleccao={seleccao} aoFechar={aoFechar} obterImagem={obterImagem} actualizarCampoImagem={actualizarCampoImagem} reporCampo={reporCampo} />;
   }
   if (seleccao.tipo === 'imagem-registo') {
-    return <EditorImagemRegistoModal seleccao={seleccao} aoFechar={aoFechar} obterImagemRegisto={obterImagemRegisto} actualizarImagemRegisto={actualizarImagemRegisto} reporImagemRegisto={reporImagemRegisto} />;
+    return <EditorImagemRegistoModal seleccao={seleccao} aoFechar={aoFechar} obterImagemRegisto={obterImagemRegisto} actualizarImagemRegisto={actualizarImagemRegisto} reporImagemRegisto={reporImagemRegisto} obterCampoRegisto={obterCampoRegisto} actualizarCampoRegisto={actualizarCampoRegisto} />;
   }
   if (seleccao.tipo === 'registo-texto') {
     return <EditorTextoRegistoModal seleccao={seleccao} aoFechar={aoFechar} obterCampoRegisto={obterCampoRegisto} actualizarCampoRegisto={actualizarCampoRegisto} />;
@@ -361,15 +361,23 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
   );
 }
 
-function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto }: {
+function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto, obterCampoRegisto, actualizarCampoRegisto }: {
   seleccao: Extract<Seleccao, { tipo: 'imagem-registo' }>;
   aoFechar: () => void;
   obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => string | null | undefined;
   actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video', url: string | null) => void;
   reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => void;
+  obterCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string) => string | undefined;
+  actualizarCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string, valor: string) => void;
 }) {
-  const { tipo, id: idRegisto, campo, rotulo } = seleccao.registo;
-  const actual = obterImagemRegisto(tipo, idRegisto, campo);
+  const { tipo, id: idRegisto, campo, rotulo, indiceGaleria, galeriaOriginal } = seleccao.registo;
+  const eGaleria = campo === 'galeria' && typeof indiceGaleria === 'number';
+  const galeriaActual = (): string[] => {
+    const raw = obterCampoRegisto(tipo, idRegisto, 'galeria');
+    if (typeof raw === 'string') { try { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr.filter((x) => typeof x === 'string'); } catch {} }
+    return Array.isArray(galeriaOriginal) ? [...galeriaOriginal] : [];
+  };
+  const actual = eGaleria ? (galeriaActual()[indiceGaleria!] ?? seleccao.srcAtual ?? null) : obterImagemRegisto(tipo, idRegisto, campo as 'imagem' | 'logo' | 'video');
   const [url, setUrl] = useState<string | null | undefined>(actual);
   const [erro, setErro] = useState<string | null>(null);
   const [progresso, setProgresso] = useState<number | null>(null);
@@ -415,7 +423,14 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
       });
       const res = await promessa;
       setUrl(res.url);
-      actualizarImagemRegisto(tipo, idRegisto, campo, res.url);
+      if (eGaleria) {
+        const arr = galeriaActual();
+        while (arr.length <= indiceGaleria!) arr.push('');
+        arr[indiceGaleria!] = res.url;
+        actualizarCampoRegisto(tipo, idRegisto, 'galeria', JSON.stringify(arr.filter(Boolean)));
+      } else {
+        actualizarImagemRegisto(tipo, idRegisto, campo as 'imagem' | 'logo' | 'video', res.url);
+      }
     } catch (e) {
       setErro(e instanceof Error ? e.message : (eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.'));
     } finally {
@@ -425,12 +440,23 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
 
   function apagar() {
     setUrl(null);
-    actualizarImagemRegisto(tipo, idRegisto, campo, null);
+    if (eGaleria) {
+      const arr = galeriaActual().filter((_, i) => i !== indiceGaleria);
+      actualizarCampoRegisto(tipo, idRegisto, 'galeria', JSON.stringify(arr));
+    } else {
+      actualizarImagemRegisto(tipo, idRegisto, campo as 'imagem' | 'logo' | 'video', null);
+    }
   }
   function repor() {
-    reporImagemRegisto(tipo, idRegisto, campo);
-    setUrl(undefined);
-    setErro(null);
+    if (eGaleria) {
+      // repor para valor original não é rastreado campo-a-campo aqui; limpar patch
+      setUrl(seleccao.srcAtual ?? undefined);
+      setErro(null);
+    } else {
+      reporImagemRegisto(tipo, idRegisto, campo as 'imagem' | 'logo' | 'video');
+      setUrl(undefined);
+      setErro(null);
+    }
   }
 
   const rect = seleccao.rect;

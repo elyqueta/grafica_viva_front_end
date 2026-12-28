@@ -8,7 +8,7 @@ import { usePainelAuth } from '../lib/PainelAuthContext';
 import { lerResposta } from '../lib/api';
 
 export type Papel = 'ADMIN' | 'EDITOR';
-export type Utilizador = { id: string; nome: string; email: string; papel: Papel; protegido?: boolean };
+export type Utilizador = { id: string; nome: string; email: string; papel: Papel; protegido?: boolean; podePublicar?: boolean };
 
 export function ModalUtilizador({
   utilizador,

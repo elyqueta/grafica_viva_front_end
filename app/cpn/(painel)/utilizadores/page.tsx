@@ -89,6 +89,32 @@ export default function UtilizadoresPage() {
     }
   }
 
+  async function alterarPublicacao(alvo: Utilizador, podePublicar: boolean) {
+    setAccaoId(alvo.id);
+    setFeedback(null);
+    try {
+      await lerResposta(
+        await fetchProtegido(`/api/v1/utilizadores/${alvo.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ podePublicar }),
+        }),
+      );
+      await carregar(true);
+      setFeedback({
+        variante: 'sucesso',
+        mensagem: podePublicar ? `${alvo.nome} já pode publicar.` : `${alvo.nome} já não pode publicar.`,
+      });
+    } catch (err) {
+      setFeedback({
+        variante: 'erro',
+        mensagem: err instanceof Error ? err.message : 'Não foi possível alterar a permissão de publicação.',
+      });
+    } finally {
+      setAccaoId(null);
+    }
+  }
+
   async function apagar() {
     if (!confirmar) return;
     setAApagar(true);
@@ -252,6 +278,16 @@ export default function UtilizadoresPage() {
                           >
                             {ocupado ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />}
                             {u.papel === 'EDITOR' ? 'Promover a admin' : 'Tornar editor'}
+                          </button>
+                        )}
+                        {!souEu && u.papel === 'EDITOR' && (
+                          <button
+                            type="button"
+                            disabled={ocupado}
+                            onClick={() => void alterarPublicacao(u, !u.podePublicar)}
+                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-sm border px-3 py-2 text-xs font-semibold disabled:opacity-60 ${u.podePublicar ? 'border-emerald-200 text-emerald-700 hover:bg-emerald-50' : 'border-black/10 text-black/60 hover:border-rose-600/40 hover:text-rose-600'}`}
+                          >
+                            {u.podePublicar ? 'Pode publicar' : 'Sem permissão para publicar'}
                           </button>
                         )}
                         <button

@@ -190,6 +190,7 @@ export default function EditorPagina() {
             versaoRef.current = v;
             enviarParaIframe({ tipo: 'EDITOR_INIT', pagina: paginaAlvo, rascunho: r, versao: v });
             setEstado(r ? 'guardado' : 'sem_alteracoes');
+            setMensagem(r ? 'Existem alterações não publicadas.' : null);
           } catch (e) {
             if (paginaRef.current !== paginaAlvo) return;
             // Mesmo sem rascunho, activa o editor para permitir edição local.
@@ -431,11 +432,9 @@ export default function EditorPagina() {
               {estado === 'erro' ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" /> : estado === 'publicado' || estado === 'guardado' ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> : estado === 'a_guardar' || estado === 'a_publicar' ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-black/50" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />}
               <span className="truncate font-medium text-black/60">{etiquetaEstado}</span>
             </div>
-            {papel === 'ADMIN' && (
-              <button type="button" data-editor-allow="true" onClick={() => void publicar()} disabled={estado === 'a_guardar' || estado === 'a_publicar' || (estado === 'sem_alteracoes' && !rascunho)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-50 sm:px-3">
-                <Send className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Publicar</span>
-              </button>
-            )}
+            <button type="button" data-editor-allow="true" onClick={() => void publicar()} disabled={estado === 'a_guardar' || estado === 'a_publicar' || (estado === 'sem_alteracoes' && !rascunho)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-50 sm:px-3">
+              <Send className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Publicar</span>
+            </button>
           </div>
         </div>
       </div>
@@ -459,6 +458,7 @@ export default function EditorPagina() {
                 versaoRef.current = v;
                 setConflito(null);
                 setEstado(r ? 'guardado' : 'sem_alteracoes');
+            setMensagem(r ? 'Existem alterações não publicadas.' : null);
                 estadoRef.current = r ? 'guardado' : 'sem_alteracoes';
                 setMensagem('Versão mais recente carregada.');
                 enviarParaIframe({ tipo: 'EDITOR_ATUALIZAR_RASCUNHO', rascunho: r, versao: v });

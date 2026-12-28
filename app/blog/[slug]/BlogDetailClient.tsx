@@ -190,28 +190,12 @@ function Conteudo({ post, relatedPosts, previousPost, nextPost, notFound }: Omit
               {modoEdicao ? (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                   {p.gallery.map((src, idx) => (
-                    <label key={`${src}-${idx}`} className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-sm bg-stone-100 ring-1 ring-black/10">
+                    <button key={`${src}-${idx}`} type="button" data-editor-allow="true" onClick={(e) => { if (!post) return; editor?.seleccionarImagemRegisto('artigos', post.slug, 'galeria', `Galeria do artigo › imagem ${idx + 1}`, e.currentTarget as HTMLElement, src, idx, post.gallery ?? []); }} className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-sm bg-stone-100 ring-1 ring-black/10 text-left">
                       <ImagemComFallback src={src} alt={p.title} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/35">
                         <span className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-black opacity-0 shadow-sm transition-opacity group-hover:opacity-100">Substituir imagem</span>
                       </div>
-                      <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={async (e) => {
-                        const file = e.target.files?.[0];
-                        e.currentTarget.value = '';
-                        if (!file || !post) return;
-                        const form = new FormData();
-                        form.append('ficheiro', file);
-                        try {
-                          const res = await fetch('/api/v1/conteudos/imagens', { method: 'POST', credentials: 'include', body: form });
-                          const json = await res.json();
-                          const url = json?.dados?.url as string | undefined;
-                          if (!url) return;
-                          const atual = [...(p.gallery ?? [])];
-                          atual[idx] = url;
-                          editor?.actualizarCampoRegisto('artigos', post.slug, 'galeria', JSON.stringify(atual));
-                        } catch {}
-                      }} />
-                    </label>
+                    </button>
                   ))}
                 </div>
               ) : (
