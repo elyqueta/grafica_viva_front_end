@@ -9,6 +9,7 @@ type Resultado = {
   referencia: string;
   estado: string;
   servico: string;
+  resposta?: string | null;
   criadoEm: string;
   actualizadoEm: string;
 };
@@ -123,6 +124,12 @@ export function ConsultarOrcamento() {
                 <div className="mx-auto mt-6 inline-flex items-center rounded-full border border-black/10 bg-amber-50 px-4 py-2 text-xs font-semibold tracking-wide text-black/70">
                   {resultado.referencia}
                 </div>
+                {resultado.resposta?.trim() && (
+                  <div className="mx-auto mt-6 max-w-md rounded-sm border border-rose-100 bg-rose-50/40 px-5 py-4 text-left">
+                    <p className="text-xs font-semibold tracking-wide text-rose-700/70">Resposta da Gráfica Viva</p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-black/75">{resultado.resposta}</p>
+                  </div>
+                )}
               </div>
               <dl className="grid gap-px border-t border-black/10 bg-black/5 text-sm sm:grid-cols-2">
                 <div className="bg-white px-6 py-4"><dt className="text-xs font-semibold tracking-wide text-black/40">{texto('orcamento.consultar.servico', 'Serviço')}</dt><dd className="mt-1 text-black">{nomeServico(resultado.servico)}</dd></div>
