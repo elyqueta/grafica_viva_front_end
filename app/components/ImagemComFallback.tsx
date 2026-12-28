@@ -10,20 +10,21 @@ type Props = Omit<ImageProps, 'onError'> & {
 
 export default function ImagemComFallback({ fallbackClassName = '', className = '', alt, fill, ...props }: Props) {
   const [erro, setErro] = useState(false);
+  const [tentouUnoptimized, setTentouUnoptimized] = useState(false);
 
   if (erro) {
     if (fill) {
       return (
-        <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/35 ${fallbackClassName}`}>
-          <ImagePlus className="h-7 w-7 text-black/20" aria-hidden="true" />
+        <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/40 ${fallbackClassName}`}>
+          <ImagePlus className="h-7 w-7 text-black/25" aria-hidden="true" />
           <span className="text-[11px] font-medium">Imagem indisponível</span>
         </div>
       );
     }
     return (
-      <div className={`flex min-h-[8rem] w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/35 ${fallbackClassName}`} style={{ aspectRatio: '4 / 5' }}>
-        <ImagePlus className="h-7 w-7 text-black/20" aria-hidden="true" />
-        <span className="text-[11px] font-medium">Imagem indisponível</span>
+      <div className={`flex h-full min-h-[3rem] w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/40 ${fallbackClassName}`}>
+        <ImagePlus className="h-5 w-5 text-black/25" aria-hidden="true" />
+        <span className="text-[10px] font-medium">Imagem indisponível</span>
       </div>
     );
   }
@@ -34,7 +35,14 @@ export default function ImagemComFallback({ fallbackClassName = '', className = 
       fill={fill}
       alt={alt}
       className={className}
-      onError={() => setErro(true)}
+      unoptimized={props.unoptimized || tentouUnoptimized}
+      onError={() => {
+        if (!tentouUnoptimized && !props.unoptimized) {
+          setTentouUnoptimized(true);
+          return;
+        }
+        setErro(true);
+      }}
     />
   );
 }
