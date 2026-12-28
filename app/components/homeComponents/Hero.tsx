@@ -112,7 +112,7 @@ export default function Hero() {
       </div>
       <div className="absolute inset-0 bg-black/30" />
 
-      {!modoEmbutido && (
+      {!modoEmbutido && !modoEdicao && (
         <SplashCursor
           rainbow
           size={1}

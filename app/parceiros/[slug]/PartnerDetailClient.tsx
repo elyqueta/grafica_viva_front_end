@@ -94,10 +94,10 @@ function PartnerDetailInner({ partner }: { partner: Partner }) {
     <PageShell footer={<Footer />}>
       <Navbar />
       <section className="relative w-full bg-amber-50">
-        <div className="relative h-[55vh] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
+        <div className="relative h-[60vh] min-h-[420px] w-full overflow-hidden sm:h-[65vh] lg:h-[75vh]">
           <div className="absolute inset-0">
             {logo ? (
-              <MediaReveal poster={logo} alt={nome} priority videoSrc={videoAtivo} className="absolute inset-0" fit="contain" />
+              <MediaReveal poster={logo} alt={nome} priority videoSrc={videoAtivo} className="absolute inset-0" />
             ) : (
               <div className="absolute inset-0 bg-stone-200">
                 <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => {
@@ -146,9 +146,9 @@ function PartnerDetailInner({ partner }: { partner: Partner }) {
               </>
             )}
           </div>
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-          {!modoEmbutido && <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />}
-          <div className={`absolute inset-x-0 bottom-0 z-10 px-6 pb-10 lg:px-10 lg:pb-16 ${modoEdicao ? 'pointer-events-none' : ''}`}>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+          {!modoEmbutido && !modoEdicao && <SplashCursor rainbow size={1} force={1} swirl={3} trail={1} clickSplash contained zIndex={20} />}
+          <div className={`absolute inset-x-0 bottom-0 z-10 px-6 pb-12 sm:pb-10 lg:px-10 lg:pb-16 ${modoEdicao ? 'pointer-events-none' : ''}`}>
             <div className="mx-auto max-w-4xl">
               <p
                 className={`text-xs font-semibold tracking-widest text-white/70 ${modoEdicao ? 'pointer-events-auto cursor-pointer rounded-sm outline-none ring-1 ring-dashed ring-white/20 hover:ring-rose-300' : ''}`}
