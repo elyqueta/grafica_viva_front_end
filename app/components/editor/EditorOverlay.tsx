@@ -402,8 +402,8 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
           try {
             const json = JSON.parse(xhr.responseText);
             if (xhr.status >= 200 && xhr.status < 300 && json?.dados?.url) resolve({ url: json.dados.url as string, publicId: json?.dados?.publicId as string | undefined });
-            else reject(new Error(json?.mensagem || 'Não foi possível enviar a imagem.'));
-          } catch { reject(new Error('Não foi possível enviar a imagem.')); }
+            else reject(new Error(json?.mensagem || json?.message || (eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.')));
+          } catch { reject(new Error(eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.')); }
         };
         xhr.onerror = () => reject(new Error(eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.'));
         xhr.open('POST', eVideo ? '/api/v1/conteudos/videos' : '/api/v1/conteudos/imagens');
@@ -444,7 +444,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
   const preview = url === null ? null : (url || seleccao.srcAtual || null);
 
   return (
-    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-modal="true" aria-label="Editar imagem">
+    <div ref={caixaRef} className={mobile ? 'fixed inset-x-0 bottom-0 z-[200]' : 'fixed z-[200]'} style={mobile ? { maxHeight: maxH } : { left, top, width: larguraModal, maxHeight: maxH }} role="dialog" aria-modal="true" aria-label={eVideo ? 'Editar vídeo' : 'Editar imagem'}>
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
           <div>
@@ -614,7 +614,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
           try {
             const json = JSON.parse(xhr.responseText);
             if (xhr.status >= 200 && xhr.status < 300 && json?.dados?.url) resolve({ url: json.dados.url as string, publicId: json?.dados?.publicId as string | undefined, duracao: json?.dados?.duracao as number | undefined });
-            else reject(new Error(json?.mensagem || (eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.')));
+            else reject(new Error(json?.mensagem || json?.message || (eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.')));
           } catch { reject(new Error(eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.')); }
         };
         xhr.onerror = () => reject(new Error(eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.'));
