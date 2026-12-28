@@ -217,7 +217,7 @@ export default function BlogList() {
                     </div>
                     <div className="mt-4 px-5 sm:px-0">
                       <p className="text-sm leading-relaxed text-black/60">{post.excerpt}</p>
-                      <p className="mt-2 text-xs text-black/40">{post.date}</p>
+                      <p className="mt-2 text-xs text-black/60">{post.date}</p>
                       {modoEdicao && (
                         <button type="button" data-editor-allow="true" onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirTexto(post, e.currentTarget as HTMLElement); }} className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-3 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5">
                           <Pencil className="h-3 w-3" /> Editar texto

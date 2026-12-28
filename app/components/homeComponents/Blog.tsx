@@ -64,7 +64,7 @@ export default function Blog() {
     >
       <div className="mx-auto max-w-3xl">
         <div data-blog-reveal className="text-center">
-          <EditableText id="home.blog.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.blog.label}</EditableText>
+          <EditableText id="home.blog.label" as="p" className="text-xs font-semibold tracking-widest text-black/60">{t.home.blog.label}</EditableText>
           <EditableText id="home.blog.title" as="h2" className="mt-2 text-2xl font-extrabold text-black sm:text-3xl" tamanhos={{P:'text-xl sm:text-2xl',M:'text-2xl sm:text-3xl',G:'text-3xl sm:text-4xl'}} classNameTamanho="text-2xl sm:text-3xl">{t.home.blog.title}</EditableText>
         </div>
 
@@ -94,7 +94,7 @@ export default function Blog() {
                 className="relative block py-6"
               >
                 <div className="flex items-baseline gap-4">
-                  <span className="text-xs text-black/40">
+                  <span className="text-xs text-black/60">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <h3
@@ -117,7 +117,7 @@ export default function Blog() {
                     <p className="text-sm text-black/60 sm:text-base">
                       {post.excerpt}
                     </p>
-                    <p className="mt-2 text-xs text-black/40">{post.date}</p>
+                    <p className="mt-2 text-xs text-black/60">{post.date}</p>
                   </div>
                 </div>
                 {modoEdicao && (

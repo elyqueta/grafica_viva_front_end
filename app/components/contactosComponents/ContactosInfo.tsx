@@ -38,9 +38,9 @@ export default function ContactosInfo() {
       <div className="mx-auto max-w-3xl">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div data-contactos-info className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
-            <Mail className="h-5 w-5 text-black/40" />
+            <Mail className="h-5 w-5 text-black/60" />
             <div>
-              <EditableText id="pages.contacts.emailLabel" as="p" className="text-xs font-semibold text-black/40">{t.home.contact.email}</EditableText>
+              <EditableText id="pages.contacts.emailLabel" as="p" className="text-xs font-semibold text-black/60">{t.home.contact.email}</EditableText>
               <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm text-black/80 underline underline-offset-4 hover:text-black">
                 <EditableText id="home.contact.emailValue" as="span">{CONTACT_EMAIL}</EditableText>
               </a>
@@ -48,9 +48,9 @@ export default function ContactosInfo() {
           </div>
 
           <div data-contactos-info className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
-            <Phone className="h-5 w-5 text-black/40" />
+            <Phone className="h-5 w-5 text-black/60" />
             <div>
-              <EditableText id="pages.contacts.phoneLabel" as="p" className="text-xs font-semibold text-black/40">{t.home.contact.phone}</EditableText>
+              <EditableText id="pages.contacts.phoneLabel" as="p" className="text-xs font-semibold text-black/60">{t.home.contact.phone}</EditableText>
               <a href={`tel:${CONTACT_PHONE}`} className="mt-1 block text-sm text-black/80 underline underline-offset-4 hover:text-black">
                 <EditableText id="home.contact.phoneValue" as="span">{CONTACT_PHONE}</EditableText>
               </a>
@@ -58,9 +58,9 @@ export default function ContactosInfo() {
           </div>
 
           <div data-contactos-info className="flex flex-col items-center gap-3 text-center sm:items-start sm:text-left">
-            <MapPin className="h-5 w-5 text-black/40" />
+            <MapPin className="h-5 w-5 text-black/60" />
             <div>
-              <EditableText id="pages.contacts.addressLabel" as="p" className="text-xs font-semibold text-black/40">{t.home.contact.address}</EditableText>
+              <EditableText id="pages.contacts.addressLabel" as="p" className="text-xs font-semibold text-black/60">{t.home.contact.address}</EditableText>
               <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT_ADDRESS)}`} target="_blank" rel="noopener noreferrer" className="mt-1 block text-sm text-black/80 underline underline-offset-4 hover:text-black">
                 <EditableText id="home.contact.addressValue" as="span">{CONTACT_ADDRESS}</EditableText>
               </a>

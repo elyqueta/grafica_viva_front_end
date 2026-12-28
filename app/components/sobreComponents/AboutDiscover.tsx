@@ -229,7 +229,7 @@ export default function AboutDiscover() {
     >
       <div className="mx-auto max-w-2xl text-center">
         <div data-discover-reveal>
-          <EditableText id="pages.about.discoverLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+          <EditableText id="pages.about.discoverLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">
             {t.pages.about.discoverLabel}
           </EditableText>
         </div>

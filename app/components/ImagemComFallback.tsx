@@ -21,14 +21,14 @@ export default function ImagemComFallback({ fallbackClassName = '', className = 
   if (erro || !srcStr.trim()) {
     if (fill) {
       return (
-        <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/40 ${fallbackClassName}`}>
+        <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/60 ${fallbackClassName}`}>
           <ImagePlus className="h-7 w-7 text-black/25" aria-hidden="true" />
           <span className="text-[11px] font-medium">Imagem indisponível</span>
         </div>
       );
     }
     return (
-      <div className={`flex h-full min-h-[3rem] w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/40 ${fallbackClassName}`}>
+      <div className={`flex h-full min-h-[3rem] w-full flex-col items-center justify-center gap-1 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/60 ${fallbackClassName}`}>
         <ImagePlus className="h-5 w-5 text-black/25" aria-hidden="true" />
         <span className="text-[10px] font-medium">Imagem indisponível</span>
       </div>

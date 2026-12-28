@@ -38,7 +38,7 @@ export default function Services() {
   return (
     <section id="servicos" className="relative w-full bg-amber-50">
       <div className="mx-auto max-w-7xl px-6 pt-24 lg:px-10">
-        <EditableText id="home.projects.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.projects.label}</EditableText>
+        <EditableText id="home.projects.label" as="p" className="text-xs font-semibold tracking-widest text-black/60">{t.home.projects.label}</EditableText>
         <EditableText id="home.projects.title" as="h2" className="mt-2 text-3xl font-extrabold text-black sm:text-4xl" tamanhos={{P:'text-2xl sm:text-3xl',M:'text-3xl sm:text-4xl',G:'text-4xl sm:text-5xl'}} classNameTamanho="text-3xl sm:text-4xl">{t.home.projects.title}</EditableText>
         <EditableText id="home.projects.subtitle" as="p" className="mt-4 max-w-xl text-base text-black/60 sm:text-lg" tamanhos={{P:'text-sm sm:text-base',M:'text-base sm:text-lg',G:'text-lg sm:text-xl'}} classNameTamanho="text-base sm:text-lg">{t.home.projects.subtitle}</EditableText>
       </div>

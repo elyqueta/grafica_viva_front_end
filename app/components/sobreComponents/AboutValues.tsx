@@ -56,7 +56,7 @@ export default function AboutValues() {
     >
       <div className="mx-auto max-w-2xl">
         <div data-values-reveal>
-          <EditableText id="pages.about.valuesLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+          <EditableText id="pages.about.valuesLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">
             {t.pages.about.valuesLabel}
           </EditableText>
         </div>
@@ -79,7 +79,7 @@ export default function AboutValues() {
                 className="block w-full cursor-pointer py-6 text-left"
               >
                 <div className="flex items-baseline gap-4">
-                  <span className="text-xs text-black/40">{value.number}</span>
+                  <span className="text-xs text-black/60">{value.number}</span>
                   <EditableText
                     id={`pages.about.values.${index}.title`}
                     as="h3"

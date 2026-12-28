@@ -15,7 +15,7 @@ export default function BlogHero() {
         <EditableText
           id="pages.blog.label"
           as="p"
-          className={`text-xs font-semibold tracking-widest text-black/40 ${modoEmbutido ? '' : 'fade-up-soft'}`}
+          className={`text-xs font-semibold tracking-widest text-black/60 ${modoEmbutido ? '' : 'fade-up-soft'}`}
           style={modoEmbutido ? undefined : { animationDelay: '40ms' }}
         >
           {t.pages.blog.label}

@@ -44,7 +44,7 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
       className="relative w-full overflow-hidden bg-amber-50 px-6 py-24 lg:px-10 lg:py-32"
     >
       <div className="relative mx-auto max-w-3xl text-center">
-        <EditableText id="home.contact.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.contact.label}</EditableText>
+        <EditableText id="home.contact.label" as="p" className="text-xs font-semibold tracking-widest text-black/60">{t.home.contact.label}</EditableText>
         <EditableText id="home.contact.title" as="h2" className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl lg:text-5xl" tamanhos={{P:'text-2xl sm:text-3xl lg:text-4xl',M:'text-3xl sm:text-4xl lg:text-5xl',G:'text-4xl sm:text-5xl lg:text-6xl'}} classNameTamanho="text-3xl sm:text-4xl lg:text-5xl">{t.home.contact.title}</EditableText>
         <EditableText id="home.contact.subtitle" as="p" className="mt-4 text-base text-black/60 sm:text-lg" tamanhos={{P:'text-sm sm:text-base',M:'text-base sm:text-lg',G:'text-lg sm:text-xl'}} classNameTamanho="text-base sm:text-lg">{t.home.contact.subtitle}</EditableText>
 
@@ -65,9 +65,9 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
           className="mt-16 grid grid-cols-1 gap-6 border-t border-black/10 pt-10 text-left sm:grid-cols-3"
         >
           <div className="flex items-start gap-3">
-            <Mail className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
+            <Mail className="mt-0.5 h-4 w-4 shrink-0 text-black/60" />
             <div>
-              <p className="text-xs text-black/40">{t.home.contact.email}</p>
+              <p className="text-xs text-black/60">{t.home.contact.email}</p>
               <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}`} target="_blank" rel="noopener noreferrer" className="hover:text-rose-700">
                 <EditableText id="home.contact.emailValue" as="p" className="text-sm font-medium text-black/80 underline decoration-black/20 underline-offset-2" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
                   {CONTACT_EMAIL}
@@ -77,9 +77,9 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
           </div>
 
           <div className="flex items-start gap-3">
-            <Phone className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
+            <Phone className="mt-0.5 h-4 w-4 shrink-0 text-black/60" />
             <div>
-              <p className="text-xs text-black/40">{t.home.contact.phone}</p>
+              <p className="text-xs text-black/60">{t.home.contact.phone}</p>
               <a href={`tel:${CONTACT_PHONE.replace(/[^\d+]/g, '')}`} className="hover:text-rose-700">
                 <EditableText id="home.contact.phoneValue" as="p" className="text-sm font-medium text-black/80 underline decoration-black/20 underline-offset-2" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
                   {CONTACT_PHONE}
@@ -89,9 +89,9 @@ export default function Contact({ sectionId }: { sectionId?: string } = {}) {
           </div>
 
           <div className="flex items-start gap-3">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-black/40" />
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-black/60" />
             <div>
-              <p className="text-xs text-black/40">{t.home.contact.address}</p>
+              <p className="text-xs text-black/60">{t.home.contact.address}</p>
               <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONTACT_ADDRESS)}`} target="_blank" rel="noopener noreferrer" className="hover:text-rose-700">
                 <EditableText id="home.contact.addressValue" as="p" className="text-sm font-medium text-black/80 underline decoration-black/20 underline-offset-2" tamanhos={{P:'text-xs',M:'text-sm',G:'text-base'}} classNameTamanho="text-sm">
                   {CONTACT_ADDRESS}

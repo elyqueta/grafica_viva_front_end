@@ -100,7 +100,7 @@ export default function ServicosGrid() {
     <section ref={sectionRef} className="relative w-full bg-amber-50 pt-4 lg:pt-6">
       <div className="mx-auto px-6 lg:px-10">
         <div data-servicos-reveal>
-          <EditableText id="pages.services.gridLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+          <EditableText id="pages.services.gridLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">
             {t.pages.services.gridLabel}
           </EditableText>
         </div>

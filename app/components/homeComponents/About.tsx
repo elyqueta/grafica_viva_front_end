@@ -93,7 +93,7 @@ export default function About() {
     >
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-12 lg:items-center lg:justify-between lg:gap-8">
         <div data-about-label className="w-full text-center lg:w-1/4 lg:text-left">
-          <EditableText id="home.about.label" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.home.about.label}</EditableText>
+          <EditableText id="home.about.label" as="p" className="text-xs font-semibold tracking-widest text-black/60">{t.home.about.label}</EditableText>
           <EditableText id="home.about.brand" as="p" className="mt-1 text-sm font-semibold text-black/70">{t.home.about.brand}</EditableText>
         </div>
 

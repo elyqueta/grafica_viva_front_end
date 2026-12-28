@@ -56,7 +56,7 @@ function ManifestSection({
       className="flex min-h-screen flex-col justify-center gap-20 py-20 lg:py-28"
     >
       <div data-manifest-reveal className="max-w-2xl">
-        <EditableText id={`pages.manifesto.${id}.label`} as="p" className="text-sm font-semibold tracking-widest text-black/40">
+        <EditableText id={`pages.manifesto.${id}.label`} as="p" className="text-sm font-semibold tracking-widest text-black/60">
           {label}
         </EditableText>
         <EditableText id={`pages.manifesto.${id}.text`} as="p" className="mt-4 text-xl leading-relaxed text-black sm:text-2xl">
@@ -187,7 +187,7 @@ function VisualEntropia() {
           {locale === 'en' ? 'Apply energy' : 'Aplicar energia'}
       </button>
       {energised && (
-        <p className="text-sm text-black/40">
+        <p className="text-sm text-black/60">
           {locale === 'en' ? 'order costs energy to maintain' : 'a ordem custa energia para se manter'}
         </p>
       )}
@@ -297,7 +297,7 @@ function VisualObservador() {
           <span className="h-3 w-3 rounded-full bg-black" />
         </button>
       </div>
-      <p className="text-sm text-black/40">
+      <p className="text-sm text-black/60">
         {approved
           ? (locale === 'en' ? 'Proof approved, ready for print' : '          Prova aprovada, segue para impressão')
           : (locale === 'en' ? 'Click to review the proof' : '          Clica para rever a prova')}
@@ -404,7 +404,7 @@ function VisualEscolha() {
 
   return (
     <div className="flex flex-col items-center gap-8">
-      <p className="text-sm text-black/40">          Cinco papéis, escolhe só um</p>
+      <p className="text-sm text-black/60">          Cinco papéis, escolhe só um</p>
       <div className="flex gap-3 sm:gap-4">
         {PAPERS.map((paper, i) => (
           <div
@@ -430,7 +430,7 @@ function VisualEscolha() {
         ))}
       </div>
       {openIndex !== null && (
-        <p className="text-sm text-black/40">
+        <p className="text-sm text-black/60">
               Escolheste {PAPERS[openIndex]}, as outras portas ficam fechadas
         </p>
       )}
@@ -510,7 +510,7 @@ function VisualPerda() {
           Perder folha
         </button>
       </div>
-      <p className="text-sm text-black/40">
+      <p className="text-sm text-black/60">
           Ganhas {gain} folhas / perdes {loss} folhas
       </p>
     </div>
@@ -538,7 +538,7 @@ function VisualConfianca() {
   return (
     <div className="flex w-full max-w-sm flex-col gap-8">
       <div>
-        <p className="mb-2 text-sm text-black/40">[nós]</p>
+        <p className="mb-2 text-sm text-black/60">[nós]</p>
         <div className="h-2.5 w-full rounded-full bg-black/10">
           <div
             className="h-full rounded-full bg-black transition-all duration-500"
@@ -547,7 +547,7 @@ function VisualConfianca() {
         </div>
       </div>
       <div>
-        <p className="mb-2 text-sm text-black/40">[cliente]</p>
+        <p className="mb-2 text-sm text-black/60">[cliente]</p>
         <div className="h-2.5 w-full rounded-full bg-black/10">
           <div
             className="h-full rounded-full bg-rose-600 transition-all duration-500"
@@ -638,7 +638,7 @@ export default function PortfolioManifest() {
       <section className="flex min-h-screen w-full flex-col justify-center px-6 pb-20 pt-36 lg:px-10 lg:pt-44">
         <div className="ml-auto max-w-2xl text-right">
           <div data-manifest-intro>
-            <EditableText id="pages.manifesto.intro.label" as="p" className="text-sm font-semibold tracking-widest text-black/40">
+            <EditableText id="pages.manifesto.intro.label" as="p" className="text-sm font-semibold tracking-widest text-black/60">
               {texto('manifesto.intro.label', '[manifesto]')}
             </EditableText>
           </div>
@@ -648,7 +648,7 @@ export default function PortfolioManifest() {
             </EditableText>
           </div>
           <div data-manifest-intro>
-            <EditableText id="pages.manifesto.intro.scroll" as="p" className="mt-12 text-sm text-black/40">
+            <EditableText id="pages.manifesto.intro.scroll" as="p" className="mt-12 text-sm text-black/60">
               {texto('manifesto.intro.scroll', 'As ideias começam abaixo, desliza')}
             </EditableText>
           </div>
@@ -673,7 +673,7 @@ export default function PortfolioManifest() {
                   />
                   {activeIndex === i && (
                     <span className="flex items-baseline gap-2">
-                      <span className="text-xs text-black/40">
+                      <span className="text-xs text-black/60">
                         {item.number}
                       </span>
                       <span className="text-sm font-semibold text-black">
@@ -800,7 +800,7 @@ export default function PortfolioManifest() {
             </p>
             <p
               data-manifest-reveal
-              className="text-base tracking-widest text-black/40"
+              className="text-base tracking-widest text-black/60"
             >
               {texto('manifesto.final.brand', '[gráfica viva]')}
             </p>

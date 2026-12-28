@@ -184,7 +184,7 @@ function PortfolioInner() {
 
       <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
         <div className="mx-auto max-w-3xl text-center">
-          <EditableText id="pages.portfolio.manifestoLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">{t.pages.portfolio.manifestoLabel}</EditableText>
+          <EditableText id="pages.portfolio.manifestoLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">{t.pages.portfolio.manifestoLabel}</EditableText>
           <EditableText id="pages.portfolio.manifestoTitle" as="h2" className="mt-4 text-3xl font-extrabold leading-tight text-black sm:text-4xl">{t.pages.portfolio.manifestoTitle}</EditableText>
           <EditableText id="pages.portfolio.manifestoSubtitle" as="p" className="mt-4 text-base leading-relaxed text-black/60 sm:text-lg">{t.pages.portfolio.manifestoSubtitle}</EditableText>
           <Link href="/manifesto" className="mt-8 inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700">

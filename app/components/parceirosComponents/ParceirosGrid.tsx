@@ -112,7 +112,7 @@ export default function ParceirosGrid() {
                     )}
                   </div>
                   <div className="p-5 text-left">
-                    <p className="text-xs font-semibold tracking-widest text-black/40">
+                    <p className="text-xs font-semibold tracking-widest text-black/60">
                       [{partner.category}]
                     </p>
                     <p className="mt-1 text-base font-semibold text-black sm:text-lg">

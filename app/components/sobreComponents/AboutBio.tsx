@@ -92,7 +92,7 @@ export default function AboutBio() {
     >
       <div className="mx-auto max-w-4xl text-center">
         <div data-bio-reveal>
-          <EditableText id="pages.about.bioLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+          <EditableText id="pages.about.bioLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">
             {t.pages.about.bioLabel}
           </EditableText>
         </div>
@@ -125,7 +125,7 @@ export default function AboutBio() {
 
         <div className="text-center">
           <div data-bio-reveal>
-            <EditableText id="pages.about.bioWhatLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+            <EditableText id="pages.about.bioWhatLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">
               {t.pages.about.bioWhatLabel}
             </EditableText>
           </div>
@@ -164,7 +164,7 @@ export default function AboutBio() {
               data-services-item
               className="flex items-baseline gap-4 py-5"
             >
-              <span className="text-xs text-black/40">{service.number}</span>
+              <span className="text-xs text-black/60">{service.number}</span>
               <div>
                 <EditableText id={`pages.about.bioServices.${index}.title`} as="p" className="text-lg font-semibold text-black sm:text-xl" tamanhos={{ P: 'text-base sm:text-lg', M: 'text-lg sm:text-xl', G: 'text-xl sm:text-2xl' }} classNameTamanho="text-lg sm:text-xl">
                   {service.title}

@@ -166,7 +166,7 @@ export default function Footer() {
         <div className="mx-auto max-w-7xl">
           <div className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <div className="max-w-xs">
-              <EditableText id="footer.contact" as="p" data-footer-label={undefined} className="text-[10px] font-semibold tracking-widest text-black/40" tamanhos={{P:'text-[9px]',M:'text-[10px]',G:'text-xs'}} classNameTamanho="text-[10px]">
+              <EditableText id="footer.contact" as="p" data-footer-label={undefined} className="text-[10px] font-semibold tracking-widest text-black/60" tamanhos={{P:'text-[9px]',M:'text-[10px]',G:'text-xs'}} classNameTamanho="text-[10px]">
                 {t.footer.contact}
               </EditableText>
               <EditableText id="footer.needQuote" as="h2" className="mt-2 text-xl font-extrabold text-black sm:text-2xl lg:text-4xl" tamanhos={{P:'text-lg sm:text-xl lg:text-3xl',M:'text-xl sm:text-2xl lg:text-4xl',G:'text-2xl sm:text-3xl lg:text-5xl'}} classNameTamanho="text-xl sm:text-2xl lg:text-4xl">
@@ -192,9 +192,9 @@ export default function Footer() {
               return (
               <div key={column.heading} data-footer-column>
                 {headingId ? (
-                  <EditableText id={headingId} as="p" className="text-xs font-semibold tracking-widest text-black/40" tamanhos={{P:'text-[11px]',M:'text-xs',G:'text-sm'}} classNameTamanho="text-xs">{column.heading}</EditableText>
+                  <EditableText id={headingId} as="p" className="text-xs font-semibold tracking-widest text-black/60" tamanhos={{P:'text-[11px]',M:'text-xs',G:'text-sm'}} classNameTamanho="text-xs">{column.heading}</EditableText>
                 ) : (
-                  <p className="text-xs font-semibold tracking-widest text-black/40">{column.heading}</p>
+                  <p className="text-xs font-semibold tracking-widest text-black/60">{column.heading}</p>
                 )}
                 <ul className="mt-2 space-y-1.5">
                   {column.items.map((item) => (
@@ -224,7 +224,7 @@ export default function Footer() {
             })}
 
             <div data-footer-column>
-              <EditableText id="footer.contacts" as="p" className="text-xs font-semibold tracking-widest text-black/40" tamanhos={{P:'text-[11px]',M:'text-xs',G:'text-sm'}} classNameTamanho="text-xs">
+              <EditableText id="footer.contacts" as="p" className="text-xs font-semibold tracking-widest text-black/60" tamanhos={{P:'text-[11px]',M:'text-xs',G:'text-sm'}} classNameTamanho="text-xs">
                 {t.footer.contacts}
               </EditableText>
               <ul className="mt-2 space-y-2">
@@ -232,7 +232,7 @@ export default function Footer() {
                   const id = label === t.footer.email ? 'footer.emailValue' : label === t.footer.phone ? 'footer.phoneValue' : label === t.footer.address ? 'footer.addressValue' : undefined;
                   return (
                   <li key={label} className="flex items-start gap-2">
-                    <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black/40" />
+                    <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black/60" />
                     <a
                       href={href}
                       target={href.startsWith('http') ? '_blank' : undefined}

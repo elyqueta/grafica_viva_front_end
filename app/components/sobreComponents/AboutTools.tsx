@@ -78,7 +78,7 @@ export default function AboutTools() {
       className="relative w-full bg-amber-50 px-6 py-24 lg:px-10 lg:py-32"
     >
       <div data-tools-heading className="mx-auto max-w-3xl text-center">
-        <EditableText id="pages.about.toolsLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+        <EditableText id="pages.about.toolsLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">
           {t.pages.about.toolsLabel}
         </EditableText>
       </div>
@@ -120,7 +120,7 @@ export default function AboutTools() {
         data-facts-list
         className="mx-auto mt-24 max-w-md text-center sm:text-left"
       >
-        <EditableText id="pages.about.nowLabel" as="p" className="text-xs font-semibold tracking-widest text-black/40">
+        <EditableText id="pages.about.nowLabel" as="p" className="text-xs font-semibold tracking-widest text-black/60">
           {t.pages.about.nowLabel}
         </EditableText>
         <ul className="mt-6 space-y-3">

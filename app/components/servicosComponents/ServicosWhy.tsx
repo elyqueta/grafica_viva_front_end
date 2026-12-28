@@ -47,7 +47,7 @@ export default function ServicosWhy() {
       className="relative w-full bg-amber-50 px-6 py-24 lg:px-10 lg:py-32"
     >
       <div className="mx-auto max-w-2xl text-center">
-        <p data-why-reveal className="text-xs font-semibold tracking-widest text-black/40">
+        <p data-why-reveal className="text-xs font-semibold tracking-widest text-black/60">
           {t.pages.services.whyLabel}
         </p>
 

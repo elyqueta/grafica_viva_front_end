@@ -115,7 +115,7 @@ export default function MediaReveal({
     <div className={`absolute inset-0 bg-stone-200 ${className}`}>
       {imageFailed ? (
         showPlaceholder ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/40">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/60">
             <ImagePlus className="h-8 w-8 text-black/20" aria-hidden="true" />
             <span className="text-xs font-medium">Imagem indisponível</span>
           </div>

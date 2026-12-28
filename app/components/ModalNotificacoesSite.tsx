@@ -102,12 +102,12 @@ export default function ModalNotificacoesSite() {
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-50 text-rose-600">
             <BellRing className="h-6 w-6" aria-hidden="true" />
           </div>
-          <button type="button" onClick={negar} className="cursor-pointer rounded-full p-1 text-black/40 hover:bg-black/5 hover:text-black" aria-label="Fechar">
+          <button type="button" onClick={negar} className="cursor-pointer rounded-full p-1 text-black/60 hover:bg-black/5 hover:text-black" aria-label="Fechar">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-5 text-xs font-semibold tracking-widest text-black/40">[notificações]</p>
+        <p className="mt-5 text-xs font-semibold tracking-widest text-black/60">[notificações]</p>
         <h2 className="mt-2 text-xl font-extrabold leading-tight text-black">Receber novidades da Gráfica Viva?</h2>
         <p className="mt-3 text-sm leading-relaxed text-black/65">
           Podemos avisar-te quando houver novos conteúdos, actualizações e ofertas da Gráfica Viva.

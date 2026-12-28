@@ -69,7 +69,7 @@ export default function ServicosProcesso() {
       >
         {steps.map((step, index) => (
           <div key={step.number} data-processo-step className="text-left">
-            <span className="text-xs font-semibold tracking-widest text-black/40">
+            <span className="text-xs font-semibold tracking-widest text-black/60">
               {step.number}
             </span>
             <EditableText

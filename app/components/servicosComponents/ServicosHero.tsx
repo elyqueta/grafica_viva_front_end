@@ -130,7 +130,7 @@ export default function ServicosHero() {
           <EditableText
             id="pages.services.heroLabel"
             as="p"
-            className="text-xs font-semibold tracking-widest text-black/40"
+            className="text-xs font-semibold tracking-widest text-black/60"
           >
             {t.pages.services.heroLabel}
           </EditableText>
