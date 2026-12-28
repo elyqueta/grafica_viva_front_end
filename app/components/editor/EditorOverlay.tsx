@@ -372,12 +372,18 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
 }) {
   const { tipo, id: idRegisto, campo, rotulo, indiceGaleria, galeriaOriginal } = seleccao.registo;
   const eGaleria = campo === 'galeria' && typeof indiceGaleria === 'number';
-  const galeriaActual = (): string[] => {
+  const galeriaActual = (): Array<{ src: string; legenda?: string; legendaEn?: string }> => {
+    const normalizar = (arr: unknown[]) => arr.map((x) => {
+      if (typeof x === 'string') return x.trim() ? { src: x.trim() } : null;
+      if (x && typeof x === 'object') { const o = x as any; const src = typeof o.src === 'string' ? o.src : (typeof o.url === 'string' ? o.url : ''); if (!src.trim()) return null; return { src: src.trim(), legenda: typeof o.legenda === 'string' ? o.legenda : undefined, legendaEn: typeof o.legendaEn === 'string' ? o.legendaEn : undefined }; }
+      return null;
+    }).filter((x): x is { src: string; legenda?: string; legendaEn?: string } => !!x);
     const raw = obterCampoRegisto(tipo, idRegisto, 'galeria');
-    if (typeof raw === 'string') { try { const arr = JSON.parse(raw); if (Array.isArray(arr)) return arr.filter((x) => typeof x === 'string'); } catch {} }
-    return Array.isArray(galeriaOriginal) ? [...galeriaOriginal] : [];
+    if (typeof raw === 'string') { try { const arr = JSON.parse(raw); if (Array.isArray(arr)) return normalizar(arr); } catch {} }
+    return normalizar(Array.isArray(galeriaOriginal) ? galeriaOriginal : []);
   };
-  const actual = eGaleria ? (galeriaActual()[indiceGaleria!] ?? seleccao.srcAtual ?? null) : obterImagemRegisto(tipo, idRegisto, campo as 'imagem' | 'logo' | 'video');
+  const actualItem = eGaleria ? (galeriaActual()[indiceGaleria!] ?? null) : null;
+  const actual = eGaleria ? (actualItem?.src ?? seleccao.srcAtual ?? null) : obterImagemRegisto(tipo, idRegisto, campo as 'imagem' | 'logo' | 'video');
   const [url, setUrl] = useState<string | null | undefined>(actual);
   const [erro, setErro] = useState<string | null>(null);
   const [progresso, setProgresso] = useState<number | null>(null);
@@ -425,9 +431,10 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
       setUrl(res.url);
       if (eGaleria) {
         const arr = galeriaActual();
-        while (arr.length <= indiceGaleria!) arr.push('');
-        arr[indiceGaleria!] = res.url;
-        actualizarCampoRegisto(tipo, idRegisto, 'galeria', JSON.stringify(arr.filter(Boolean)));
+        while (arr.length <= indiceGaleria!) arr.push({ src: '' });
+        const anterior = arr[indiceGaleria!] ?? { src: '' };
+        arr[indiceGaleria!] = { ...anterior, src: res.url };
+        actualizarCampoRegisto(tipo, idRegisto, 'galeria', JSON.stringify(arr.filter((x) => x.src)));
       } else {
         actualizarImagemRegisto(tipo, idRegisto, campo as 'imagem' | 'logo' | 'video', res.url);
       }

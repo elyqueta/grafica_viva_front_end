@@ -188,18 +188,45 @@ function Conteudo({ post, relatedPosts, previousPost, nextPost, notFound }: Omit
             <EditableText id="pages.blogDetail.gallery" as="p" className="text-xs font-semibold tracking-widest text-black/40">{copy.gallery}</EditableText>
             <div className="mt-6">
               {modoEdicao ? (
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                  {p.gallery.map((src, idx) => (
-                    <button key={`${src}-${idx}`} type="button" data-editor-allow="true" onClick={(e) => { if (!post) return; editor?.seleccionarImagemRegisto('artigos', post.slug, 'galeria', `Galeria do artigo › imagem ${idx + 1}`, e.currentTarget as HTMLElement, src, idx, post.gallery ?? []); }} className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-sm bg-stone-100 ring-1 ring-black/10 text-left">
-                      <ImagemComFallback src={src} alt={p.title} fill sizes="(min-width:1024px) 25vw, 50vw" className="object-cover" />
-                      <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/35">
-                        <span className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-black opacity-0 shadow-sm transition-opacity group-hover:opacity-100">Substituir imagem</span>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {p.gallery.map((img, idx) => (
+                      <div key={`${img.src}-${idx}`} className="overflow-hidden rounded-sm border border-black/10 bg-white">
+                        <button type="button" data-editor-allow="true" onClick={(e) => { if (!post) return; editor?.seleccionarImagemRegisto('artigos', post.slug, 'galeria', `Galeria do artigo › imagem ${idx + 1}`, e.currentTarget as HTMLElement, img.src, idx, post.gallery ?? []); }} className="group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden bg-stone-100 text-left">
+                          <ImagemComFallback src={img.src} alt={img.legenda || p.title} fill sizes="(min-width:1024px) 33vw, 50vw" className="object-cover" />
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/35">
+                            <span className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-black opacity-0 shadow-sm transition-opacity group-hover:opacity-100">Substituir imagem</span>
+                          </div>
+                        </button>
+                        <div className="space-y-2 p-3">
+                          <input type="text" data-editor-allow="true" value={img.legenda ?? ''} onChange={(e) => { if (!post) return; const atual = p.gallery.map((g) => ({ ...g })); atual[idx] = { ...atual[idx], legenda: e.target.value }; editor?.actualizarCampoRegisto('artigos', post.slug, 'galeria', JSON.stringify(atual)); }} placeholder="Epígrafe (PT)" className="w-full rounded-sm border border-black/15 px-3 py-2 text-sm text-black outline-none focus:border-rose-400" />
+                          <input type="text" data-editor-allow="true" value={img.legendaEn ?? ''} onChange={(e) => { if (!post) return; const atual = p.gallery.map((g) => ({ ...g })); atual[idx] = { ...atual[idx], legendaEn: e.target.value }; editor?.actualizarCampoRegisto('artigos', post.slug, 'galeria', JSON.stringify(atual)); }} placeholder="Caption (EN)" className="w-full rounded-sm border border-black/15 px-3 py-2 text-sm text-black outline-none focus:border-rose-400" />
+                          <button type="button" data-editor-allow="true" onClick={() => { if (!post) return; const atual = p.gallery.filter((_, i) => i !== idx); editor?.actualizarCampoRegisto('artigos', post.slug, 'galeria', JSON.stringify(atual)); }} className="cursor-pointer text-xs font-semibold text-rose-700 hover:text-rose-800">Remover imagem</button>
+                        </div>
                       </div>
-                    </button>
-                  ))}
+                    ))}
+                  </div>
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-black/75 hover:bg-black/5">
+                    + Adicionar imagem
+                    <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" data-editor-allow="true" onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      e.currentTarget.value = '';
+                      if (!file || !post) return;
+                      const form = new FormData();
+                      form.append('ficheiro', file);
+                      try {
+                        const res = await fetch('/api/v1/conteudos/imagens', { method: 'POST', credentials: 'include', body: form });
+                        const json = await res.json();
+                        const url = json?.dados?.url as string | undefined;
+                        if (!url) return;
+                        const atual = [...p.gallery.map((g) => ({ ...g })), { src: url }];
+                        editor?.actualizarCampoRegisto('artigos', post.slug, 'galeria', JSON.stringify(atual));
+                      } catch {}
+                    }} />
+                  </label>
                 </div>
               ) : (
-                <GaleriaImagens imagens={p.gallery.map((src) => ({ src, alt: p.title }))} />
+                <GaleriaImagens imagens={p.gallery.map((img) => ({ src: img.src, alt: img.legenda || p.title, legenda: locale === 'en' ? (img.legendaEn || img.legenda) : (img.legenda || img.legendaEn) }))} />
               )}
             </div>
           </div>

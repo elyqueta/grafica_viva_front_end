@@ -4,6 +4,8 @@
  * As imagens vêm de um serviço remoto (Unsplash), não são ficheiros locais.
  */
 
+export type ImagemGaleria = { src: string; legenda?: string; legendaEn?: string };
+
 export type BlogPost = {
   slug: string;
   title: string;
@@ -17,8 +19,24 @@ export type BlogPost = {
   categoryEn?: string;
   body: string[];
   bodyEn?: string[];
-  gallery: string[];
+  gallery: ImagemGaleria[];
 };
+
+export function normalizarGaleria(valor: unknown): ImagemGaleria[] {
+  if (!Array.isArray(valor)) return [];
+  return valor.map((item) => {
+    if (typeof item === 'string') return item.trim() ? { src: item.trim() } : null;
+    if (item && typeof item === 'object') {
+      const o = item as Record<string, unknown>;
+      const src = typeof o.src === 'string' ? o.src.trim() : (typeof o.url === 'string' ? o.url.trim() : '');
+      if (!src) return null;
+      const legenda = typeof o.legenda === 'string' ? o.legenda : (typeof o.caption === 'string' ? o.caption : undefined);
+      const legendaEn = typeof o.legendaEn === 'string' ? o.legendaEn : (typeof o.captionEn === 'string' ? o.captionEn : undefined);
+      return { src, ...(legenda ? { legenda } : {}), ...(legendaEn ? { legendaEn } : {}) };
+    }
+    return null;
+  }).filter((x): x is ImagemGaleria => !!x && !!x.src);
+}
 
 export function localizeBlogPost(post: BlogPost, locale: 'pt' | 'en'): BlogPost {
   if (locale !== 'en') return post;
@@ -31,7 +49,7 @@ export function localizeBlogPost(post: BlogPost, locale: 'pt' | 'en'): BlogPost 
   };
 }
 
-export const BLOG_POSTS: BlogPost[] = [
+const BLOG_POSTS_RAW: Array<Omit<BlogPost, 'gallery'> & { gallery: Array<string | ImagemGaleria> }> = [
   {
     slug: "papel-certo-para-a-tua-marca",
     title: "Como escolher o papel certo para a tua marca",
@@ -201,6 +219,8 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
 ];
+
+export const BLOG_POSTS: BlogPost[] = BLOG_POSTS_RAW.map((p) => ({ ...p, gallery: normalizarGaleria(p.gallery) }));
 
 export const BLOG_CATEGORIES = Array.from(
   new Set(BLOG_POSTS.map((post) => post.category)),

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import AccordionGallery from './AccordionGallery/AccordionGallery';
 
-type Imagem = { src: string; alt?: string };
+type Imagem = { src: string; alt?: string; legenda?: string };
 
 type Props = {
   imagens: Imagem[];
@@ -117,11 +117,16 @@ export default function GaleriaImagens({ imagens, className = '', alturaDesktop 
             >
               {imagens.map((img, idx) => (
                 <div key={`${img.src}-${idx}`} className="relative h-full min-w-full snap-center">
-                  <div className="absolute inset-0 px-2 sm:px-10">
+                  <div className="absolute inset-0 px-2 pb-10 sm:px-10">
                     <div className="relative h-full w-full">
-                      <Image src={img.src} alt={img.alt || ''} fill sizes="100vw" className="object-contain" priority={Math.abs(idx - (aberta ?? 0)) <= 1} />
+                      <Image src={img.src} alt={img.alt || img.legenda || ''} fill sizes="100vw" className="object-contain" priority={Math.abs(idx - (aberta ?? 0)) <= 1} />
                     </div>
                   </div>
+                  {img.legenda && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-6">
+                      <p className="max-w-3xl rounded-sm bg-black/45 px-3 py-2 text-center text-xs leading-relaxed text-white/90 sm:text-sm">{img.legenda}</p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

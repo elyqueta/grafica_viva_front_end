@@ -19,7 +19,7 @@ export type TipoRegistoCms = 'servicos' | 'projetos' | 'artigos' | 'parceiros';
 
 export type Seleccao =
   | { id: string; tipo: 'texto' | 'imagem' | 'botao'; rect: DOMRect; srcAtual?: string | null; textoAtual?: string }
-  | { id: string; tipo: 'imagem-registo'; rect: DOMRect; srcAtual?: string | null; registo: { tipo: TipoRegistoCms; id: string; campo: 'imagem' | 'logo' | 'video' | 'galeria'; rotulo: string; indiceGaleria?: number; galeriaOriginal?: string[] } }
+  | { id: string; tipo: 'imagem-registo'; rect: DOMRect; srcAtual?: string | null; registo: { tipo: TipoRegistoCms; id: string; campo: 'imagem' | 'logo' | 'video' | 'galeria'; rotulo: string; indiceGaleria?: number; galeriaOriginal?: Array<string | { src: string; legenda?: string; legendaEn?: string }> } }
   | { id: string; tipo: 'registo-texto'; rect: DOMRect; registo: { tipo: TipoRegistoCms; id: string; rotulo: string; textos?: Record<string, string> } };
 
 type EditorContextValue = {
@@ -32,7 +32,7 @@ type EditorContextValue = {
   idiomaPainel: 'pt' | 'en';
   setIdiomaPainel: (v: 'pt' | 'en') => void;
   seleccionar: (id: string, tipo: 'texto' | 'imagem' | 'botao', el: HTMLElement, srcAtual?: string | null, textoAtual?: string) => void;
-  seleccionarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video' | 'galeria', rotulo: string, el: HTMLElement, srcAtual?: string | null, indiceGaleria?: number, galeriaOriginal?: string[]) => void;
+  seleccionarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video' | 'galeria', rotulo: string, el: HTMLElement, srcAtual?: string | null, indiceGaleria?: number, galeriaOriginal?: Array<string | { src: string; legenda?: string; legendaEn?: string }>) => void;
   seleccionarTextoRegisto: (tipo: TipoRegistoCms, idRegisto: string, rotulo: string, el: HTMLElement, textos?: Record<string, string>) => void;
   seleccao: Seleccao | null;
   fecharSeleccao: () => void;
@@ -145,7 +145,7 @@ export function ContentProvider({
     } satisfies MsgDoSite, window.location.origin);
   }, [modoEdicao]);
 
-  const seleccionarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video' | 'galeria', rotulo: string, el: HTMLElement, srcAtual?: string | null, indiceGaleria?: number, galeriaOriginal?: string[]) => {
+  const seleccionarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video' | 'galeria', rotulo: string, el: HTMLElement, srcAtual?: string | null, indiceGaleria?: number, galeriaOriginal?: Array<string | { src: string; legenda?: string; legendaEn?: string }>) => {
     if (!modoEdicao || window.parent === window) return;
     const r = el.getBoundingClientRect();
     const id = `registo:${tipo}:${idRegisto}:${campo}${typeof indiceGaleria === 'number' ? ':' + indiceGaleria : ''}`;

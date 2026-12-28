@@ -1,4 +1,4 @@
-import { BLOG_POSTS, type BlogPost } from '../data/blog';
+import { BLOG_POSTS, normalizarGaleria, type BlogPost } from '../data/blog';
 import { PROJECTS, type PortfolioCard } from '../data/portfolio';
 import { SERVICES, type ServiceItem } from '../data/servicos';
 import { PARTNERS, type Partner } from '../data/partners';
@@ -17,7 +17,7 @@ type ArtigoApi = {
   categoriaEn?: string | null;
   corpo?: string[] | null;
   corpoEn?: string[] | null;
-  galeria?: string[] | null;
+  galeria?: unknown;
 };
 
 type ProjetoApi = {
@@ -33,7 +33,7 @@ type ProjetoApi = {
   objectivoEn?: string | null;
   solucao?: string[] | null;
   solucaoEn?: string[] | null;
-  galeria?: string[] | null;
+  galeria?: unknown;
 };
 
 type ServicoApi = {
@@ -110,7 +110,7 @@ function mapearArtigo(a: ArtigoApi): BlogPost {
     categoryEn: a.categoriaEn ?? undefined,
     body: Array.isArray(a.corpo) ? a.corpo : [],
     bodyEn: Array.isArray(a.corpoEn) ? a.corpoEn : undefined,
-    gallery: Array.isArray(a.galeria) ? a.galeria : [],
+    gallery: normalizarGaleria(a.galeria),
   };
 }
 
