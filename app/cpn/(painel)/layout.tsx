@@ -89,9 +89,7 @@ export default function PainelLayout({ children }: { children: React.ReactNode }
             <Image src="/logo.png" alt="Gráfica Viva" width={72} height={72} className="h-[72px] w-[72px] rounded-full object-cover" />
             <p className="pb-1 text-sm font-extrabold leading-none text-black">Gráfica Viva</p>
           </div>
-          <button type="button" onClick={() => setSidebarAberta((v) => !v)} className="hidden cursor-pointer rounded-sm p-2 text-black/50 hover:bg-black/5 hover:text-black lg:inline-flex" aria-label={sidebarAberta ? 'Fechar menu lateral' : 'Abrir menu lateral'} title={sidebarAberta ? 'Fechar menu lateral' : 'Abrir menu lateral'}>
-            <Menu className="h-4 w-4" />
-          </button>
+
         </div>
       </div>
       <div className="flex-1 space-y-1 p-3">

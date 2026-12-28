@@ -8,7 +8,6 @@ import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
 import { UploadImagens } from '../../components/UploadImagens';
 import { usePainelAuth } from '../../lib/PainelAuthContext';
-import { usePaginacaoScroll } from '../../../lib/usePaginacaoScroll';
 import { lerResposta } from '../../lib/api';
 import { ToastPainel } from '../../components/ToastPainel';
 
@@ -17,8 +16,8 @@ type Projeto = { id: string; slug: string; cliente: string; titulo: string; titu
 type Servico = { id: string; slug: string; numero: string; titulo: string; tituloEn?: string | null; categoria: string; categoriaEn?: string | null; descricao: string; descricaoEn?: string | null; itens: string[]; itensEn?: string[] | null; acento: string; imagem: string; href: string; needTitle: string; needTitleEn?: string | null; needCategory: string; needCategoryEn?: string | null; serviceTitle: string; serviceTitleEn?: string | null; subtitulo: string; publicado: boolean };
 type Parceiro = { id: string; slug: string; nome: string; logo: string; url: string; categoria: string; categoriaEn?: string | null; descricao: string; descricaoEn?: string | null; contactEmail: string; contactPhone: string; publicado: boolean };
 type TextoPagina = { id: string; chave: string; pagina: string; titulo: string; texto?: string | null; textoEn?: string | null; imagem?: string | null; publicado: boolean };
-type Tab = 'artigos' | 'projetos' | 'servicos' | 'parceiros' | 'textos';
-type Confirmar = { tipo: Tab; id: string; titulo: string };
+type Tab = 'artigos' | 'projetos' | 'servicos' | 'parceiros';
+type Confirmar = { tipo: Tab | 'textos'; id: string; titulo: string };
 
 const acentos = ['bg-violet-500', 'bg-sky-500', 'bg-rose-500', 'bg-pink-400', 'bg-orange-500', 'bg-amber-500'];
 
@@ -274,7 +273,7 @@ export default function ConteudosPage() {
   const [projetos, setProjetos] = useState<Projeto[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [parceiros, setParceiros] = useState<Parceiro[]>([]);
-  const [textos, setTextos] = useState<TextoPagina[]>([]);
+  const textos: TextoPagina[] = [];
   const [pesquisaTexto, setPesquisaTexto] = useState('');
   const [paginaTexto, setPaginaTexto] = useState('');
   const [pesquisaConteudo, setPesquisaConteudo] = useState('');
@@ -294,6 +293,8 @@ export default function ConteudosPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
   const [loading, setLoading] = useState(true);
+  const [aCarregarMais, setACarregarMais] = useState(false);
+  const [proximoCursor, setProximoCursor] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const [toast, setToast] = useState<{ variante: 'sucesso' | 'erro' | 'aviso' | 'info'; titulo: string; mensagem: string } | null>(null);
@@ -302,7 +303,7 @@ export default function ConteudosPage() {
   const [campoInvalido, setCampoInvalido] = useState<string | null>(null);
   const [confirmar, setConfirmar] = useState<Confirmar | null>(null);
   const [aApagar, setAApagar] = useState(false);
-  const [confirmarImagem, setConfirmarImagem] = useState<{ tipo: 'principal' | 'galeria'; tab: 'artigos' | 'projetos' | 'servicos' | 'textos'; indice?: number } | null>(null);
+  const [confirmarImagem, setConfirmarImagem] = useState<{ tipo: 'principal' | 'galeria'; tab: Tab | 'textos'; indice?: number } | null>(null);
   const [editarArtigo, setEditarArtigo] = useState<Artigo | null>(null);
   const [editarProjeto, setEditarProjeto] = useState<Projeto | null>(null);
   const [editarServico, setEditarServico] = useState<Servico | null>(null);
@@ -312,12 +313,7 @@ export default function ConteudosPage() {
   const [confirmarSemTraducao, setConfirmarSemTraducao] = useState<{ tipo: Tab; campos: { campo: string; label: string }[] } | null>(null);
   const [imagemModal, setImagemModal] = useState<string | null>(null);
 
-  const listaConteudoActual = tab === 'textos'
-    ? textos.filter((t) => {
-        const q = pesquisaTexto.trim().toLowerCase();
-        return (!paginaTexto || t.pagina === paginaTexto) && (!q || [t.chave, t.pagina, t.titulo, t.texto ?? '', t.textoEn ?? ''].some((v) => v.toLowerCase().includes(q)));
-      })
-    : (({ artigos, projetos, servicos, parceiros } as Record<string, unknown[]>)[tab] ?? []).filter((item) => {
+  const listaConteudoActual = (({ artigos, projetos, servicos, parceiros } as Record<string, unknown[]>)[tab] ?? []).filter((item) => {
         const q = pesquisaConteudo.trim().toLowerCase();
         const i = item as Record<string, unknown>;
         const campos = [i.titulo, i.tituloEn, i.nome, i.categoria, i.categoriaEn, i.cliente, i.resumo, i.resumoEn, i.descricao, i.descricaoEn, i.slug].filter(Boolean).map(String);
@@ -326,35 +322,28 @@ export default function ConteudosPage() {
         const okCat = !categoriaFiltro || cat === categoriaFiltro;
         return okQ && okCat;
       });
-  const { lista: listaPaginada, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(listaConteudoActual, 12, `${tab}|${paginaTexto}|${pesquisaTexto}|${pesquisaConteudo}|${categoriaFiltro}`);
+  const listaPaginada = listaConteudoActual;
+  const temMais = !!proximoCursor;
 
-  async function carregar() {
-    setLoading(true); setErro(null);
+  async function carregar(tabAlvo: Tab = tab, cursor?: string, acrescentar = false) {
+    if (acrescentar) setACarregarMais(true); else { setLoading(true); setErro(null); }
     try {
-      const [aRes, pRes, sRes, paRes, txRes] = await Promise.all([
-        fetchProtegido('/api/v1/conteudos/artigos'),
-        fetchProtegido('/api/v1/conteudos/projetos'),
-        fetchProtegido('/api/v1/conteudos/servicos'),
-        fetchProtegido('/api/v1/conteudos/parceiros'),
-        fetchProtegido('/api/v1/conteudos/textos'),
-      ]);
-      if (!aRes || !pRes || !sRes || !paRes || !txRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok || !txRes.ok) throw new Error('erro');
-      const [a, p, s, pa, tx] = await Promise.all([
-        lerResposta<{ dados: Artigo[] }>(aRes),
-        lerResposta<{ dados: Projeto[] }>(pRes),
-        lerResposta<{ dados: Servico[] }>(sRes),
-        lerResposta<{ dados: Parceiro[] }>(paRes),
-        lerResposta<{ dados: TextoPagina[] }>(txRes),
-      ]);
-      setArtigos(a.dados ?? []);
-      setProjetos(p.dados ?? []);
-      setServicos(s.dados ?? []);
-      setParceiros(pa.dados ?? []);
-      setTextos(tx.dados ?? []);
-    } catch { setErro('Não foi possível carregar os conteúdos.'); }
-    finally { setLoading(false); }
+      const qs = new URLSearchParams({ limite: '6' });
+      if (cursor) qs.set('cursor', cursor);
+      const res = await fetchProtegido(`/api/v1/conteudos/${tabAlvo}?${qs.toString()}`);
+      if (!res || !res.ok) throw new Error('erro');
+      const data = await lerResposta<{ dados: any[]; meta?: { proximoCursor?: string | null } }>(res);
+      const items = data.dados ?? [];
+      const next = data.meta?.proximoCursor ?? null;
+      if (tabAlvo === 'artigos') setArtigos((prev) => acrescentar ? [...prev, ...items] : items);
+      if (tabAlvo === 'projetos') setProjetos((prev) => acrescentar ? [...prev, ...items] : items);
+      if (tabAlvo === 'servicos') setServicos((prev) => acrescentar ? [...prev, ...items] : items);
+      if (tabAlvo === 'parceiros') setParceiros((prev) => acrescentar ? [...prev, ...items] : items);
+      setProximoCursor(next);
+    } catch { if (!acrescentar) setErro('Não foi possível carregar os conteúdos.'); }
+    finally { setLoading(false); setACarregarMais(false); }
   }
-  useEffect(() => { void carregar(); }, []);
+  useEffect(() => { void carregar(tab); }, [tab]);
 
   function abrirArtigo(a: Artigo | null) {
     setErroFormulario(null);
@@ -412,13 +401,13 @@ export default function ConteudosPage() {
     } else if (tipo === 'parceiros') {
       add(!!valor.categoria?.trim() && !valor.categoriaEn?.trim(), 'categoriaEn', 'Categoria (EN)');
       add(!!valor.descricao?.trim() && !valor.descricaoEn?.trim(), 'descricaoEn', 'Descrição (EN)');
-    } else if (tipo === 'textos') {
+    } else if ((tipo as string) === 'textos') {
       add(!!valor.texto?.trim() && !valor.textoEn?.trim(), 'textoEn', 'Texto (EN)');
     }
     return faltas;
   }
 
-  async function guardar(tipo: Tab, forcarSemTraducao = false) {
+  async function guardar(tipo: Tab | 'textos', forcarSemTraducao = false) {
     const mapa = {
       artigos: { estado: editarArtigo, validar: validarArtigo, titulo: 'Artigo' },
       projetos: { estado: editarProjeto, validar: validarProjeto, titulo: 'Projecto' },
@@ -448,9 +437,9 @@ export default function ConteudosPage() {
       return;
     }
     if (!forcarSemTraducao) {
-      const faltas = camposSemTraducao(tipo, valor);
+      const faltas = camposSemTraducao(tipo as Tab, valor);
       if (faltas.length > 0) {
-        setConfirmarSemTraducao({ tipo, campos: faltas });
+        setConfirmarSemTraducao({ tipo: tipo as Tab, campos: faltas });
         return;
       }
     }
@@ -460,10 +449,10 @@ export default function ConteudosPage() {
     try {
       const novo = !valor.id;
       const url = novo ? `/api/v1/conteudos/${tipo}` : `/api/v1/conteudos/${tipo}/${valor.id}`;
-      const corpo = limparCampos(tipo, valor);
+      const corpo = limparCampos(tipo as Tab, valor);
       await lerResposta(await fetchProtegido(url, { method: novo ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }));
       setEditarArtigo(null); setEditarProjeto(null); setEditarServico(null); setEditarParceiro(null); setEditarTexto(null);
-      await carregar();
+      await carregar(tab);
       setToast({ variante: 'sucesso', titulo: novo ? `${actual.titulo} criado` : `${actual.titulo} actualizado`, mensagem: novo ? `${actual.titulo} criado com sucesso.` : `${actual.titulo} actualizado com sucesso.` });
     } catch (e) {
       const msg = e instanceof Error ? e.message : `Não foi possível guardar o ${actual.titulo.toLowerCase()}.`;
@@ -497,7 +486,7 @@ export default function ConteudosPage() {
       if (!copia.itensEn) delete copia.itensEn;
       if (!copia.href) copia.href = `/servicos/${String(copia.slug)}`;
     }
-    if (tipo === 'textos') {
+    if ((tipo as string) === 'textos') {
       if (!copia.imagem) delete copia.imagem;
     }
     return copia;
@@ -509,7 +498,7 @@ export default function ConteudosPage() {
     try {
       await lerResposta(await fetchProtegido(`/api/v1/conteudos/${confirmar.tipo}/${confirmar.id}`, { method: 'DELETE' }));
       setConfirmar(null);
-      await carregar();
+      await carregar(tab);
       const nomes = { artigos: 'Artigo', projetos: 'Projecto', servicos: 'Serviço', parceiros: 'Parceiro', textos: 'Texto' };
       setFeedback({ ok: true, msg: `${nomes[confirmar.tipo]} apagado.` });
     } catch (e) {
@@ -524,14 +513,13 @@ export default function ConteudosPage() {
     { id: 'servicos', label: 'Serviços', icone: <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" /> },
     { id: 'parceiros', label: 'Parceiros', icone: <Handshake className="h-4 w-4" aria-hidden="true" /> },
   ];
-  const nomeNovo: Record<Tab, string> = { artigos: 'Novo artigo', projetos: 'Novo projecto', servicos: 'Novo serviço', parceiros: 'Novo parceiro', textos: 'Novo texto' };
+  const nomeNovo: Record<Tab, string> = { artigos: 'Novo artigo', projetos: 'Novo projecto', servicos: 'Novo serviço', parceiros: 'Novo parceiro' };
   const vazio = {
     artigos: { titulo: 'Sem artigos', mensagem: 'Crie o primeiro artigo do blog.' },
     projetos: { titulo: 'Sem projectos', mensagem: 'Crie o primeiro projecto do portfólio.' },
     servicos: { titulo: 'Sem serviços', mensagem: 'Crie o primeiro serviço do site.' },
     parceiros: { titulo: 'Sem parceiros', mensagem: 'Crie o primeiro parceiro do site.' },
-    textos: { titulo: 'Sem textos', mensagem: 'Crie ou publique textos institucionais para as páginas do site.' },
-  };
+  } as Record<Tab, { titulo: string; mensagem: string }>;
   const stats = [
     { label: 'Artigos', total: artigos.length, publicados: artigos.filter((x) => x.publicado).length },
     { label: 'Projectos', total: projetos.length, publicados: projetos.filter((x) => x.publicado).length },
@@ -568,7 +556,7 @@ export default function ConteudosPage() {
         ))}
       </div>
 
-      {tab !== 'textos' && !loading && !erro && (
+      {(tab as string) !== 'textos' && !loading && !erro && (
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-semibold text-black/55">Pesquisar</span>
@@ -584,7 +572,7 @@ export default function ConteudosPage() {
         </div>
       )}
 
-      {tab === 'textos' && !loading && !erro && (
+      {(tab as string) === 'textos' && !loading && !erro && (
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-semibold text-black/55">Pesquisar texto</span>
@@ -671,9 +659,9 @@ export default function ConteudosPage() {
       <div className="mt-6">
         <RevelacaoPainel pronto={!loading} variante="tabela">
           {erro ? (
-            <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar() }} />
+            <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar(tab) }} />
           ) : (() => {
-            if (tab === 'textos') {
+            if ((tab as string) === 'textos') {
               const lista = listaPaginada as TextoPagina[];
               if (listaConteudoActual.length === 0) {
                 return <EstadoMensagem variante="info" titulo={textos.length === 0 ? 'Sem textos' : 'Nenhum texto encontrado'} mensagem={textos.length === 0 ? 'Os textos institucionais do site aparecem aqui quando estiverem publicados na base de dados.' : 'Ajuste a pesquisa ou o filtro para encontrar o texto pretendido.'} layout="centro" />;
@@ -702,14 +690,17 @@ export default function ConteudosPage() {
                     </table>
                   </div>
                   {temMais && (
-                    <div ref={sentinelRef} className="mt-4 space-y-2">
-                      {aCarregarMais && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-sm bg-black/[0.06]" />)}
+                    <div className="mt-6 flex justify-center">
+                      <button type="button" onClick={() => void carregar(tab, proximoCursor ?? undefined, true)} disabled={aCarregarMais} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5 disabled:opacity-60">
+                        {aCarregarMais && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                        {aCarregarMais ? 'A carregar...' : 'Carregar mais'}
+                      </button>
                     </div>
                   )}
                 </div>
               );
             }
-            const tabConteudo = tab as Exclude<Tab, 'textos'>;
+            const tabConteudo = tab as Tab;
             const lista = listaPaginada as unknown[];
             if (listaConteudoActual.length === 0) {
               const haFiltro = pesquisaConteudo.trim() || categoriaFiltro;
@@ -769,8 +760,11 @@ export default function ConteudosPage() {
                 })}
               </div>
               {temMais && (
-                <div ref={sentinelRef} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {aCarregarMais && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-64 animate-pulse rounded-sm bg-black/[0.06]" />)}
+                <div className="mt-6 flex justify-center">
+                  <button type="button" onClick={() => void carregar(tab, proximoCursor ?? undefined, true)} disabled={aCarregarMais} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5 disabled:opacity-60">
+                    {aCarregarMais && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                    {aCarregarMais ? 'A carregar...' : 'Carregar mais'}
+                  </button>
                 </div>
               )}
             </div>
