@@ -16,6 +16,7 @@ type Props = {
   tamanhos?: Tamanhos;
   /** classes a remover quando há override de tamanho (o componente aplica as de `tamanhos`) */
   classNameTamanho?: string;
+  style?: React.CSSProperties;
 };
 
 function classesEstilo(campo: CampoTexto | undefined, tamanhos?: Tamanhos, classNameTamanho?: string) {
@@ -41,7 +42,7 @@ function juntarClasses(base: string, extra: string, remove: string) {
   return [b, extra].filter(Boolean).join(' ').trim();
 }
 
-export default function EditableText({ id, as = 'span', className = '', children, tipo = 'texto', tamanhos, classNameTamanho }: Props) {
+export default function EditableText({ id, as = 'span', className = '', children, tipo = 'texto', tamanhos, classNameTamanho, style }: Props) {
   const editor = useEditor();
   const { locale } = useI18n();
   const ref = useRef<HTMLElement | null>(null);
@@ -54,10 +55,10 @@ export default function EditableText({ id, as = 'span', className = '', children
   const { extra, remove } = useMemo(() => classesEstilo(campo, tamanhos, classNameTamanho), [campo, tamanhos, classNameTamanho]);
   const classeFinal = juntarClasses(className, extra, remove);
 
-  const estiloCor = campo?.cor ? { color: campo.cor } : undefined;
+  const estiloCor = { ...(style ?? {}), ...(campo?.cor ? { color: campo.cor } : {}) };
 
   if (!editor?.modoEdicao) {
-    return React.createElement(as, { className: `${classeFinal} transition-[font-size,color,line-height,letter-spacing] duration-500 ease-out`, style: estiloCor }, texto);
+    return React.createElement(as, { className: `${classeFinal} transition-[font-size,color,line-height,letter-spacing] duration-500 ease-out`, style: Object.keys(estiloCor).length ? estiloCor : undefined }, texto);
   }
 
   return React.createElement(

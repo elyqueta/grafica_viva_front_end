@@ -410,9 +410,8 @@ export default function ConteudosPage() {
     { id: 'projetos', label: 'Projectos', icone: <FolderKanban className="h-4 w-4" aria-hidden="true" /> },
     { id: 'servicos', label: 'Serviços', icone: <BriefcaseBusiness className="h-4 w-4" aria-hidden="true" /> },
     { id: 'parceiros', label: 'Parceiros', icone: <Handshake className="h-4 w-4" aria-hidden="true" /> },
-    { id: 'textos', label: 'Textos', icone: <Type className="h-4 w-4" aria-hidden="true" /> },
   ];
-  const nomeNovo = { artigos: 'Novo artigo', projetos: 'Novo projecto', servicos: 'Novo serviço', parceiros: 'Novo parceiro', textos: 'Novo texto' };
+  const nomeNovo: Record<Tab, string> = { artigos: 'Novo artigo', projetos: 'Novo projecto', servicos: 'Novo serviço', parceiros: 'Novo parceiro', textos: 'Novo texto' };
   const vazio = {
     artigos: { titulo: 'Sem artigos', mensagem: 'Crie o primeiro artigo do blog.' },
     projetos: { titulo: 'Sem projectos', mensagem: 'Crie o primeiro projecto do portfólio.' },
@@ -420,6 +419,12 @@ export default function ConteudosPage() {
     parceiros: { titulo: 'Sem parceiros', mensagem: 'Crie o primeiro parceiro do site.' },
     textos: { titulo: 'Sem textos', mensagem: 'Crie ou publique textos institucionais para as páginas do site.' },
   };
+  const stats = [
+    { label: 'Artigos', total: artigos.length, publicados: artigos.filter((x) => x.publicado).length },
+    { label: 'Projectos', total: projetos.length, publicados: projetos.filter((x) => x.publicado).length },
+    { label: 'Serviços', total: servicos.length, publicados: servicos.filter((x) => x.publicado).length },
+    { label: 'Parceiros', total: parceiros.length, publicados: parceiros.filter((x) => x.publicado).length },
+  ];
 
   return (
     <div>
@@ -427,11 +432,21 @@ export default function ConteudosPage() {
         <div>
           <p className="text-xs font-semibold tracking-widest text-black/40">[conteúdos]</p>
           <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Conteúdos do site</h1>
-          <p className="mt-2 text-sm text-black/60">Gerir artigos, projectos, serviços, parceiros e textos institucionais.</p>
+          <p className="mt-2 text-sm text-black/60">Gerir artigos, projectos, serviços e parceiros.</p>
         </div>
         <button type="button" onClick={() => ({ artigos: abrirArtigo, projetos: abrirProjeto, servicos: abrirServico, parceiros: abrirParceiro, textos: abrirTexto })[tab](null)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
           <Plus className="h-4 w-4" aria-hidden="true" /> {nomeNovo[tab]}
         </button>
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-sm border border-black/10 bg-white p-4">
+            <p className="text-xs font-semibold tracking-widest text-black/40">{s.label.toUpperCase()}</p>
+            <p className="mt-2 text-2xl font-extrabold text-black">{s.total}</p>
+            <p className="mt-1 text-xs text-black/55">{s.publicados} publicado{s.publicados === 1 ? '' : 's'} · {s.total - s.publicados} rascunho{s.total - s.publicados === 1 ? '' : 's'}</p>
+          </div>
+        ))}
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">

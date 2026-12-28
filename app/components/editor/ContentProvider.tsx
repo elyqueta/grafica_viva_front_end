@@ -19,7 +19,7 @@ export type TipoRegistoCms = 'servicos' | 'projetos' | 'artigos' | 'parceiros';
 
 export type Seleccao =
   | { id: string; tipo: 'texto' | 'imagem' | 'botao'; rect: DOMRect; srcAtual?: string | null; textoAtual?: string }
-  | { id: string; tipo: 'imagem-registo'; rect: DOMRect; srcAtual?: string | null; registo: { tipo: TipoRegistoCms; id: string; campo: 'imagem' | 'logo'; rotulo: string } }
+  | { id: string; tipo: 'imagem-registo'; rect: DOMRect; srcAtual?: string | null; registo: { tipo: TipoRegistoCms; id: string; campo: 'imagem' | 'logo' | 'video'; rotulo: string } }
   | { id: string; tipo: 'registo-texto'; rect: DOMRect; registo: { tipo: TipoRegistoCms; id: string; rotulo: string; textos?: Record<string, string> } };
 
 type EditorContextValue = {
@@ -32,7 +32,7 @@ type EditorContextValue = {
   idiomaPainel: 'pt' | 'en';
   setIdiomaPainel: (v: 'pt' | 'en') => void;
   seleccionar: (id: string, tipo: 'texto' | 'imagem' | 'botao', el: HTMLElement, srcAtual?: string | null, textoAtual?: string) => void;
-  seleccionarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', rotulo: string, el: HTMLElement, srcAtual?: string | null) => void;
+  seleccionarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video', rotulo: string, el: HTMLElement, srcAtual?: string | null) => void;
   seleccionarTextoRegisto: (tipo: TipoRegistoCms, idRegisto: string, rotulo: string, el: HTMLElement, textos?: Record<string, string>) => void;
   seleccao: Seleccao | null;
   fecharSeleccao: () => void;
@@ -40,9 +40,9 @@ type EditorContextValue = {
   obterImagem: (id: string) => CampoImagem | undefined;
   actualizarCampo: (id: string, valor: CampoTexto | CampoImagem) => void;
   reporCampo: (id: string) => void;
-  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => string | null | undefined;
-  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => void;
-  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => void;
+  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => string | null | undefined;
+  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video', url: string | null) => void;
+  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => void;
   obterCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string) => string | undefined;
   actualizarCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string, valor: string) => void;
   registarRascunhoLocal: (rascunho: EditorRascunho | null) => void;
@@ -141,7 +141,7 @@ export function ContentProvider({
     } satisfies MsgDoSite, window.location.origin);
   }, [modoEdicao]);
 
-  const seleccionarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', rotulo: string, el: HTMLElement, srcAtual?: string | null) => {
+  const seleccionarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video', rotulo: string, el: HTMLElement, srcAtual?: string | null) => {
     if (!modoEdicao || window.parent === window) return;
     const r = el.getBoundingClientRect();
     const id = `registo:${tipo}:${idRegisto}:${campo}`;
@@ -197,7 +197,7 @@ export function ContentProvider({
     });
   }, []);
 
-  const obterImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo'): string | null | undefined => {
+  const obterImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video'): string | null | undefined => {
     const patch = rascunho?.registos?.[tipo]?.[idRegisto]?.campos?.[campo];
     if (patch === null) return null;
     if (typeof patch === 'string') {
@@ -208,7 +208,7 @@ export function ContentProvider({
     return undefined;
   }, [rascunho]);
 
-  const actualizarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => {
+  const actualizarImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video', url: string | null) => {
     setRascunho((prev) => {
       const base: EditorRascunho = prev ? { ...prev } : {};
       const registos = { ...(base.registos ?? {}) };
@@ -227,7 +227,7 @@ export function ContentProvider({
     });
   }, []);
 
-  const reporImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => {
+  const reporImagemRegisto = useCallback((tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => {
     setRascunho((prev) => {
       if (!prev?.registos) return prev;
       const registos = { ...(prev.registos as any) };

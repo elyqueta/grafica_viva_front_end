@@ -56,6 +56,9 @@ export default function RootLayout({
       lang="pt-PT"
       className={`${poppins.variable} ${geistMono.variable} bg-amber-50`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{history.scrollRestoration='manual';if(!location.hash){window.scrollTo(0,0);}}catch(e){}" }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <LanguageProvider>{children}</LanguageProvider>
         <BotaoFlutuanteAdmin />

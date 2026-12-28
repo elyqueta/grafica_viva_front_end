@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
-import { fetchParceiros } from '../../lib/cms';
+import { fetchParceiros, fetchPaginaPublicada } from '../../lib/cms';
 import { criarMetadata } from '../../lib/seo';
 import PartnerDetailClient from './PartnerDetailClient';
 
 type ParceiroPageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ editar?: string }>;
 };
 
 export const dynamic = 'force-dynamic';
@@ -30,10 +31,20 @@ export async function generateMetadata({ params }: ParceiroPageProps): Promise<M
   });
 }
 
-export default async function ParceiroPage({ params }: ParceiroPageProps) {
+export default async function ParceiroPage({ params, searchParams }: ParceiroPageProps) {
   const { slug } = await params;
-  const partners = await fetchParceiros();
+  const sp = await searchParams;
+  const [partners, dadosPagina] = await Promise.all([
+    fetchParceiros(),
+    fetchPaginaPublicada('parceiros-detalhe'),
+  ]);
   const partner = partners.find((item) => item.slug === slug);
-  if (!partner) return <PartnerDetailClient partner={null} notFound />;
-  return <PartnerDetailClient partner={partner} />;
+  return (
+    <PartnerDetailClient
+      partner={partner ?? null}
+      notFound={!partner}
+      publicado={dadosPagina?.publicado ?? null}
+      modoEmbutidoInicial={sp?.editar === '1'}
+    />
+  );
 }

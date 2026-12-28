@@ -127,35 +127,45 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
     if (e.pointerType !== 'mouse') return; // touch usa scroll nativo
     const el = scrollRef.current;
     if (!el) return;
-    draggingRef.current = true;
+    draggingRef.current = false;
     draggedRef.current = false;
     pausedRef.current = true;
     if (resumeTimerRef.current) { window.clearTimeout(resumeTimerRef.current); resumeTimerRef.current = null; }
-    el.setPointerCapture(e.pointerId);
     const startX = e.clientX;
     const startScroll = el.scrollLeft;
+    let capturou = false;
+
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
-      if (Math.abs(dx) > 5) draggedRef.current = true;
+      if (!capturou && Math.abs(dx) > 5) {
+        capturou = true;
+        draggingRef.current = true;
+        draggedRef.current = true;
+        try { el.setPointerCapture(e.pointerId); } catch {}
+      }
+      if (!capturou) return;
       el.scrollLeft = startScroll - dx;
       posRef.current = el.scrollLeft;
-      // normaliza durante drag para loop infinito
       const half = el.scrollWidth / 2;
       if (half > 0) {
         if (posRef.current >= half) { posRef.current -= half; el.scrollLeft = posRef.current; }
         if (posRef.current < 0) { posRef.current += half; el.scrollLeft = posRef.current; }
       }
     };
+
     const onUp = () => {
       draggingRef.current = false;
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerup', onUp);
-      el.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      // deixa o click acontecer; limpa flag depois do ciclo de click
+      window.setTimeout(() => { draggedRef.current = false; }, 0);
       retomarComAtraso();
     };
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerup', onUp);
-    el.addEventListener('pointercancel', onUp);
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
   function onScroll() {

@@ -45,9 +45,9 @@ export default function EditorOverlay({ seleccao, aoFechar, obterTexto, actualiz
   reporCampo: (id: string) => void;
   obterImagem: (id: string) => CampoImagem | undefined;
   actualizarCampoImagem: (id: string, valor: CampoImagem) => void;
-  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => string | null | undefined;
-  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => void;
-  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => void;
+  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => string | null | undefined;
+  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video', url: string | null) => void;
+  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => void;
   obterCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string) => string | undefined;
   actualizarCampoRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: string, valor: string) => void;
 }) {
@@ -293,6 +293,9 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
     resumoEn: 'Resumo (EN)',
     data: 'Data (PT)',
     dataEn: 'Data (EN)',
+    url: 'Site',
+    contactEmail: 'Email',
+    contactPhone: 'Telefone',
   };
 
   const camposTexto = seleccao.registo.textos
@@ -359,9 +362,9 @@ function EditorTextoRegistoModal({ seleccao, aoFechar, obterCampoRegisto, actual
 function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actualizarImagemRegisto, reporImagemRegisto }: {
   seleccao: Extract<Seleccao, { tipo: 'imagem-registo' }>;
   aoFechar: () => void;
-  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => string | null | undefined;
-  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo', url: string | null) => void;
-  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo') => void;
+  obterImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => string | null | undefined;
+  actualizarImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video', url: string | null) => void;
+  reporImagemRegisto: (tipo: TipoRegistoCms, idRegisto: string, campo: 'imagem' | 'logo' | 'video') => void;
 }) {
   const { tipo, id: idRegisto, campo, rotulo } = seleccao.registo;
   const actual = obterImagemRegisto(tipo, idRegisto, campo);
@@ -370,6 +373,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
   const [progresso, setProgresso] = useState<number | null>(null);
   const caixaRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const eVideo = campo === 'video';
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) { if (e.key === 'Escape') aoFechar(); }
@@ -401,8 +405,8 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
             else reject(new Error(json?.mensagem || 'Não foi possível enviar a imagem.'));
           } catch { reject(new Error('Não foi possível enviar a imagem.')); }
         };
-        xhr.onerror = () => reject(new Error('Não foi possível enviar a imagem.'));
-        xhr.open('POST', '/api/v1/conteudos/imagens');
+        xhr.onerror = () => reject(new Error(eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.'));
+        xhr.open('POST', eVideo ? '/api/v1/conteudos/videos' : '/api/v1/conteudos/imagens');
         xhr.withCredentials = true;
         xhr.send(form);
       });
@@ -410,7 +414,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
       setUrl(res.url);
       actualizarImagemRegisto(tipo, idRegisto, campo, res.url);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Não foi possível enviar a imagem.');
+      setErro(e instanceof Error ? e.message : (eVideo ? 'Não foi possível enviar o vídeo.' : 'Não foi possível enviar a imagem.'));
     } finally {
       setProgresso(null);
     }
@@ -444,29 +448,32 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
       <div className={mobile ? 'flex max-h-[78vh] flex-col overflow-hidden rounded-t-2xl border border-black/15 bg-white shadow-2xl' : 'flex flex-col overflow-hidden rounded-sm border border-black/15 bg-white shadow-2xl'} style={{ maxHeight: maxH }}>
         <div className="flex items-center justify-between border-b border-black/10 px-4 py-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/45">Editar imagem</p>
+            <p className="text-[11px] font-semibold uppercase tracking-widest text-black/45">{eVideo ? 'Editar vídeo' : 'Editar imagem'}</p>
             <p className="mt-0.5 text-sm font-semibold text-black">{rotulo}</p>
           </div>
           <button type="button" data-editor-allow="true" onClick={aoFechar} className="cursor-pointer rounded-sm p-1 text-black/45 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
         </div>
 
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
-          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title="Clicar para escolher imagem">
+          {eVideo && (
+            <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">Este vídeo será usado apenas neste parceiro. Se não definir, é usado o vídeo geral.</p>
+          )}
+          <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title={eVideo ? 'Clicar para escolher vídeo' : 'Clicar para escolher imagem'}>
             {preview ? (
-              <ImgPreview src={preview} />
+              <ImgPreview src={preview} video={eVideo} />
             ) : (
               <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-black/35">
                 <ImagePlus className="h-8 w-8" />
-                <span className="text-xs font-medium">{url === null ? 'Imagem removida. Clica para escolher outra.' : 'Sem imagem. Clica para escolher.'}</span>
+                <span className="text-xs font-medium">{url === null ? (eVideo ? 'Vídeo removido. Clica para escolher outro.' : 'Imagem removida. Clica para escolher outra.') : (eVideo ? 'Sem vídeo. Clica para escolher.' : 'Sem imagem. Clica para escolher.')}</span>
               </div>
             )}
           </button>
-          <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/avif" className="hidden" data-editor-allow="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviar(f); e.currentTarget.value = ''; }} />
+          <input ref={inputRef} type="file" accept={eVideo ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp,image/avif'} className="hidden" data-editor-allow="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviar(f); e.currentTarget.value = ''; }} />
 
           <div className="flex flex-wrap gap-2">
             <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
               <Upload className="h-3.5 w-3.5" />
-              {progresso !== null ? `A enviar ${progresso}%` : 'Carregar imagem'}
+              {progresso !== null ? `A enviar ${progresso}%` : (eVideo ? 'Carregar vídeo' : 'Carregar imagem')}
             </button>
             <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
               <Trash2 className="h-3.5 w-3.5" /> Apagar
@@ -474,7 +481,7 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
           </div>
 
           {erro && <p className="text-xs text-rose-700">{erro}</p>}
-          <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">Esta imagem também será actualizada na zona de Conteúdos quando publicar.</p>
+          <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">{eVideo ? 'Este vídeo também será actualizado quando publicar.' : 'Esta imagem também será actualizada na zona de Conteúdos quando publicar.'}</p>
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-2 border-t border-black/10 bg-white px-4 py-3">
@@ -504,8 +511,8 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
   const caixaRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const eVideo = seleccao.id === 'home.hero.video' || seleccao.id === 'pages.services.heroVideo' || seleccao.id === 'pages.about.statementVideo1';
-  const eHero = seleccao.id === 'home.hero.image' || seleccao.id === 'pages.services.heroImage' || seleccao.id === 'pages.about.statementImage1';
+  const eVideo = seleccao.id === 'home.hero.video' || seleccao.id === 'pages.services.heroVideo' || seleccao.id === 'pages.about.statementVideo1' || seleccao.id === 'pages.partners.heroVideo' || seleccao.id === 'pages.partnerDetail.heroVideo';
+  const eHero = seleccao.id === 'home.hero.image' || seleccao.id === 'pages.services.heroImage' || seleccao.id === 'pages.about.statementImage1' || seleccao.id === 'pages.partners.heroImage';
 
   async function apagarImagemCloudinary(id?: string) {
     if (!id) return;
@@ -665,6 +672,9 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
         </div>
 
         <div onWheel={(e) => { e.currentTarget.scrollTop += e.deltaY; }} className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 touch-pan-y [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ WebkitOverflowScrolling: 'touch' }}>
+          {seleccao.id === 'pages.partnerDetail.heroVideo' && (
+            <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">Este vídeo é comum a todos os parceiros.</p>
+          )}
           <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-sm border border-black/10 bg-stone-100 text-left" title={eVideo ? 'Clicar para escolher vídeo' : 'Clicar para escolher imagem'}>
             {preview ? (
               <ImgPreview src={preview} video={eVideo} />

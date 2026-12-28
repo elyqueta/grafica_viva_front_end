@@ -18,9 +18,11 @@ const PAGINAS = [
   { id: 'home', nome: 'Início', caminho: '/' },
   { id: 'servicos', nome: 'Serviços', caminho: '/servicos' },
   { id: 'sobre', nome: 'Sobre', caminho: '/sobre' },
+  { id: 'parceiros', nome: 'Parceiros', caminho: '/parceiros' },
 ] as const;
 
 type PaginaId = (typeof PAGINAS)[number]['id'];
+type ParceiroOpcao = { slug: string; nome: string };
 
 export default function EditorPagina() {
   const { fetchProtegido } = usePainelAuth();
@@ -35,6 +37,8 @@ export default function EditorPagina() {
   const [toast, setToast] = useState<{ variante: 'sucesso' | 'erro' | 'aviso' | 'info'; titulo: string; mensagem: string } | null>(null);
   const [pronto, setPronto] = useState(false);
   const [barraVisivel, setBarraVisivel] = useState(true);
+  const [parceirosOpcoes, setParceirosOpcoes] = useState<ParceiroOpcao[]>([]);
+  const [parceiroSlug, setParceiroSlug] = useState<string>('');
   const rascunhoRef = useRef<EditorRascunho | null>(null);
   const versaoRef = useRef(0);
   const paginaRef = useRef<PaginaId>(pagina);
@@ -42,10 +46,14 @@ export default function EditorPagina() {
   const autosaveTimerRef = useRef<number | null>(null);
   const estadoRef = useRef<Estado>('sem_alteracoes');
   const limparScrollRef = useRef<(() => void) | null>(null);
+  const paginaApiRef = useRef<string>('home');
 
   const paginaActual = PAGINAS.find((p) => p.id === pagina) ?? PAGINAS[0];
+  const paginaApi = pagina === 'parceiros' && parceiroSlug ? 'parceiros-detalhe' : pagina;
+  const caminhoActual = pagina === 'parceiros' && parceiroSlug ? `/parceiros/${parceiroSlug}` : paginaActual.caminho;
 
   useEffect(() => { paginaRef.current = pagina; }, [pagina]);
+  useEffect(() => { paginaApiRef.current = paginaApi; }, [paginaApi]);
 
   const enviarParaIframe = useCallback((msg: unknown) => {
     const win = iframeRef.current?.contentWindow;
@@ -53,22 +61,41 @@ export default function EditorPagina() {
     win.postMessage(msg, window.location.origin);
   }, []);
 
-  const carregarRascunho = useCallback(async (paginaAlvo: PaginaId) => {
+  const carregarRascunho = useCallback(async (paginaAlvo: string) => {
     const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaAlvo}/rascunho`);
     if (!res) return null;
     const json = await lerResposta<{ dados: PaginaEditorDados }>(res);
     return json.dados;
   }, [fetchProtegido]);
 
+  useEffect(() => {
+    if (pagina !== 'parceiros') return;
+    if (parceirosOpcoes.length > 0) return;
+    void (async () => {
+      try {
+        const res = await fetchProtegido('/api/v1/conteudos/parceiros');
+        if (!res) return;
+        const json = await lerResposta<{ dados: Array<{ slug: string; nome: string }> }>(res);
+        setParceirosOpcoes((json.dados ?? []).map((p) => ({ slug: p.slug, nome: p.nome })));
+      } catch {
+        // silencioso: a listagem continua disponível
+      }
+    })();
+  }, [pagina, parceirosOpcoes.length, fetchProtegido]);
+
   useEffect(() => { rascunhoRef.current = rascunho; }, [rascunho]);
   useEffect(() => { versaoRef.current = versao; }, [versao]);
   useEffect(() => { estadoRef.current = estado; }, [estado]);
 
-  function mudarPagina(nova: PaginaId) {
-    if (nova === paginaRef.current) return;
+  async function guardarSeNecessarioAntesDeTrocar(): Promise<boolean> {
     if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
-    paginaRef.current = nova;
-    setPagina(nova);
+    if ((estadoRef.current === 'por_guardar' || estadoRef.current === 'erro') && rascunhoRef.current) {
+      return await guardarRef.current(true);
+    }
+    return true;
+  }
+
+  function resetEditorLocal() {
     setRascunho(null);
     rascunhoRef.current = null;
     setVersao(0);
@@ -80,6 +107,24 @@ export default function EditorPagina() {
     setBarraVisivel(true);
   }
 
+  async function mudarPagina(nova: PaginaId) {
+    if (nova === paginaRef.current && !(nova === 'parceiros' && parceiroSlug)) return;
+    const ok = await guardarSeNecessarioAntesDeTrocar();
+    if (!ok) return;
+    paginaRef.current = nova;
+    setPagina(nova);
+    setParceiroSlug('');
+    resetEditorLocal();
+  }
+
+  async function mudarParceiro(slug: string) {
+    if (slug === parceiroSlug) return;
+    const ok = await guardarSeNecessarioAntesDeTrocar();
+    if (!ok) return;
+    setParceiroSlug(slug);
+    resetEditorLocal();
+  }
+
   useEffect(() => {
     function onMessage(event: MessageEvent) {
       if (event.origin !== window.location.origin) return;
@@ -88,7 +133,7 @@ export default function EditorPagina() {
       if (!data || typeof data !== 'object' || !('tipo' in data)) return;
 
       if (data.tipo === 'EDITOR_PRONTO') {
-        const paginaAlvo = paginaRef.current;
+        const paginaAlvo = paginaApiRef.current;
         if (data.pagina !== paginaAlvo) return;
         setPronto(true);
         // Se já temos alterações locais por guardar, não sobrescrever com o servidor.
@@ -153,7 +198,7 @@ export default function EditorPagina() {
       if (estadoRef.current === 'por_guardar') {
         // tentativa de guardar automaticamente ao sair
         try {
-          fetch(`/api/v1/conteudos/paginas/${paginaRef.current}/rascunho`, {
+          fetch(`/api/v1/conteudos/paginas/${paginaApiRef.current}/rascunho`, {
             method: 'PUT',
             credentials: 'include',
             keepalive: true,
@@ -176,14 +221,15 @@ export default function EditorPagina() {
     setEstado('a_guardar');
     setMensagem(null);
     try {
-      const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaAlvo}/rascunho`, {
+      const paginaApiAlvo = paginaApiRef.current;
+      const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaApiAlvo}/rascunho`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ baseVersao: versaoRef.current, rascunho: rascunhoRef.current }),
       });
       if (!res) return false;
       const json = await lerResposta<{ dados: { versao: number; rascunho: EditorRascunho } }>(res);
-      if (paginaRef.current !== paginaAlvo) return false;
+      if (paginaApiRef.current !== paginaApiAlvo) return false;
       setVersao(json.dados.versao);
       versaoRef.current = json.dados.versao;
       setEstado('guardado');
@@ -202,7 +248,7 @@ export default function EditorPagina() {
   guardarRef.current = guardarRascunho;
 
   async function publicar() {
-    const paginaAlvo = paginaRef.current;
+    const paginaApiAlvo = paginaApiRef.current;
     if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
     if (estadoRef.current === 'por_guardar') {
       const ok = await guardarRascunho();
@@ -212,14 +258,14 @@ export default function EditorPagina() {
     setEstado('a_publicar');
     setMensagem(null);
     try {
-      const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaAlvo}/publicar`, {
+      const res = await fetchProtegido(`/api/v1/conteudos/paginas/${paginaApiAlvo}/publicar`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ baseVersao: versaoRef.current }),
       });
       if (!res) return;
       const json = await lerResposta<{ dados: { versao: number } }>(res);
-      if (paginaRef.current !== paginaAlvo) return;
+      if (paginaApiRef.current !== paginaApiAlvo) return;
       setVersao(json.dados.versao);
       versaoRef.current = json.dados.versao;
       setRascunho(null);
@@ -252,7 +298,7 @@ export default function EditorPagina() {
     erro: 'Ocorreu um problema',
   }[estado];
 
-  const iframeSrc = `${paginaActual.caminho}?editar=1&lang=${idioma}`;
+  const iframeSrc = `${caminhoActual}?editar=1&lang=${idioma}`;
 
   return (
     <div className="flex h-[calc(100svh-49px)] flex-col lg:h-[100svh]">
@@ -260,20 +306,36 @@ export default function EditorPagina() {
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
             <div className="hidden min-w-0 sm:block">
-              <p className="truncate text-sm font-semibold text-black">{paginaActual.nome} <span className="hidden text-black/40 sm:inline">· Editor visual</span></p>
+              <p className="truncate text-sm font-semibold text-black">
+                {paginaActual.nome}{pagina === 'parceiros' && parceiroSlug ? <span className="text-black/40"> · Detalhe</span> : null}
+                <span className="hidden text-black/40 sm:inline"> · Editor visual</span>
+              </p>
             </div>
-            <div className="flex items-center rounded-sm border border-black/10 bg-white p-0.5">
+            <div className="flex items-center overflow-x-auto rounded-sm border border-black/10 bg-white p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {PAGINAS.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   data-editor-allow="true"
                   onClick={() => mudarPagina(p.id)}
-                  className={`rounded-sm px-2 py-1.5 text-xs font-medium sm:px-2.5 ${pagina === p.id ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}
+                  className={`shrink-0 rounded-sm px-2 py-1.5 text-xs font-medium sm:px-2.5 ${pagina === p.id ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}
                 >
                   {p.nome}
                 </button>
               ))}
+              {pagina === 'parceiros' && (
+                <select
+                  value={parceiroSlug}
+                  onChange={(e) => void mudarParceiro(e.target.value)}
+                  className="max-w-[10rem] rounded-sm border border-black/10 bg-white px-2 py-1.5 text-xs text-black/70 sm:max-w-[14rem]"
+                  aria-label="Escolher parceiro"
+                >
+                  <option value="">Listagem</option>
+                  {parceirosOpcoes.map((p) => (
+                    <option key={p.slug} value={p.slug}>{p.nome}</option>
+                  ))}
+                </select>
+              )}
             </div>
             <div className="hidden items-center rounded-sm border border-black/10 bg-white p-0.5 sm:flex">
               <button type="button" data-editor-allow="true" onClick={() => setDispositivo('pc')} className={`inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium ${dispositivo === 'pc' ? 'bg-black text-white' : 'text-black/60 hover:bg-black/5'}`}>
@@ -318,6 +380,7 @@ export default function EditorPagina() {
               if (limparScrollRef.current) { limparScrollRef.current(); limparScrollRef.current = null; }
               let lastY = win.scrollY || 0;
               const onScroll = () => {
+                if (window.innerWidth < 1024) { setBarraVisivel(true); return; }
                 const y = win.scrollY || 0;
                 const delta = y - lastY;
                 if (Math.abs(delta) > 10) {

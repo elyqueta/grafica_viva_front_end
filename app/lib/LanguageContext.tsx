@@ -150,6 +150,20 @@ export type Dictionary = {
       finalCtaTitle: string;
       finalCtaSubtitle: string;
     };
+    partners: {
+      heroLabel: string;
+      heroTitle: string;
+      heroSubtitle: string;
+      heroImageAlt: string;
+    };
+    partnerDetail: {
+      about: string;
+      contacts: string;
+      info: string;
+      email: string;
+      phone: string;
+      website: string;
+    };
     contacts: {
       heroTitle: string;
       heroSubtitle: string;
@@ -353,6 +367,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
         guideSubtitle: 'Conte-nos o que precisa e ajudamos a encontrar a solução mais adequada para o seu projecto.',
         finalCtaTitle: 'Já sabe do que precisa?',
         finalCtaSubtitle: 'Fale connosco e peça um orçamento para o seu próximo projecto.',
+      },
+      partners: {
+        heroLabel: '[parceiros]',
+        heroTitle: 'Marcas que confiam na Gráfica Viva',
+        heroSubtitle: 'Conheça os nossos parceiros e saiba como colaboramos.',
+        heroImageAlt: 'Parceiros',
+      },
+      partnerDetail: {
+        about: 'Sobre',
+        contacts: '[contactos]',
+        info: 'Informações e contactos',
+        email: 'Email',
+        phone: 'Telefone',
+        website: 'Website',
       },
       contacts: {
         heroTitle: 'Fala connosco',
@@ -568,6 +596,20 @@ export const dictionaries: Record<Locale, Dictionary> = {
         guideSubtitle: 'Tell us what you need and we will help you find the right solution for your project.',
         finalCtaTitle: 'Already know what you need?',
         finalCtaSubtitle: 'Talk to us and request a quote for your next project.',
+      },
+      partners: {
+        heroLabel: '[partners]',
+        heroTitle: 'Brands that trust Gráfica Viva',
+        heroSubtitle: 'Meet our partners and learn how we collaborate.',
+        heroImageAlt: 'Partners',
+      },
+      partnerDetail: {
+        about: 'About',
+        contacts: '[contacts]',
+        info: 'Information and contacts',
+        email: 'Email',
+        phone: 'Phone',
+        website: 'Website',
       },
       contacts: {
         heroTitle: 'Talk to us',

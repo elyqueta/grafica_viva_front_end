@@ -37,6 +37,13 @@ export default function PageShell({ children, footer }: PageShellProps) {
   const pathname = usePathname();
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    if (!window.location.hash) {
+      window.scrollTo(0, 0);
+    }
+
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
@@ -44,6 +51,9 @@ export default function PageShell({ children, footer }: PageShellProps) {
     });
 
     lenisRef.current = lenis;
+    if (!window.location.hash) {
+      lenis.scrollTo(0, { immediate: true });
+    }
 
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => {

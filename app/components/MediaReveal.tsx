@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
+import { ImagePlus } from 'lucide-react';
 
 type MediaRevealProps = {
   poster: string;
@@ -10,6 +11,7 @@ type MediaRevealProps = {
   alt: string;
   className?: string;
   priority?: boolean;
+  fit?: 'cover' | 'contain';
 };
 
 export default function MediaReveal({
@@ -18,12 +20,23 @@ export default function MediaReveal({
   alt,
   className = '',
   priority = false,
+  fit = 'cover',
 }: MediaRevealProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const [videoFailed, setVideoFailed] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
+  const [tentouUnoptimized, setTentouUnoptimized] = useState(false);
   const ctxRef = useRef<gsap.Context | null>(null);
+
+  const posterValido = typeof poster === 'string' && poster.trim().length > 0;
+
+  useEffect(() => {
+    setImageFailed(!posterValido);
+    setImageLoaded(false);
+    setTentouUnoptimized(false);
+  }, [poster, posterValido]);
 
   useEffect(() => {
     if (!videoSrc || videoFailed) return;
@@ -40,44 +53,33 @@ export default function MediaReveal({
         }
       };
 
-      const crossfade = () => {
-        if (
-          videoRef.current &&
-          imageRef.current &&
-          imageLoaded &&
-          videoRef.current.readyState >= 3
-        ) {
-          gsap.to(videoRef.current, {
-            opacity: 1,
-            duration: 0.6,
-            ease: 'power2.out',
-          });
-          gsap.to(imageRef.current, {
-            opacity: 0,
-            duration: 0.6,
-            ease: 'power2.out',
-          });
+      const mostrarVideo = () => {
+        const v = videoRef.current;
+        if (!v || v.readyState < 3) return;
+
+        if (imageRef.current && imageLoaded && !imageFailed) {
+          gsap.to(v, { opacity: 1, duration: 0.8, ease: 'power2.out' });
+          gsap.to(imageRef.current, { opacity: 0, duration: 0.8, ease: 'power2.out' });
+        } else {
+          // sem poster válido/carregado: mostra o vídeo suavemente quando pronto
+          gsap.to(v, { opacity: 1, duration: 0.8, ease: 'power2.out' });
         }
       };
 
       const onCanPlayThrough = () => {
-        play().then(crossfade).catch(() => {});
+        play().then(mostrarVideo).catch(() => {});
       };
 
       const onError = () => {
         setVideoFailed(true);
         if (imageRef.current) {
-          gsap.to(imageRef.current, {
-            opacity: 1,
-            duration: 0.4,
-            ease: 'power2.out',
-          });
+          gsap.to(imageRef.current, { opacity: 1, duration: 0.4, ease: 'power2.out' });
         }
       };
 
       const timeout = window.setTimeout(() => {
-        if (video.readyState >= 3 && imageLoaded) {
-          play().then(crossfade).catch(() => {});
+        if (video.readyState >= 3) {
+          play().then(mostrarVideo).catch(() => {});
         }
       }, 3000);
 
@@ -94,22 +96,52 @@ export default function MediaReveal({
     return () => {
       ctxRef.current?.revert();
     };
-  }, [videoSrc, videoFailed, imageLoaded]);
+  }, [videoSrc, videoFailed, imageLoaded, imageFailed]);
 
-  const showVideo = videoSrc && !videoFailed;
+  const showVideo = !!(videoSrc && !videoFailed);
+  const showPlaceholder = imageFailed && !showVideo;
 
   return (
-    <div className={`absolute inset-0 bg-black ${className}`}>
-      <Image
-        ref={imageRef}
-        src={poster}
-        alt={alt}
-        fill
-        priority={priority}
-        className="absolute inset-0 object-cover"
-        style={{ opacity: imageLoaded ? 1 : 1 }}
-        onLoad={() => setImageLoaded(true)}
-      />
+    <div className={`absolute inset-0 bg-stone-200 ${className}`}>
+      {imageFailed ? (
+        showPlaceholder ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/40">
+            <ImagePlus className="h-8 w-8 text-black/20" aria-hidden="true" />
+            <span className="text-xs font-medium">Imagem indisponível</span>
+          </div>
+        ) : null
+      ) : posterValido ? (
+        <>
+          {fit === 'contain' && (
+            <Image
+              src={poster}
+              alt=""
+              fill
+              aria-hidden="true"
+              className="absolute inset-0 scale-110 object-cover blur-2xl opacity-40"
+              unoptimized={tentouUnoptimized}
+            />
+          )}
+          <Image
+            ref={imageRef}
+            src={poster}
+            alt={alt}
+            fill
+            priority={priority}
+            className={`absolute inset-0 ${fit === 'contain' ? 'object-contain' : 'object-cover'}`}
+            style={{ opacity: imageLoaded ? 1 : 1 }}
+            unoptimized={tentouUnoptimized}
+            onLoad={() => setImageLoaded(true)}
+            onError={() => {
+              if (!tentouUnoptimized) {
+                setTentouUnoptimized(true);
+                return;
+              }
+              setImageFailed(true);
+            }}
+          />
+        </>
+      ) : null}
       {showVideo && (
         <video
           ref={videoRef}

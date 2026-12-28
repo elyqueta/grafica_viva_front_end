@@ -114,6 +114,21 @@ export const LABELS_CAMPOS: Record<string, string> = {
   'pages.services.finalCtaTitle': 'Serviços › Chamada final › Título',
   'pages.services.finalCtaSubtitle': 'Serviços › Chamada final › Subtítulo',
 
+  'pages.partners.heroLabel': 'Parceiros › Hero › Etiqueta',
+  'pages.partners.heroTitle': 'Parceiros › Hero › Título',
+  'pages.partners.heroSubtitle': 'Parceiros › Hero › Subtítulo',
+  'pages.partners.heroImageAlt': 'Parceiros › Hero › Texto da imagem',
+  'pages.partners.heroImage': 'Parceiros › Hero › Imagem de fundo',
+  'pages.partners.heroVideo': 'Parceiros › Hero › Vídeo de fundo',
+
+  'pages.partnerDetail.heroVideo': 'Parceiro (detalhe) › Vídeo de fundo',
+  'pages.partnerDetail.about': 'Parceiro (detalhe) › Título Sobre',
+  'pages.partnerDetail.contacts': 'Parceiro (detalhe) › Etiqueta contactos',
+  'pages.partnerDetail.info': 'Parceiro (detalhe) › Título contactos',
+  'pages.partnerDetail.email': 'Parceiro (detalhe) › Etiqueta email',
+  'pages.partnerDetail.phone': 'Parceiro (detalhe) › Etiqueta telefone',
+  'pages.partnerDetail.website': 'Parceiro (detalhe) › Etiqueta site',
+
   'pages.about.statementTitle': 'Sobre › Declaração › Título (linha 1)',
   'pages.about.statementTitle2': 'Sobre › Declaração › Título (linha 2)',
   'pages.about.statementSubtitle1': 'Sobre › Declaração › Subtítulo (linha 1)',

@@ -1,18 +1,24 @@
 'use client';
 
 import Image, { type ImageProps } from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ImagePlus } from 'lucide-react';
 
 type Props = Omit<ImageProps, 'onError'> & {
   fallbackClassName?: string;
 };
 
-export default function ImagemComFallback({ fallbackClassName = '', className = '', alt, fill, ...props }: Props) {
+export default function ImagemComFallback({ fallbackClassName = '', className = '', alt, fill, src, ...props }: Props) {
   const [erro, setErro] = useState(false);
   const [tentouUnoptimized, setTentouUnoptimized] = useState(false);
+  const srcStr = typeof src === 'string' ? src : (src as any)?.src ?? '';
 
-  if (erro) {
+  useEffect(() => {
+    setErro(false);
+    setTentouUnoptimized(false);
+  }, [srcStr]);
+
+  if (erro || !srcStr.trim()) {
     if (fill) {
       return (
         <div className={`absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-stone-100 via-amber-50 to-stone-200 text-black/40 ${fallbackClassName}`}>
@@ -32,6 +38,7 @@ export default function ImagemComFallback({ fallbackClassName = '', className = 
   return (
     <Image
       {...props}
+      src={src}
       fill={fill}
       alt={alt}
       className={className}
