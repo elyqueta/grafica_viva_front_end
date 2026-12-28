@@ -718,8 +718,21 @@ export default function ConteudosPage() {
                     </table>
                   </div>
                   {temMais && (
-                    <div ref={sentinelRef} className="mt-6 flex justify-center py-2">
-                      {aCarregarMais && <Loader2 className="h-5 w-5 animate-spin text-black/35" aria-hidden="true" />}
+                    <div ref={sentinelRef} className="mt-6">
+                      {aCarregarMais && (
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                          {Array.from({ length: 3 }).map((_, i) => (
+                            <div key={i} className="overflow-hidden rounded-sm border border-black/10 bg-white">
+                              <div className="aspect-[4/3] w-full animate-pulse bg-black/[0.06]" />
+                              <div className="space-y-2 p-4">
+                                <div className="h-2.5 w-16 animate-pulse rounded-sm bg-black/10" />
+                                <div className="h-4 w-3/4 animate-pulse rounded-sm bg-black/10" />
+                                <div className="h-3 w-1/2 animate-pulse rounded-sm bg-black/10" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -785,8 +798,21 @@ export default function ConteudosPage() {
                 })}
               </div>
               {temMais && (
-                <div ref={sentinelRef} className="mt-6 flex justify-center py-2">
-                  {aCarregarMais && <Loader2 className="h-5 w-5 animate-spin text-black/35" aria-hidden="true" />}
+                <div ref={sentinelRef} className="mt-6">
+                  {aCarregarMais && (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="overflow-hidden rounded-sm border border-black/10 bg-white">
+                          <div className="aspect-[4/3] w-full animate-pulse bg-black/[0.06]" />
+                          <div className="space-y-2 p-4">
+                            <div className="h-2.5 w-16 animate-pulse rounded-sm bg-black/10" />
+                            <div className="h-4 w-3/4 animate-pulse rounded-sm bg-black/10" />
+                            <div className="h-3 w-1/2 animate-pulse rounded-sm bg-black/10" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
