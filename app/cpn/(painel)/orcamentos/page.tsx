@@ -6,6 +6,7 @@ import { Archive, CheckCircle2, Clock, Download, Eye, Inbox, Loader2, Mail, Prin
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
+import { ToastPainel } from '../../components/ToastPainel';
 import { usePainelAuth } from '../../lib/PainelAuthContext';
 import { lerResposta } from '../../lib/api';
 
@@ -186,10 +187,12 @@ export default function OrcamentosPage() {
       </div>
 
       {feedback && (
-        <ModalAcao titulo={feedback.ok ? 'Acção concluída' : 'Não foi possível concluir'} descricao={feedback.ok ? 'A alteração foi guardada.' : 'Verifique a mensagem abaixo.'} icone={<CheckCircle2 className="h-5 w-5" aria-hidden="true" />} onFechar={() => setFeedback(null)}>
-          <EstadoMensagem variante={feedback.ok ? 'sucesso' : 'erro'} titulo={feedback.ok ? 'Tudo certo' : 'Ocorreu um problema'} mensagem={feedback.msg} />
-          <div className="mt-6 flex justify-end"><button type="button" onClick={() => setFeedback(null)} className="cursor-pointer rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Fechar</button></div>
-        </ModalAcao>
+        <ToastPainel
+          variante={feedback.ok ? 'sucesso' : 'erro'}
+          titulo={feedback.ok ? 'Pedido actualizado' : 'Não foi possível actualizar'}
+          mensagem={feedback.msg}
+          onFechar={() => setFeedback(null)}
+        />
       )}
 
       <div className="mt-6">

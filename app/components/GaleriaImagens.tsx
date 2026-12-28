@@ -16,13 +16,18 @@ type Props = {
 export default function GaleriaImagens({ imagens, className = '', alturaDesktop = 480 }: Props) {
   const [aberta, setAberta] = useState<number | null>(null);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [direcao, setDirecao] = useState<1 | -1>(1);
+  const ir = (delta: number) => {
+    setDirecao(delta > 0 ? 1 : -1);
+    setAberta((i) => (i === null ? i : (i + delta + imagens.length) % imagens.length));
+  };
 
   useEffect(() => {
     if (aberta === null) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') setAberta(null);
-      if (e.key === 'ArrowRight') setAberta((i) => (i === null ? i : (i + 1) % imagens.length));
-      if (e.key === 'ArrowLeft') setAberta((i) => (i === null ? i : (i - 1 + imagens.length) % imagens.length));
+      if (e.key === 'ArrowRight') ir(1);
+      if (e.key === 'ArrowLeft') ir(-1);
     }
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
@@ -76,10 +81,10 @@ export default function GaleriaImagens({ imagens, className = '', alturaDesktop 
           </button>
           {imagens.length > 1 && (
             <>
-              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i - 1 + imagens.length) % imagens.length)); }} className="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6 sm:inline-flex" aria-label="Imagem anterior">
+              <button type="button" onClick={(e) => { e.stopPropagation(); ir(-1); }} className="absolute left-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:left-6 sm:inline-flex" aria-label="Imagem anterior">
                 <ChevronLeft className="h-6 w-6" />
               </button>
-              <button type="button" onClick={(e) => { e.stopPropagation(); setAberta((i) => (i === null ? i : (i + 1) % imagens.length)); }} className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6 sm:inline-flex" aria-label="Imagem seguinte">
+              <button type="button" onClick={(e) => { e.stopPropagation(); ir(1); }} className="absolute right-3 top-1/2 z-10 hidden -translate-y-1/2 cursor-pointer rounded-full bg-white/10 p-2 text-white hover:bg-white/20 sm:right-6 sm:inline-flex" aria-label="Imagem seguinte">
                 <ChevronRight className="h-6 w-6" />
               </button>
             </>
@@ -93,15 +98,14 @@ export default function GaleriaImagens({ imagens, className = '', alturaDesktop 
               const endX = e.changedTouches[0]?.clientX ?? touchStartX;
               const delta = endX - touchStartX;
               if (Math.abs(delta) > 40) {
-                setAberta((i) => {
-                  if (i === null) return i;
-                  return delta < 0 ? (i + 1) % imagens.length : (i - 1 + imagens.length) % imagens.length;
-                });
+                ir(delta < 0 ? 1 : -1);
               }
               setTouchStartX(null);
             }}
           >
-            <Image src={imagens[aberta].src} alt={imagens[aberta].alt || ''} fill sizes="100vw" className="object-contain" priority />
+            <div key={aberta} className="absolute inset-0" style={{ animation: `galeria-slide .32s ease-out`, ['--galeria-dir' as any]: direcao }}>
+              <Image src={imagens[aberta].src} alt={imagens[aberta].alt || ''} fill sizes="100vw" className="object-contain" priority />
+            </div>
           </div>
         </div>
       )}
