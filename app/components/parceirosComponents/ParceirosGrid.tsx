@@ -81,7 +81,7 @@ export default function ParceirosGrid() {
       <div className="mx-auto max-w-7xl">
         {estado === 'carregando' && <SkeletonListaParceiros qtd={6} />}
         {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os parceiros" mensagem="Ocorreu um problema ao ligar à base de conteúdos." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
-        {estado === 'vazio' && !modoEdicao && <EstadoConteudo estado="vazio" titulo="Ainda não há parceiros publicados" mensagem="Quando houver parceiros publicados, eles vão aparecer aqui." />}
+        {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há parceiros publicados" mensagem="Quando houver parceiros publicados, eles vão aparecer aqui." />}
 
         {(estado === 'sucesso' || (modoEdicao && estado !== 'carregando' && estado !== 'erro')) && lista.length > 0 && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -159,7 +159,7 @@ export default function ParceirosGrid() {
             })}
           </div>
         )}
-        {!modoEdicao && estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && temMais && (
+        {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && temMais && (
           <div ref={sentinelRef} className="mt-10">
             {aCarregarMais && <SkeletonListaParceiros qtd={3} />}
           </div>

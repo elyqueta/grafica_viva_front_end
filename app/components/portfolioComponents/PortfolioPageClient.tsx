@@ -132,9 +132,9 @@ function PortfolioInner() {
         <div className="mx-auto max-w-7xl">
           {estado === 'carregando' && <SkeletonListaPortfolio qtd={6} />}
           {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os projectos" mensagem="Ocorreu um problema ao ligar à base de conteúdos." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
-          {estado === 'vazio' && !modoEdicao && <EstadoConteudo estado="vazio" titulo="Ainda não há projectos publicados" mensagem="Quando houver projectos no portfólio, eles vão aparecer aqui." />}
+          {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há projectos publicados" mensagem="Quando houver projectos no portfólio, eles vão aparecer aqui." />}
 
-          {estado !== 'carregando' && estado !== 'erro' && (estado !== 'vazio' || modoEdicao) && (
+          {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => {
               const card = (
@@ -174,7 +174,7 @@ function PortfolioInner() {
             })}
           </div>
           )}
-          {!modoEdicao && estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && temMais && (
+          {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && temMais && (
             <div ref={sentinelRef} className="mt-10">
               {aCarregarMais && <SkeletonListaPortfolio qtd={3} />}
             </div>

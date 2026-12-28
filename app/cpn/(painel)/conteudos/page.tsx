@@ -456,7 +456,7 @@ export default function ConteudosPage() {
       setArtigos([]); setProjetos([]); setServicos([]); setParceiros([]);
       setCursores({ artigos: null, projetos: null, servicos: null, parceiros: null });
       setProximoCursor(null);
-      setToast({ variante: 'sucesso', titulo: 'Conteúdo limpo', mensagem: 'Todo o conteúdo foi limpo.' });
+      setToast({ variante: 'sucesso', titulo: 'Conteúdo limpo', mensagem: 'Projectos, serviços, parceiros e artigos foram apagados.' });
       void carregar(tab, undefined, false, true);
     } catch (err) {
       setToast({ variante: 'erro', titulo: 'Não foi possível limpar', mensagem: err instanceof Error ? err.message : 'Ocorreu um erro.' });
@@ -596,7 +596,7 @@ export default function ConteudosPage() {
         <div className="flex flex-wrap items-center gap-2">
           {papel === 'ADMIN' && (
             <button type="button" onClick={() => { setSenhaLimpar(''); setModalLimpar(true); }} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">
-              <Trash2 className="h-4 w-4" aria-hidden="true" /> Limpar todo o conteúdo
+              <Trash2 className="h-4 w-4" aria-hidden="true" /> Limpar conteúdo
             </button>
           )}
           <button type="button" onClick={() => ({ artigos: abrirArtigo, projetos: abrirProjeto, servicos: abrirServico, parceiros: abrirParceiro, textos: abrirTexto })[tab](null)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
@@ -1036,7 +1036,7 @@ export default function ConteudosPage() {
       )}
 
       {modalLimpar && (
-        <ModalAcao titulo="Limpar todo o conteúdo" descricao="Esta acção apaga o conteúdo do CMS (páginas, artigos, projectos, serviços, parceiros e textos) e só pode ser feita uma vez." icone={<AlertCircle className="h-5 w-5" aria-hidden="true" />} onFechar={() => { if (!aLimpar) { setModalLimpar(false); setSenhaLimpar(''); } }}>
+        <ModalAcao titulo="Limpar conteúdo" descricao="Esta acção apaga projectos, serviços, parceiros e artigos. Só pode ser feita uma vez." icone={<AlertCircle className="h-5 w-5" aria-hidden="true" />} onFechar={() => { if (!aLimpar) { setModalLimpar(false); setSenhaLimpar(''); } }}>
           <div className="space-y-4 text-sm">
             <div className="rounded-sm border border-rose-200 bg-rose-50 px-4 py-3 text-rose-800">
               <p className="font-semibold">Atenção: acção permanente e única.</p>
