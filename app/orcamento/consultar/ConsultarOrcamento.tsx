@@ -34,7 +34,7 @@ export function ConsultarHero() {
   const { texto } = useI18n();
   return (
     <section className="bg-amber-50">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl px-6 pb-16 pt-28 lg:px-8 lg:pb-24 lg:pt-36">
         <p className="text-xs font-semibold tracking-widest text-black/40">{texto('orcamento.consultar.label', '[consultar]')}</p>
         <h1 className="mt-4 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight text-black sm:text-5xl lg:text-6xl">
           {texto('orcamento.consultar.title', 'Acompanhe o seu pedido')}
