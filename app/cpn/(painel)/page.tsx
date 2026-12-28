@@ -60,7 +60,7 @@ function Barras({ dados }: { dados: Contagem['dados'] }) {
       {items.map((item) => {
         const pct = (item.v / max) * 100;
         return (
-          <div key={item.k} className="flex w-10 flex-col items-center gap-2 sm:w-14" onMouseEnter={() => setHover(item.k)} onMouseLeave={() => setHover(null)}>
+          <div key={item.k} className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:w-14 sm:flex-none" onMouseEnter={() => setHover(item.k)} onMouseLeave={() => setHover(null)}>
             <span className={`text-xs font-semibold ${hover === item.k ? 'text-black' : 'text-black/50'}`}>{item.v}</span>
             <div className="flex h-36 w-full items-end rounded-sm bg-black/[0.04]">
               <div className="w-full rounded-sm transition-all duration-300" style={{ height: `${Math.max(pct, item.v > 0 ? 8 : 2)}%`, background: item.cor, opacity: hover && hover !== item.k ? 0.35 : 1 }} />
@@ -190,15 +190,15 @@ export default function CpnInicio() {
               </div>
 
               <div className="grid gap-6">
-                <div className="rounded-sm border border-black/10 bg-white p-5">
+                <div className="min-w-0 overflow-hidden rounded-sm border border-black/10 bg-white p-4 sm:p-5">
                   <p className="text-xs font-semibold tracking-widest text-black/40">[distribuição]</p>
                   <p className="mt-2 text-sm font-semibold text-black">Estado dos pedidos</p>
-                  <div className="mt-5"><Donut dados={data.dados} /></div>
+                  <div className="mt-5 min-w-0"><Donut dados={data.dados} /></div>
                 </div>
-                <div className="rounded-sm border border-black/10 bg-white p-5">
+                <div className="min-w-0 overflow-hidden rounded-sm border border-black/10 bg-white p-4 sm:p-5">
                   <p className="text-xs font-semibold tracking-widest text-black/40">[volume]</p>
                   <p className="mt-2 text-sm font-semibold text-black">Pedidos por estado</p>
-                  <div className="mt-5"><Barras dados={data.dados} /></div>
+                  <div className="mt-5 min-w-0"><Barras dados={data.dados} /></div>
                 </div>
               </div>
             </div>

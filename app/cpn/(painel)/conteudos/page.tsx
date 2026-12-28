@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { AlertCircle, BriefcaseBusiness, CheckCircle2, FileText, FolderKanban, Handshake, Loader2, Pencil, Plus, Trash2, Type, X } from 'lucide-react';
+import { AlertCircle, BriefcaseBusiness, CheckCircle2, FileText, FolderKanban, Handshake, ImagePlus, Loader2, Pencil, Plus, Search, Trash2, Type, UploadCloud, X } from 'lucide-react';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
@@ -147,6 +147,95 @@ function PrevisaoImagem({ url, alt, aoRemover, aoVer }: { url: string; alt: stri
   );
 }
 
+function ImagemPrincipalEditor({ url, alt, aoAlterar, aoRemover, objectFit = 'cover' }: { url: string; alt: string; aoAlterar: (url: string) => void; aoRemover: () => void; objectFit?: 'cover' | 'contain' }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [arrastar, setArrastar] = useState(false);
+  const [progresso, setProgresso] = useState<number | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const src = url.trim();
+
+  function enviar(ficheiro: File) {
+    setErro(null);
+    setProgresso(0);
+    const form = new FormData();
+    form.set('ficheiro', ficheiro);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/v1/conteudos/imagens');
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(e.loaded >= e.total ? 92 : Math.min(Math.round((e.loaded / e.total) * 90), 90)); };
+    xhr.upload.onload = () => setProgresso(95);
+    xhr.onload = () => {
+      let resposta: { dados?: { url?: string }; message?: string; titulo?: string } = {};
+      try { resposta = JSON.parse(xhr.responseText) as typeof resposta; } catch {}
+      const novaUrl = resposta.dados?.url;
+      if (xhr.status >= 200 && xhr.status < 300 && novaUrl) {
+        setProgresso(100);
+        aoAlterar(novaUrl);
+        window.setTimeout(() => setProgresso(null), 250);
+      } else {
+        setErro(resposta.message ?? resposta.titulo ?? 'Não foi possível enviar a imagem.');
+        setProgresso(null);
+      }
+    };
+    xhr.onerror = () => { setErro('Falha de ligação ao enviar a imagem.'); setProgresso(null); };
+    xhr.send(form);
+  }
+
+  function aoSelecionar(lista: FileList | null) {
+    const f = lista?.[0];
+    if (f) enviar(f);
+    if (inputRef.current) inputRef.current.value = '';
+  }
+
+  return (
+    <div className="space-y-2">
+      <div
+        className={`group relative overflow-hidden rounded-sm border bg-stone-100 ${arrastar ? 'border-rose-400 ring-2 ring-rose-200' : 'border-black/10'}`}
+        onDragOver={(e) => { e.preventDefault(); setArrastar(true); }}
+        onDragLeave={(e) => { e.preventDefault(); setArrastar(false); }}
+        onDrop={(e) => { e.preventDefault(); setArrastar(false); aoSelecionar(e.dataTransfer.files); }}
+      >
+        <button type="button" onClick={() => inputRef.current?.click()} className="relative block aspect-[16/9] w-full cursor-pointer" aria-label={src ? 'Substituir imagem' : 'Escolher imagem'}>
+          {src ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={src} alt={alt} className={`absolute inset-0 h-full w-full ${objectFit === 'contain' ? 'object-contain bg-white p-4' : 'object-cover'}`} />
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-black/35">
+              <ImagePlus className="h-10 w-10" />
+              <span className="text-sm font-medium">Clique ou arraste uma imagem</span>
+            </div>
+          )}
+          <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/25">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-xs font-semibold text-black opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+              <UploadCloud className="h-4 w-4" /> {src ? 'Substituir imagem' : 'Enviar imagem'}
+            </span>
+          </div>
+        </button>
+
+        {src && (
+          <button type="button" onClick={(e) => { e.stopPropagation(); aoRemover(); }} className="absolute right-3 top-3 z-10 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-black/70 text-white hover:bg-black" aria-label="Remover imagem" title="Remover imagem">
+            <X className="h-4 w-4" />
+          </button>
+        )}
+
+        {progresso !== null && (
+          <div className="absolute inset-x-0 bottom-0 bg-black/45 px-3 py-2">
+            <div className="flex items-center justify-between text-[11px] font-medium text-white/90">
+              <span>{progresso >= 92 ? 'A processar no servidor...' : 'A enviar...'}</span><span>{progresso >= 92 ? '' : `${progresso}%`}</span>
+            </div>
+            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/25">
+              <div className="h-full rounded-full bg-white transition-all" style={{ width: `${progresso}%` }} />
+            </div>
+          </div>
+        )}
+
+        <input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={(e) => aoSelecionar(e.target.files)} />
+      </div>
+      {erro && <p className="text-xs text-rose-700">{erro}</p>}
+    </div>
+  );
+}
+
 function GaleriaEditor({ urls, aoPedirRemocao, aoVer }: { urls: string[]; onChange: (v: string[]) => void; aoPedirRemocao: (idx: number) => void; aoVer?: (url: string) => void }) {
   const lista = urls.filter(Boolean);
   if (lista.length === 0) return null;
@@ -188,6 +277,22 @@ export default function ConteudosPage() {
   const [textos, setTextos] = useState<TextoPagina[]>([]);
   const [pesquisaTexto, setPesquisaTexto] = useState('');
   const [paginaTexto, setPaginaTexto] = useState('');
+  const [pesquisaConteudo, setPesquisaConteudo] = useState('');
+  const [categoriaFiltro, setCategoriaFiltro] = useState('');
+  const [mostrarTabs, setMostrarTabs] = useState(true);
+
+  useEffect(() => {
+    let ultimoY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - ultimoY;
+      if (Math.abs(delta) < 8) return;
+      setMostrarTabs(delta < 0 || y < 60);
+      ultimoY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const [loading, setLoading] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
@@ -212,8 +317,16 @@ export default function ConteudosPage() {
         const q = pesquisaTexto.trim().toLowerCase();
         return (!paginaTexto || t.pagina === paginaTexto) && (!q || [t.chave, t.pagina, t.titulo, t.texto ?? '', t.textoEn ?? ''].some((v) => v.toLowerCase().includes(q)));
       })
-    : (({ artigos, projetos, servicos, parceiros } as Record<string, unknown[]>)[tab] ?? []);
-  const { lista: listaPaginada, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(listaConteudoActual, 6, `${tab}|${paginaTexto}|${pesquisaTexto}`);
+    : (({ artigos, projetos, servicos, parceiros } as Record<string, unknown[]>)[tab] ?? []).filter((item) => {
+        const q = pesquisaConteudo.trim().toLowerCase();
+        const i = item as Record<string, unknown>;
+        const campos = [i.titulo, i.tituloEn, i.nome, i.categoria, i.categoriaEn, i.cliente, i.resumo, i.resumoEn, i.descricao, i.descricaoEn, i.slug].filter(Boolean).map(String);
+        const okQ = !q || campos.some((v) => v.toLowerCase().includes(q));
+        const cat = String(i.categoria ?? '');
+        const okCat = !categoriaFiltro || cat === categoriaFiltro;
+        return okQ && okCat;
+      });
+  const { lista: listaPaginada, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(listaConteudoActual, 12, `${tab}|${paginaTexto}|${pesquisaTexto}|${pesquisaConteudo}|${categoriaFiltro}`);
 
   async function carregar() {
     setLoading(true); setErro(null);
@@ -449,11 +562,27 @@ export default function ConteudosPage() {
         ))}
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className={`sticky top-16 z-20 -mx-1 mt-6 flex flex-nowrap gap-2 overflow-x-auto bg-amber-50/95 px-1 py-2 backdrop-blur transition-transform duration-200 lg:top-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mostrarTabs ? 'translate-y-0' : '-translate-y-[140%] pointer-events-none'}`}>
         {tabs.map((item) => (
-          <button key={item.id} type="button" onClick={() => setTab(item.id)} className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === item.id ? 'bg-rose-600 text-white' : 'border border-black/15 text-black/70 hover:bg-black/5'}`}>{item.icone} {item.label}</button>
+          <button key={item.id} type="button" onClick={() => { setTab(item.id); setCategoriaFiltro(''); setPesquisaConteudo(''); setMostrarTabs(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === item.id ? 'bg-rose-600 text-white' : 'border border-black/15 bg-amber-50 text-black/70 hover:bg-black/5'}`}>{item.icone} {item.label}</button>
         ))}
       </div>
+
+      {tab !== 'textos' && !loading && !erro && (
+        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          <label className="block">
+            <span className="text-xs font-semibold text-black/55">Pesquisar</span>
+            <input value={pesquisaConteudo} onChange={(e) => setPesquisaConteudo(e.target.value)} placeholder="Nome, título, categoria..." className={`${inputCls} mt-1`} />
+          </label>
+          <label className="block">
+            <span className="text-xs font-semibold text-black/55">Filtrar por categoria</span>
+            <select value={categoriaFiltro} onChange={(e) => setCategoriaFiltro(e.target.value)} className={`${inputCls} mt-1`}>
+              <option value="">Todas as categorias</option>
+              {[...new Set((({ artigos, projetos, servicos, parceiros } as Record<string, any[]>)[tab] ?? []).map((i: any) => String(i.categoria ?? '')).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt')).map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
 
       {tab === 'textos' && !loading && !erro && (
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -582,50 +711,66 @@ export default function ConteudosPage() {
             }
             const tabConteudo = tab as Exclude<Tab, 'textos'>;
             const lista = listaPaginada as unknown[];
-            const colunas: Record<Exclude<Tab, 'textos'>, string[]> = {
-              artigos: ['Título', 'Categoria', 'Estado'],
-              projetos: ['Cliente', 'Título', 'Estado'],
-              servicos: ['Número', 'Título', 'Estado'],
-              parceiros: ['Nome', 'Categoria', 'Estado'],
+            if (listaConteudoActual.length === 0) {
+              const haFiltro = pesquisaConteudo.trim() || categoriaFiltro;
+              return <EstadoMensagem variante="info" titulo={haFiltro ? 'Sem resultados' : vazio[tab].titulo} mensagem={haFiltro ? 'Tente outra pesquisa ou categoria.' : vazio[tab].mensagem} layout="centro" />;
+            }
+
+            const cardInfo = (item: any) => {
+              if (tabConteudo === 'artigos') return { imagem: item.imagem, titulo: item.titulo, subtitulo: item.data || item.slug, categoria: item.categoria, publicado: item.publicado, abrir: () => abrirArtigo(item as Artigo), confirma: item.titulo, objectPosition: 'object-center' };
+              if (tabConteudo === 'projetos') return { imagem: item.imagem, titulo: item.titulo, subtitulo: item.cliente, categoria: item.categoria, publicado: item.publicado, abrir: () => abrirProjeto(item as Projeto), confirma: `${item.cliente}: ${item.titulo}`, objectPosition: 'object-center' };
+              if (tabConteudo === 'servicos') return { imagem: item.imagem, titulo: item.titulo, subtitulo: item.numero ? `Nº ${item.numero}` : item.slug, categoria: item.categoria, publicado: item.publicado, abrir: () => abrirServico(item as Servico), confirma: item.titulo, objectPosition: 'object-center' };
+              return { imagem: item.logo, titulo: item.nome, subtitulo: item.url || item.slug, categoria: item.categoria, publicado: item.publicado, abrir: () => abrirParceiro(item as Parceiro), confirma: item.nome, objectPosition: 'object-contain p-4 bg-white' };
             };
-            const celulas: Record<Exclude<Tab, 'textos'>, (item: never) => { titulo: string; confirma: string; extras: string[]; publicado: boolean }> = {
-              artigos: (a: Artigo) => ({ titulo: a.titulo, confirma: a.titulo, extras: [a.titulo, a.categoria], publicado: a.publicado }),
-              projetos: (p: Projeto) => ({ titulo: p.titulo, confirma: `${p.cliente}: ${p.titulo}`, extras: [p.cliente, p.titulo], publicado: p.publicado }),
-              servicos: (s: Servico) => ({ titulo: s.titulo, confirma: s.titulo, extras: [s.numero, s.titulo], publicado: s.publicado }),
-              parceiros: (p: Parceiro) => ({ titulo: p.nome, confirma: p.nome, extras: [p.nome, p.categoria], publicado: p.publicado }),
-            };
-            if (listaConteudoActual.length === 0) return <EstadoMensagem variante="info" titulo={vazio[tab].titulo} mensagem={vazio[tab].mensagem} layout="centro" />;
+
             return (
             <div>
-              <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="border-b border-black/10 bg-amber-50/60 text-black/60"><tr>{colunas[tab].map((c) => <th key={c} className="whitespace-nowrap px-4 py-3 font-semibold">{c}</th>)}<th className="px-4 py-3"></th></tr></thead>
-                  <tbody>
-                    {lista.map((item) => {
-                      const info = (celulas[tabConteudo] as (v: unknown) => { titulo: string; confirma: string; extras: string[]; publicado: boolean })(item);
-                      const id = (item as { id: string }).id;
-                      return (
-                        <tr key={id} className="cursor-pointer border-b border-black/5 last:border-0 hover:bg-black/[0.02]" onClick={() => { if (tabConteudo === 'artigos') abrirArtigo(item as Artigo); if (tabConteudo === 'projetos') abrirProjeto(item as Projeto); if (tabConteudo === 'servicos') abrirServico(item as Servico); if (tabConteudo === 'parceiros') abrirParceiro(item as Parceiro); }}>
-                          {info.extras.map((valor, i) => <td key={i} className={`whitespace-nowrap px-4 py-3 ${i === 0 ? 'font-medium text-black' : 'text-black/70'}`}>{valor}</td>)}
-                          <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-sm px-2 py-1 text-xs font-semibold ${info.publicado ? 'bg-emerald-50 text-emerald-700' : 'bg-black/5 text-black/55'}`}>{info.publicado ? 'Publicado' : 'Rascunho'}</span></td>
-                          <td className="whitespace-nowrap px-4 py-3">
-                            <div className="flex justify-end gap-2">
-                              {tabConteudo === 'artigos' && <button type="button" onClick={(e) => { e.stopPropagation(); abrirArtigo(item as Artigo); }} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              {tabConteudo === 'projetos' && <button type="button" onClick={(e) => { e.stopPropagation(); abrirProjeto(item as Projeto); }} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              {tabConteudo === 'servicos' && <button type="button" onClick={(e) => { e.stopPropagation(); abrirServico(item as Servico); }} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              {tabConteudo === 'parceiros' && <button type="button" onClick={(e) => { e.stopPropagation(); abrirParceiro(item as Parceiro); }} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-3 py-1.5 text-xs font-medium text-black/70 hover:bg-black/5"><Pencil className="h-3.5 w-3.5" /> Editar</button>}
-                              <button type="button" onClick={(e) => { e.stopPropagation(); setConfirmar({ tipo: tabConteudo, id, titulo: info.confirma }); }} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"><Trash2 className="h-3.5 w-3.5" /> Apagar</button>
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {lista.map((item) => {
+                  const info = cardInfo(item as any);
+                  const id = (item as { id: string }).id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={info.abrir}
+                      className="group flex cursor-pointer flex-col overflow-hidden rounded-sm border border-black/10 bg-white text-left transition-shadow hover:shadow-md"
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-stone-100">
+                        {info.imagem ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={info.imagem} alt={info.titulo} className={`absolute inset-0 h-full w-full ${tabConteudo === 'parceiros' ? 'object-contain p-6' : 'object-cover'} transition-transform duration-300 group-hover:scale-[1.02]`} loading="lazy" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-black/25"><ImagePlus className="h-10 w-10" /></div>
+                        )}
+                        <div className="absolute left-3 top-3 flex flex-wrap gap-2">
+                          <span className={`rounded-sm px-2 py-1 text-[11px] font-semibold ${info.publicado ? 'bg-emerald-50/95 text-emerald-700' : 'bg-white/95 text-black/60'}`}>{info.publicado ? 'Publicado' : 'Rascunho'}</span>
+                        </div>
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col p-4">
+                        {info.categoria && <p className="text-[11px] font-semibold tracking-widest text-black/40 uppercase">{info.categoria}</p>}
+                        <h3 className="mt-1 line-clamp-2 text-base font-extrabold text-black">{info.titulo}</h3>
+                        {info.subtitulo && <p className="mt-1 line-clamp-1 text-sm text-black/55">{info.subtitulo}</p>}
+                        <div className="mt-4 flex items-center justify-between gap-3">
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700 group-hover:text-rose-800"><Pencil className="h-3.5 w-3.5" /> Editar detalhes</span>
+                          <span
+                            role="button"
+                            tabIndex={0}
+                            onClick={(e) => { e.stopPropagation(); setConfirmar({ tipo: tabConteudo, id, titulo: info.confirma }); }}
+                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setConfirmar({ tipo: tabConteudo, id, titulo: info.confirma }); } }}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-rose-200 px-2.5 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Apagar
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
               {temMais && (
-                <div ref={sentinelRef} className="mt-4 space-y-2">
-                  {aCarregarMais && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-12 animate-pulse rounded-sm bg-black/[0.06]" />)}
+                <div ref={sentinelRef} className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {aCarregarMais && Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-64 animate-pulse rounded-sm bg-black/[0.06]" />)}
                 </div>
               )}
             </div>
@@ -637,6 +782,12 @@ export default function ConteudosPage() {
       {editarArtigo && (
         <ModalAcao titulo={editarArtigo.id ? 'Editar artigo' : 'Novo artigo'} descricao="Preencha os campos do artigo." icone={<FileText className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarArtigo(null)} largo>
           <div className="grid gap-4 text-sm">
+            <div>
+              <span className="text-xs font-semibold text-black/55">Imagem principal *</span>
+              <div className="mt-1">
+                <ImagemPrincipalEditor url={editarArtigo.imagem} alt="Imagem do artigo" aoAlterar={(url) => setEditarArtigo((a) => a ? { ...a, imagem: url } : a)} aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'artigos' })} />
+              </div>
+            </div>
             <Campo erro={campoInvalido} nome="titulo" label="Título" obrigatorio filhos={<input value={editarArtigo.titulo} onChange={(e) => setEditarArtigo({ ...editarArtigo, titulo: e.target.value, slug: editarArtigo.id ? editarArtigo.slug : slugificar(e.target.value) })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo erro={campoInvalido} nome="slug" label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarArtigo.slug} readOnly placeholder="titulo-do-artigo" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarArtigo.id && <button type="button" onClick={() => setEditarArtigo({ ...editarArtigo, slug: slugificar(editarArtigo.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
@@ -649,9 +800,7 @@ export default function ConteudosPage() {
               <Campo erro={campoInvalido} nome="categoria" label="Categoria" obrigatorio filhos={<input value={editarArtigo.categoria} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoria: e.target.value })} className={inputCls} />} />
               <Campo erro={campoInvalido} nome="categoriaEn" label="Categoria (EN)" filhos={<input value={editarArtigo.categoriaEn ?? ''} onChange={(e) => setEditarArtigo({ ...editarArtigo, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <Campo erro={campoInvalido} nome="imagem" label="Imagem principal (URL)" obrigatorio filhos={<input value={editarArtigo.imagem} onChange={(e) => setEditarArtigo({ ...editarArtigo, imagem: e.target.value })} className={inputCls} />} />
-            <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarArtigo((a) => a ? { ...a, imagem: urls[0] } : a)} />
-            <PrevisaoImagem url={editarArtigo.imagem} alt="Pré-visualização da imagem do artigo" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'artigos' })} aoVer={setImagemModal} />
+            <Campo erro={campoInvalido} nome="imagem" label="URL da imagem (opcional)" filhos={<input value={editarArtigo.imagem} onChange={(e) => setEditarArtigo({ ...editarArtigo, imagem: e.target.value })} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="corpo" label="Corpo (um parágrafo por linha)" obrigatorio filhos={<textarea value={texto(editarArtigo.corpo)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpo: linhas(e.target.value) })} rows={5} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="corpoEn" label="Corpo (EN, um parágrafo por linha)" filhos={<textarea value={texto(editarArtigo.corpoEn)} onChange={(e) => setEditarArtigo({ ...editarArtigo, corpoEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="galeria" label="Galeria (um URL por linha)" filhos={<textarea value={texto(editarArtigo.galeria)} onChange={(e) => setEditarArtigo({ ...editarArtigo, galeria: linhas(e.target.value) })} rows={3} className={inputCls} />} />
@@ -669,6 +818,12 @@ export default function ConteudosPage() {
       {editarProjeto && (
         <ModalAcao titulo={editarProjeto.id ? 'Editar projecto' : 'Novo projecto'} descricao="Preencha os campos do projecto." icone={<FolderKanban className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarProjeto(null)} largo>
           <div className="grid gap-4 text-sm">
+            <div>
+              <span className="text-xs font-semibold text-black/55">Imagem principal *</span>
+              <div className="mt-1">
+                <ImagemPrincipalEditor url={editarProjeto.imagem} alt="Imagem do projecto" aoAlterar={(url) => setEditarProjeto((p) => p ? { ...p, imagem: url } : p)} aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'projetos' })} />
+              </div>
+            </div>
             <Campo erro={campoInvalido} nome="cliente" label="Cliente" obrigatorio filhos={<input value={editarProjeto.cliente} onChange={(e) => setEditarProjeto({ ...editarProjeto, cliente: e.target.value })} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="titulo" label="Título" obrigatorio filhos={<input value={editarProjeto.titulo} onChange={(e) => setEditarProjeto({ ...editarProjeto, titulo: e.target.value, slug: editarProjeto.id || editarProjeto.slug ? editarProjeto.slug : slugificar(e.target.value) })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -680,9 +835,7 @@ export default function ConteudosPage() {
               <Campo erro={campoInvalido} nome="categoria" label="Categoria" obrigatorio filhos={<input value={editarProjeto.categoria} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoria: e.target.value })} className={inputCls} />} />
               <Campo erro={campoInvalido} nome="categoriaEn" label="Categoria (EN)" filhos={<input value={editarProjeto.categoriaEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, categoriaEn: e.target.value })} className={inputCls} />} />
             </div>
-            <Campo erro={campoInvalido} nome="imagem" label="Imagem principal (URL)" obrigatorio filhos={<input value={editarProjeto.imagem} onChange={(e) => setEditarProjeto({ ...editarProjeto, imagem: e.target.value })} className={inputCls} />} />
-            <UploadImagens multiplos={false} rotulo="Enviar imagem principal" aoConcluir={(urls) => setEditarProjeto((p) => p ? { ...p, imagem: urls[0] } : p)} />
-            <PrevisaoImagem url={editarProjeto.imagem} alt="Pré-visualização da imagem do projecto" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'projetos' })} aoVer={setImagemModal} />
+            <Campo erro={campoInvalido} nome="imagem" label="URL da imagem (opcional)" filhos={<input value={editarProjeto.imagem} onChange={(e) => setEditarProjeto({ ...editarProjeto, imagem: e.target.value })} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="objectivo" label="Objectivo" obrigatorio filhos={<textarea value={editarProjeto.objectivo} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivo: e.target.value })} rows={3} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="objectivoEn" label="Objectivo (EN)" filhos={<textarea value={editarProjeto.objectivoEn ?? ''} onChange={(e) => setEditarProjeto({ ...editarProjeto, objectivoEn: e.target.value })} rows={3} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="solucao" label="Solução (um ponto por linha)" obrigatorio filhos={<textarea value={texto(editarProjeto.solucao)} onChange={(e) => setEditarProjeto({ ...editarProjeto, solucao: linhas(e.target.value) })} rows={4} className={inputCls} />} />
@@ -702,6 +855,13 @@ export default function ConteudosPage() {
       {editarServico && (
         <ModalAcao titulo={editarServico.id ? 'Editar serviço' : 'Novo serviço'} descricao="Preencha os campos do serviço." icone={<BriefcaseBusiness className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarServico(null)} largo>
           <div className="grid gap-4 text-sm">
+            <div>
+              <span className="text-xs font-semibold text-black/55">Imagem *</span>
+              <div className="mt-1">
+                <ImagemPrincipalEditor url={editarServico.imagem} alt="Imagem do serviço" aoAlterar={(url) => setEditarServico((sv) => sv ? { ...sv, imagem: url } : sv)} aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'servicos' })} />
+              </div>
+            </div>
+            <Campo erro={campoInvalido} nome="imagem" label="URL da imagem (opcional)" filhos={<input value={editarServico.imagem} onChange={(e) => setEditarServico({ ...editarServico, imagem: e.target.value })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo erro={campoInvalido} nome="numero" label="Número" obrigatorio filhos={<input value={editarServico.numero} onChange={(e) => setEditarServico({ ...editarServico, numero: e.target.value })} placeholder="01" className={inputCls} />} />
               <Campo erro={campoInvalido} nome="slug" label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarServico.slug} readOnly placeholder="nome-do-servico" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarServico.id && <button type="button" onClick={() => setEditarServico({ ...editarServico, slug: slugificar(editarServico.titulo) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
@@ -717,9 +877,6 @@ export default function ConteudosPage() {
             <Campo erro={campoInvalido} nome="itens" label="Itens (um por linha)" obrigatorio filhos={<textarea value={texto(editarServico.itens)} onChange={(e) => setEditarServico({ ...editarServico, itens: linhas(e.target.value) })} rows={4} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="itensEn" label="Itens (EN, um por linha)" filhos={<textarea value={texto(editarServico.itensEn)} onChange={(e) => setEditarServico({ ...editarServico, itensEn: linhas(e.target.value) })} rows={4} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="acento" label="Cor de acento" filhos={<select value={editarServico.acento} onChange={(e) => setEditarServico({ ...editarServico, acento: e.target.value })} className={inputCls}>{acentos.map((c) => <option key={c} value={c}>{c.replace('bg-', '')}</option>)}</select>} />
-            <Campo erro={campoInvalido} nome="imagem" label="Imagem (URL)" obrigatorio filhos={<input value={editarServico.imagem} onChange={(e) => setEditarServico({ ...editarServico, imagem: e.target.value })} className={inputCls} />} />
-            <UploadImagens multiplos={false} rotulo="Enviar imagem do serviço" aoConcluir={(urls) => setEditarServico((s) => s ? { ...s, imagem: urls[0] } : s)} />
-            <PrevisaoImagem url={editarServico.imagem} alt="Pré-visualização da imagem do serviço" aoRemover={() => setConfirmarImagem({ tipo: 'principal', tab: 'servicos' })} aoVer={setImagemModal} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo erro={campoInvalido} nome="needTitle" label="Título da necessidade" obrigatorio filhos={<input value={editarServico.needTitle} onChange={(e) => setEditarServico({ ...editarServico, needTitle: e.target.value })} className={inputCls} />} />
               <Campo erro={campoInvalido} nome="needTitleEn" label="Título da necessidade (EN)" filhos={<input value={editarServico.needTitleEn ?? ''} onChange={(e) => setEditarServico({ ...editarServico, needTitleEn: e.target.value })} className={inputCls} />} />
@@ -741,6 +898,13 @@ export default function ConteudosPage() {
       {editarParceiro && (
         <ModalAcao titulo={editarParceiro.id ? 'Editar parceiro' : 'Novo parceiro'} descricao="Preencha os campos do parceiro." icone={<Handshake className="h-5 w-5" aria-hidden="true" />} onFechar={() => setEditarParceiro(null)} largo>
           <div className="grid gap-4 text-sm">
+            <div>
+              <span className="text-xs font-semibold text-black/55">Logótipo *</span>
+              <div className="mt-1">
+                <ImagemPrincipalEditor url={editarParceiro.logo} alt="Logótipo do parceiro" aoAlterar={(url) => setEditarParceiro((p) => p ? { ...p, logo: url } : p)} aoRemover={() => setEditarParceiro((p) => p ? { ...p, logo: '' } : p)} objectFit="contain" />
+              </div>
+            </div>
+            <Campo erro={campoInvalido} nome="logo" label="URL do logótipo (opcional)" filhos={<input value={editarParceiro.logo} onChange={(e) => setEditarParceiro({ ...editarParceiro, logo: e.target.value })} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="nome" label="Nome" obrigatorio filhos={<input value={editarParceiro.nome} onChange={(e) => setEditarParceiro({ ...editarParceiro, nome: e.target.value, slug: editarParceiro.id || editarParceiro.slug ? editarParceiro.slug : slugificar(e.target.value) })} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="slug" label="Slug (gerado automaticamente)" obrigatorio filhos={<div className="flex gap-2"><input value={editarParceiro.slug} readOnly placeholder="nome-do-parceiro" className={`${inputCls} bg-black/[0.03] text-black/55`} />{editarParceiro.id && <button type="button" onClick={() => setEditarParceiro({ ...editarParceiro, slug: slugificar(editarParceiro.nome) })} className="shrink-0 cursor-pointer rounded-sm border border-black/15 px-3 text-xs font-medium text-black/70 hover:bg-black/5">Regenerar</button>}</div>} />
             <div className="grid gap-4 sm:grid-cols-2">
@@ -749,9 +913,6 @@ export default function ConteudosPage() {
             </div>
             <Campo erro={campoInvalido} nome="descricao" label="Descrição" obrigatorio filhos={<textarea value={editarParceiro.descricao} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricao: e.target.value })} rows={3} className={inputCls} />} />
             <Campo erro={campoInvalido} nome="descricaoEn" label="Descrição (EN)" filhos={<textarea value={editarParceiro.descricaoEn ?? ''} onChange={(e) => setEditarParceiro({ ...editarParceiro, descricaoEn: e.target.value })} rows={3} className={inputCls} />} />
-            <Campo erro={campoInvalido} nome="logo" label="Logótipo (URL)" obrigatorio filhos={<input value={editarParceiro.logo} onChange={(e) => setEditarParceiro({ ...editarParceiro, logo: e.target.value })} className={inputCls} />} />
-            <UploadImagens multiplos={false} rotulo="Enviar logótipo" aoConcluir={(urls) => setEditarParceiro((p) => p ? { ...p, logo: urls[0] } : p)} />
-            <PrevisaoImagem url={editarParceiro.logo} alt="Pré-visualização do logótipo" />
             <Campo erro={campoInvalido} nome="url" label="Site do parceiro (URL)" obrigatorio filhos={<input value={editarParceiro.url} onChange={(e) => setEditarParceiro({ ...editarParceiro, url: e.target.value })} className={inputCls} />} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Campo erro={campoInvalido} nome="contactEmail" label="Email de contacto" obrigatorio filhos={<input type="email" value={editarParceiro.contactEmail} onChange={(e) => setEditarParceiro({ ...editarParceiro, contactEmail: e.target.value })} className={inputCls} />} />

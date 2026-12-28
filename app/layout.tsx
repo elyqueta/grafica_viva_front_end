@@ -59,7 +59,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{history.scrollRestoration='manual';if(!location.hash){window.scrollTo(0,0);}}catch(e){}" }} />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-amber-50">
         <LanguageProvider>{children}</LanguageProvider>
         <BotaoFlutuanteAdmin />
       </body>

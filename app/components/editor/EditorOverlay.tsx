@@ -397,7 +397,8 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
       form.append('ficheiro', ficheiro);
       const xhr = new XMLHttpRequest();
       const promessa = new Promise<{ url: string; publicId?: string }>((resolve, reject) => {
-        xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(Math.round((e.loaded / e.total) * 100)); };
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(e.loaded >= e.total ? 92 : Math.min(Math.round((e.loaded / e.total) * 90), 90)); };
+        xhr.upload.onload = () => setProgresso(95);
         xhr.onload = () => {
           try {
             const json = JSON.parse(xhr.responseText);
@@ -467,13 +468,21 @@ function EditorImagemRegistoModal({ seleccao, aoFechar, obterImagemRegisto, actu
                 <span className="text-xs font-medium">{url === null ? (eVideo ? 'Vídeo removido. Clica para escolher outro.' : 'Imagem removida. Clica para escolher outra.') : (eVideo ? 'Sem vídeo. Clica para escolher.' : 'Sem imagem. Clica para escolher.')}</span>
               </div>
             )}
+            {progresso !== null && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/45 px-6">
+                <div className="w-full max-w-[220px]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white transition-all" style={{ width: `${progresso}%` }} /></div>
+                  <p className="mt-2 text-center text-xs font-semibold text-white">{progresso >= 92 ? 'A processar no servidor...' : `A enviar... ${progresso}%`}</p>
+                </div>
+              </div>
+            )}
           </button>
           <input ref={inputRef} type="file" accept={eVideo ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp,image/avif'} className="hidden" data-editor-allow="true" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviar(f); e.currentTarget.value = ''; }} />
 
           <div className="flex flex-wrap gap-2">
             <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">
               <Upload className="h-3.5 w-3.5" />
-              {progresso !== null ? `A enviar ${progresso}%` : (eVideo ? 'Carregar vídeo' : 'Carregar imagem')}
+              {progresso !== null ? (progresso >= 92 ? 'A processar no servidor...' : `A enviar ${progresso}%`) : (eVideo ? 'Carregar vídeo' : 'Carregar imagem')}
             </button>
             <button type="button" data-editor-allow="true" onClick={apagar} className="inline-flex cursor-pointer items-center gap-2 rounded-sm border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">
               <Trash2 className="h-3.5 w-3.5" /> Apagar
@@ -609,7 +618,8 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
       form.set('ficheiro', file);
       const xhr = new XMLHttpRequest();
       const promessa = new Promise<{ url: string; publicId?: string; duracao?: number }>((resolve, reject) => {
-        xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(Math.round((e.loaded / e.total) * 100)); };
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgresso(e.loaded >= e.total ? 92 : Math.min(Math.round((e.loaded / e.total) * 90), 90)); };
+        xhr.upload.onload = () => setProgresso(95);
         xhr.onload = () => {
           try {
             const json = JSON.parse(xhr.responseText);
@@ -684,6 +694,14 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
                 <span className="text-sm font-medium">{url === null ? (eVideo ? 'Vídeo removido. Clica para escolher outro.' : 'Imagem removida. Clica para escolher outra.') : (eVideo ? 'Sem vídeo. Clica para escolher.' : 'Sem imagem. Clica para escolher.')}</span>
               </div>
             )}
+            {progresso !== null && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/45 px-6">
+                <div className="w-full max-w-[220px]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white transition-all" style={{ width: `${progresso}%` }} /></div>
+                  <p className="mt-2 text-center text-xs font-semibold text-white">{progresso >= 92 ? 'A processar no servidor...' : `A enviar... ${progresso}%`}</p>
+                </div>
+              </div>
+            )}
           </button>
           <input ref={inputRef} type="file" accept={eVideo ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp,image/gif,image/avif'} className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void enviarFicheiro(f); e.target.value = ''; }} />
 
@@ -713,13 +731,7 @@ function EditorImagemModal({ seleccao, aoFechar, obterImagem, actualizarCampoIma
           )}
 
           {erro && <p className="rounded-sm border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">{erro}</p>}
-          {progresso !== null && (
-            <div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/10"><div className="h-full bg-rose-600 transition-all" style={{ width: `${progresso}%` }} /></div>
-              <p className="mt-1 text-xs text-black/45">A enviar... {progresso}%</p>
-            </div>
-          )}
-          {eVideo && <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">Vídeo de fundo: MP4 ou WebM, até 20 MB e 20 segundos.</p>}
+          {eVideo && <p className="rounded-sm bg-amber-50 px-3 py-2 text-xs text-black/60">Vídeo de fundo: MP4 ou WebM, até 20 MB.</p>}
 
           <div className="flex flex-wrap gap-2">
             <button type="button" data-editor-allow="true" onClick={() => inputRef.current?.click()} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-3 py-2 text-xs font-semibold text-black/75 hover:bg-black/5">

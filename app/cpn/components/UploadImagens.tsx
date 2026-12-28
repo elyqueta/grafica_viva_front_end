@@ -54,8 +54,12 @@ export function UploadImagens({ aoConcluir, multiplos = true, rotulo = 'Arraste 
 
     xhr.upload.onprogress = (evento) => {
       if (evento.lengthComputable) {
-        actualizar(id, { progresso: Math.min(Math.round((evento.loaded / evento.total) * 100), 99) });
+        const pct = evento.loaded >= evento.total ? 92 : Math.min(Math.round((evento.loaded / evento.total) * 90), 90);
+        actualizar(id, { progresso: pct });
       }
+    };
+    xhr.upload.onload = () => {
+      actualizar(id, { progresso: 95 });
     };
 
     xhr.onload = () => {
@@ -156,7 +160,7 @@ export function UploadImagens({ aoConcluir, multiplos = true, rotulo = 'Arraste 
                   )}
                 </div>
                 <div className="t-dropzone-status shrink-0">
-                  <span className="t-dropzone-pct">{item.progresso}%</span>
+                  <span className="t-dropzone-pct">{item.progresso >= 92 && item.estado === 'enviando' ? 'A processar...' : `${item.progresso}%`}</span>
                   <Check className="t-dropzone-check h-4 w-4 text-emerald-600" aria-hidden="true" />
                   <AlertCircle className="t-dropzone-erro h-4 w-4 text-rose-600" aria-hidden="true" />
                 </div>

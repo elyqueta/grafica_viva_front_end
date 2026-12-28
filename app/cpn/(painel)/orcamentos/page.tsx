@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, ChevronRight, Download, Loader2, Mail, Search, Trash2, X } from 'lucide-react';
+import { Archive, CheckCircle2, Clock, Download, Eye, Inbox, Loader2, Mail, Printer, Search, ShieldAlert, Trash2, X } from 'lucide-react';
 import { EstadoMensagem } from '../../components/EstadoMensagem';
 import { RevelacaoPainel } from '../../components/EsqueletoPainel';
 import { ModalAcao } from '../../components/ModalAcao';
@@ -18,6 +18,7 @@ const ESTADOS: { valor: Estado; label: string }[] = [
 ];
 const labelEstado = (e: Estado) => ESTADOS.find((x) => x.valor === e)?.label ?? e;
 const dataPt = (v: string) => new Intl.DateTimeFormat('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(v));
+const nomeServico = (v: string) => v.includes('-') && !v.includes(' ') ? v.replace(/-/g, ' ').replace(/\b\w/g, (m) => m.toUpperCase()) : v;
 
 function csvEscape(v: string) {
   const s = String(v ?? '');
@@ -28,6 +29,7 @@ export default function OrcamentosPage() {
   const { fetchProtegido, papel } = usePainelAuth();
   const router = useRouter();
   const eEditor = papel === 'EDITOR';
+  const podeApagar = papel === 'ADMIN';
   const [items, setItems] = useState<Item[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [erro, setErro] = useState<string | null>(null);
@@ -43,6 +45,9 @@ export default function OrcamentosPage() {
   const [filtroEstado, setFiltroEstado] = useState<'' | Estado>('');
   const [pesquisa, setPesquisa] = useState('');
   const [pesquisaAplicada, setPesquisaAplicada] = useState('');
+  const [pdfHtml, setPdfHtml] = useState<string | null>(null);
+  const pdfFrameRef = useRef<HTMLIFrameElement | null>(null);
+  const [csvLinhas, setCsvLinhas] = useState<string[][] | null>(null);
 
   async function carregar(opts?: { append?: boolean; cursor?: string | null; estado?: '' | Estado; pesquisa?: string }) {
     const append = opts?.append ?? false;
@@ -67,14 +72,13 @@ export default function OrcamentosPage() {
   }
 
   useEffect(() => {
-    if (eEditor) return;
     void carregar({ estado: filtroEstado, pesquisa: pesquisaAplicada });
-  }, [filtroEstado, pesquisaAplicada, eEditor]);
+  }, [filtroEstado, pesquisaAplicada]);
 
-  function aplicarPesquisa(e: React.FormEvent) {
-    e.preventDefault();
-    setPesquisaAplicada(pesquisa);
-  }
+  useEffect(() => {
+    const t = window.setTimeout(() => setPesquisaAplicada(pesquisa), 350);
+    return () => window.clearTimeout(t);
+  }, [pesquisa]);
 
   function limparFiltros() {
     setPesquisa(''); setPesquisaAplicada(''); setFiltroEstado('');
@@ -83,14 +87,34 @@ export default function OrcamentosPage() {
   function exportarCsv() {
     const linhas = [
       ['Referência', 'Nome', 'Email', 'Telefone', 'Empresa', 'Serviço', 'Estado', 'Prazo', 'Recebido', 'Descrição', 'Nota interna'],
-      ...items.map((i) => [i.referencia, i.nome, i.email, i.telefone, i.empresa ?? '', i.servico, labelEstado(i.estado), i.prazo ?? '', dataPt(i.criadoEm), i.descricao, i.notaInterna ?? '']),
+      ...items.map((i) => [i.referencia, i.nome, i.email, i.telefone, i.empresa ?? '', nomeServico(i.servico), labelEstado(i.estado), i.prazo ?? '', dataPt(i.criadoEm), i.descricao, i.notaInterna ?? '']),
     ];
-    const csv = linhas.map((l) => l.map(csvEscape).join(',')).join('\n');
+    setCsvLinhas(linhas);
+  }
+
+  function guardarCsv() {
+    if (!csvLinhas) return;
+    const csv = csvLinhas.map((l) => l.map(csvEscape).join(',')).join('\n');
     const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = `orcamentos-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     URL.revokeObjectURL(url);
+  }
+
+  async function exportarPdf() {
+    try {
+      const qs = new URLSearchParams();
+      if (filtroEstado) qs.set('estado', filtroEstado);
+      if (pesquisaAplicada.trim()) qs.set('pesquisa', pesquisaAplicada.trim());
+      const res = await fetchProtegido(`/api/v1/orcamentos/exportar/pdf?${qs.toString()}`);
+      if (!res) return;
+      const html = await res.text();
+      if (!res.ok) throw new Error('Não foi possível gerar o PDF.');
+      setPdfHtml(html);
+    } catch (e) {
+      setFeedback({ ok: false, msg: e instanceof Error ? e.message : 'Não foi possível gerar o PDF.' });
+    }
   }
 
   async function abrir(item: Item) {
@@ -123,23 +147,6 @@ export default function OrcamentosPage() {
 
   const temFiltros = !!filtroEstado || !!pesquisaAplicada;
 
-  if (eEditor) {
-    return (
-      <div>
-        <p className="text-xs font-semibold tracking-widest text-black/40">[caixa]</p>
-        <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Pedidos de orçamento</h1>
-        <div className="mt-8">
-          <EstadoMensagem
-            variante="aviso"
-            titulo="Sem permissão"
-            mensagem="Apenas administradores podem gerir orçamentos."
-            layout="centro"
-            acao={{ label: 'Voltar ao início', onClick: () => router.push('/cpn') }}
-          />
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div>
@@ -149,19 +156,25 @@ export default function OrcamentosPage() {
           <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">Pedidos de orçamento</h1>
           <p className="mt-2 text-sm text-black/60">Pedidos recebidos pelo site.</p>
         </div>
-        <button type="button" onClick={exportarCsv} disabled={items.length === 0} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/75 hover:bg-black/5 disabled:opacity-50">
-          <Download className="h-4 w-4" aria-hidden="true" /> Exportar CSV
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={exportarCsv} disabled={items.length === 0} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/75 hover:bg-black/5 disabled:opacity-50">
+            <Download className="h-4 w-4" aria-hidden="true" /> Exportar CSV
+          </button>
+          <button type="button" onClick={exportarPdf} disabled={items.length === 0} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50">
+            <Download className="h-4 w-4" aria-hidden="true" /> Exportar PDF
+          </button>
+        </div>
       </div>
 
-      <div className="mt-6 grid gap-3 rounded-sm border border-black/10 bg-white p-4 sm:grid-cols-[1fr_220px_auto] sm:items-end">
-        <form onSubmit={aplicarPesquisa} className="block">
+      <div className="mt-6 grid gap-3 rounded-sm border border-black/10 bg-white p-4 sm:grid-cols-[1fr_220px] sm:items-end">
+        <div className="block">
           <label className="mb-1 block text-xs font-semibold text-black/55">Pesquisar</label>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-black/35" aria-hidden="true" />
-            <input value={pesquisa} onChange={(e) => setPesquisa(e.target.value)} placeholder="Nome, email ou referência" className="w-full rounded-sm border border-black/15 bg-amber-50/40 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-rose-600" />
+            <input value={pesquisa} onChange={(e) => setPesquisa(e.target.value)} placeholder="Nome, email ou referência" className="w-full rounded-sm border border-black/15 bg-amber-50/40 py-2.5 pl-9 pr-9 text-sm outline-none focus:border-rose-600" />
+            {pesquisa && <button type="button" onClick={() => { setPesquisa(''); setPesquisaAplicada(''); }} className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-black/40 hover:bg-black/5 hover:text-black" aria-label="Limpar pesquisa"><X className="h-4 w-4" /></button>}
           </div>
-        </form>
+        </div>
         <label className="block">
           <span className="mb-1 block text-xs font-semibold text-black/55">Estado</span>
           <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value as '' | Estado)} className="w-full cursor-pointer rounded-sm border border-black/15 bg-amber-50/40 px-3 py-2.5 text-sm outline-none focus:border-rose-600">
@@ -169,10 +182,6 @@ export default function OrcamentosPage() {
             {ESTADOS.map((op) => <option key={op.valor} value={op.valor}>{op.label}</option>)}
           </select>
         </label>
-        <div className="flex gap-2">
-          <button type="button" onClick={aplicarPesquisa} className="cursor-pointer rounded-full bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Pesquisar</button>
-          {temFiltros && <button type="button" onClick={limparFiltros} className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5"><X className="h-4 w-4" aria-hidden="true" /> Limpar</button>}
-        </div>
       </div>
 
       {feedback && (
@@ -183,36 +192,48 @@ export default function OrcamentosPage() {
       )}
 
       <div className="mt-6">
-        <RevelacaoPainel pronto={!loading} variante="tabela">
+        <RevelacaoPainel pronto={!loading} variante="cartoes">
           {erro ? (
             <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar({ estado: filtroEstado, pesquisa: pesquisaAplicada }) }} />
           ) : items.length === 0 ? (
             <EstadoMensagem variante="info" titulo={temFiltros ? 'Sem resultados' : 'Sem pedidos'} mensagem={temFiltros ? 'Nenhum pedido corresponde aos filtros seleccionados.' : 'Quando chegar um pedido de orçamento, ele aparece aqui.'} layout="centro" acao={temFiltros ? { label: 'Limpar filtros', onClick: limparFiltros } : undefined} />
           ) : (
-            <div className="max-w-full overflow-x-auto rounded-sm border border-black/10 bg-white">
-              <table className="min-w-full text-left text-sm">
-                <thead className="border-b border-black/10 bg-amber-50/60 text-black/60">
-                  <tr><th className="whitespace-nowrap px-4 py-3 font-semibold">Referência</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Nome</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Serviço</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Estado</th><th className="whitespace-nowrap px-4 py-3 font-semibold">Recebido</th><th className="px-4 py-3"></th></tr>
-                </thead>
-                <tbody>
-                  {items.map((item) => (
-                    <tr key={item.id} onClick={() => void abrir(item)} className="cursor-pointer border-b border-black/5 last:border-0 hover:bg-amber-50/40">
-                      <td className="whitespace-nowrap px-4 py-3 font-medium text-black">{item.referencia}</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-black/70">{item.nome}</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-black/70">{item.servico}</td>
-                      <td className="whitespace-nowrap px-4 py-3"><span className="rounded-sm bg-black/5 px-2 py-1 text-xs font-semibold text-black/70">{labelEstado(item.estado)}</span></td>
-                      <td className="whitespace-nowrap px-4 py-3 text-black/55">{dataPt(item.criadoEm)}</td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-rose-600">
-                          Ver <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {items.map((item) => {
+                  const estadoInfo: Record<Estado, { icon: typeof Inbox; cls: string; bg: string }> = {
+                    NOVO: { icon: Inbox, cls: 'text-rose-700', bg: 'bg-rose-50' },
+                    LIDO: { icon: Eye, cls: 'text-amber-700', bg: 'bg-amber-50' },
+                    EM_TRATAMENTO: { icon: Clock, cls: 'text-sky-700', bg: 'bg-sky-50' },
+                    RESPONDIDO: { icon: CheckCircle2, cls: 'text-emerald-700', bg: 'bg-emerald-50' },
+                    ARQUIVADO: { icon: Archive, cls: 'text-stone-600', bg: 'bg-stone-100' },
+                    SPAM: { icon: ShieldAlert, cls: 'text-purple-700', bg: 'bg-purple-50' },
+                  };
+                  const ei = estadoInfo[item.estado];
+                  const Icone = ei.icon;
+                  return (
+                    <button key={item.id} type="button" onClick={() => void abrir(item)} className={`group flex cursor-pointer flex-col rounded-sm border p-4 text-left transition-shadow hover:shadow-md ${item.notaInterna?.trim() ? 'border-black/10 border-l-4 border-l-rose-300 bg-white' : 'border-black/10 bg-white'}`}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${ei.bg} ${ei.cls}`}>
+                          <Icone className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                        <span className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-1 text-[11px] font-semibold ${ei.bg} ${ei.cls}`}>
+                          {labelEstado(item.estado)}
                         </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </div>
+                      <p className="mt-3 text-xs font-semibold tracking-widest text-black/35">{item.referencia}</p>
+                      <h3 className="mt-1 text-base font-extrabold text-black">{item.nome}</h3>
+                      <p className="mt-1 line-clamp-1 text-sm text-black/65">{nomeServico(item.servico)}</p>
+                      <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/5 pt-3 text-xs text-black/45">
+                        <span className="truncate">{dataPt(item.criadoEm)}</span>
+                        <span className="shrink-0 font-semibold text-rose-700 group-hover:text-rose-800">Ver detalhes</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
               {cursor && (
-                <div className="border-t border-black/10 p-4 text-center">
+                <div className="mt-4 text-center">
                   <button type="button" onClick={() => void carregar({ append: true, cursor, estado: filtroEstado, pesquisa: pesquisaAplicada })} disabled={aCarregarMais} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 px-5 py-2.5 text-sm font-medium text-black/75 hover:bg-black/5 disabled:opacity-60">
                     {aCarregarMais && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />} {aCarregarMais ? 'A carregar...' : 'Carregar mais'}
                   </button>
@@ -224,14 +245,14 @@ export default function OrcamentosPage() {
       </div>
 
       {seleccionado && (
-        <ModalAcao titulo={`Pedido ${seleccionado.referencia}`} descricao="Detalhes do pedido de orçamento." icone={<Mail className="h-5 w-5" aria-hidden="true" />} onFechar={() => { setSeleccionado(null); setConfirmarApagar(false); }}>
+        <ModalAcao titulo={`Pedido ${seleccionado.referencia}`} descricao="Detalhes do pedido de orçamento." icone={<Mail className="h-5 w-5" aria-hidden="true" />} onFechar={() => { setSeleccionado(null); setConfirmarApagar(false); }} largo>
           <div className="space-y-4 text-sm">
             <div className="grid gap-3 sm:grid-cols-2">
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Nome</p><p className="mt-1 text-black">{seleccionado.nome}</p></div>
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Email</p><p className="mt-1 text-black">{seleccionado.email}</p></div>
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Telefone</p><p className="mt-1 text-black">{seleccionado.telefone}</p></div>
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Empresa</p><p className="mt-1 text-black">{seleccionado.empresa || 'Não indicada'}</p></div>
-              <div><p className="text-xs font-semibold tracking-wide text-black/40">Serviço</p><p className="mt-1 text-black">{seleccionado.servico}</p></div>
+              <div><p className="text-xs font-semibold tracking-wide text-black/40">Serviço</p><p className="mt-1 text-black">{nomeServico(seleccionado.servico)}</p></div>
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Prazo</p><p className="mt-1 text-black">{seleccionado.prazo || 'Não indicado'}</p></div>
             </div>
             <div><p className="text-xs font-semibold tracking-wide text-black/40">Descrição</p><p className="mt-1 whitespace-pre-wrap text-black/80">{seleccionado.descricao}</p></div>
@@ -254,9 +275,11 @@ export default function OrcamentosPage() {
             </label>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <button type="button" onClick={() => setConfirmarApagar(true)} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50">
-                <Trash2 className="h-4 w-4" aria-hidden="true" /> Apagar
-              </button>
+              {podeApagar ? (
+                <button type="button" onClick={() => setConfirmarApagar(true)} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-rose-200 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50">
+                  <Trash2 className="h-4 w-4" aria-hidden="true" /> Apagar
+                </button>
+              ) : <span />}
               <div className="flex gap-3">
                 <button type="button" onClick={() => setSeleccionado(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Fechar</button>
                 <button type="button" onClick={() => void guardarEstado()} disabled={aGuardar} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60">
@@ -278,6 +301,65 @@ export default function OrcamentosPage() {
             </button>
           </div>
         </ModalAcao>
+      )}
+
+      {csvLinhas && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:px-4" role="dialog" aria-modal="true" aria-label="Pré-visualização do CSV" onClick={(e) => { if (e.target === e.currentTarget) setCsvLinhas(null); }}>
+          <div className="flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl border border-black/10 bg-white shadow-xl sm:max-w-6xl sm:rounded-sm">
+            <div className="flex items-start justify-between gap-3 border-b border-black/10 px-5 py-4">
+              <div>
+                <p className="text-base font-semibold text-black">Pré-visualização do CSV</p>
+                <p className="mt-1 text-sm text-black/60">Confirme os dados. Se fechar sem guardar, nada é guardado.</p>
+              </div>
+              <button type="button" onClick={() => setCsvLinhas(null)} className="cursor-pointer rounded-sm p-1 text-black/40 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto bg-amber-50 p-3 sm:p-5">
+              <div className="overflow-auto rounded-sm border border-black/10 bg-white">
+                <table className="min-w-full text-left text-xs">
+                  <thead className="bg-amber-50 text-black/70">
+                    <tr>{csvLinhas[0]?.map((h) => <th key={h} className="whitespace-nowrap border-b border-black/10 px-3 py-2 font-semibold">{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {csvLinhas.slice(1).map((linha, i) => (
+                      <tr key={i} className="border-b border-black/5 last:border-0">
+                        {linha.map((c, j) => <td key={j} className="whitespace-nowrap px-3 py-2 text-black/75">{c || <span className="text-black/30">—</span>}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-black/10 px-5 py-4">
+              <button type="button" onClick={() => setCsvLinhas(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Fechar</button>
+              <button type="button" onClick={guardarCsv} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
+                <Download className="h-4 w-4" aria-hidden="true" /> Guardar CSV
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {pdfHtml && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:px-4" role="dialog" aria-modal="true" aria-label="Pré-visualização do PDF" onClick={(e) => { if (e.target === e.currentTarget) setPdfHtml(null); }}>
+          <div className="flex max-h-[94vh] w-full flex-col overflow-hidden rounded-t-2xl border border-black/10 bg-white shadow-xl sm:max-w-5xl sm:rounded-sm">
+            <div className="flex items-start justify-between gap-3 border-b border-black/10 px-5 py-4">
+              <div>
+                <p className="text-base font-semibold text-black">Pré-visualização do relatório</p>
+                <p className="mt-1 text-sm text-black/60">Confirme o documento e guarde no dispositivo se quiser. Se fechar sem guardar, nada é guardado.</p>
+              </div>
+              <button type="button" onClick={() => setPdfHtml(null)} className="cursor-pointer rounded-sm p-1 text-black/40 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto bg-stone-100 p-3 sm:p-5">
+              <iframe ref={pdfFrameRef} srcDoc={pdfHtml} title="Relatório de orçamentos" className="mx-auto block h-[70vh] w-full max-w-4xl rounded-sm border border-black/10 bg-white" />
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-black/10 px-5 py-4">
+              <button type="button" onClick={() => setPdfHtml(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5">Fechar</button>
+              <button type="button" onClick={() => { const w = pdfFrameRef.current?.contentWindow; if (w) w.print(); }} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">
+                <Printer className="h-4 w-4" aria-hidden="true" /> Guardar / Imprimir PDF
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
