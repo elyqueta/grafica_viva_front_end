@@ -133,7 +133,7 @@ export default function BlogList() {
         </div>
 
         {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && featuredPost && (
-          <section className="relative w-full bg-amber-50 pb-16 sm:px-6 lg:px-10 lg:pb-24">
+          <section className="relative w-full bg-amber-50 pb-6 sm:px-6 sm:pb-16 lg:px-10 lg:pb-24">
             <div className="mx-auto max-w-7xl">
               {(() => {
                 const videoCampo = editor?.obterImagem('pages.blog.featuredVideo');
@@ -195,12 +195,12 @@ export default function BlogList() {
         )}
 
         {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && remainingPosts.length > 0 && (
-          <section className="relative w-full bg-amber-50 px-6 pb-24 lg:px-10 lg:pb-32">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <section className="relative w-full bg-amber-50 px-0 pb-24 sm:px-6 lg:px-10 lg:pb-32">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {postsVisiveis.map((post) => {
                 const card = (
                   <>
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden sm:rounded-sm">
                       {post.image ? (
                         <Image src={post.image} alt={post.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
                       ) : (
@@ -215,7 +215,7 @@ export default function BlogList() {
                         <button type="button" data-editor-allow="true" aria-label={`Editar imagem de ${post.title}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); abrirImagem(post, e.currentTarget as HTMLElement); }} className="absolute inset-0 z-20 cursor-pointer transition-all hover:ring-2 hover:ring-inset hover:ring-dashed hover:ring-rose-600/70" title="Editar imagem" />
                       )}
                     </div>
-                    <div className="mt-4">
+                    <div className="mt-4 px-5 sm:px-0">
                       <p className="text-sm leading-relaxed text-black/60">{post.excerpt}</p>
                       <p className="mt-2 text-xs text-black/40">{post.date}</p>
                       {modoEdicao && (

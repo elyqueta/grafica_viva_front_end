@@ -20,6 +20,7 @@ const PAGINAS = [
   { id: 'sobre', nome: 'Sobre', caminho: '/sobre' },
   { id: 'blog', nome: 'Blog', caminho: '/blog' },
   { id: 'parceiros', nome: 'Parceiros', caminho: '/parceiros' },
+  { id: 'contactos', nome: 'Contactos', caminho: '/contactos' },
 ] as const;
 
 type PaginaId = (typeof PAGINAS)[number]['id'];

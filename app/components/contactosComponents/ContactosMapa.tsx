@@ -1,4 +1,7 @@
+'use client';
+
 import { CONTACT_ADDRESS, CONTACT_MAPS_URL } from '../../lib/constants';
+import EditableText from '../editor/EditableText';
 
 export default function ContactosMapa() {
   return (
@@ -20,7 +23,7 @@ export default function ContactosMapa() {
             rel="noopener noreferrer"
             className="text-sm font-semibold text-black/70 underline underline-offset-4 transition-colors hover:text-black"
           >
-            Abrir no Google Maps
+            <EditableText id="pages.contacts.openMaps" as="span">Abrir no Google Maps</EditableText>
           </a>
         </div>
       </div>
