@@ -295,6 +295,15 @@ export default function ConteudosPage() {
   const [loading, setLoading] = useState(true);
   const [aCarregarMais, setACarregarMais] = useState(false);
   const [proximoCursor, setProximoCursor] = useState<string | null>(null);
+  const [cursores, setCursores] = useState<Record<Tab, string | null>>({ artigos: null, projetos: null, servicos: null, parceiros: null });
+  const [carregado, setCarregado] = useState<Record<Tab, boolean>>({ artigos: false, projetos: false, servicos: false, parceiros: false });
+  const [totais, setTotais] = useState<Record<Tab, { total: number; publicados: number }>>({
+    artigos: { total: 0, publicados: 0 },
+    projetos: { total: 0, publicados: 0 },
+    servicos: { total: 0, publicados: 0 },
+    parceiros: { total: 0, publicados: 0 },
+  });
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const [toast, setToast] = useState<{ variante: 'sucesso' | 'erro' | 'aviso' | 'info'; titulo: string; mensagem: string } | null>(null);
@@ -325,25 +334,44 @@ export default function ConteudosPage() {
   const listaPaginada = listaConteudoActual;
   const temMais = !!proximoCursor;
 
-  async function carregar(tabAlvo: Tab = tab, cursor?: string, acrescentar = false) {
-    if (acrescentar) setACarregarMais(true); else { setLoading(true); setErro(null); }
+  async function carregar(tabAlvo: Tab = tab, cursor?: string, acrescentar = false, forcar = false) {
+    if (!acrescentar && !forcar && carregado[tabAlvo]) { setProximoCursor(cursores[tabAlvo] ?? null); setLoading(false); return; }
+    if (acrescentar) setACarregarMais(true); else { setLoading(true); setErro(null); setProximoCursor(null); setCursores((prev) => ({ ...prev, [tabAlvo]: null })); }
     try {
       const qs = new URLSearchParams({ limite: '6' });
       if (cursor) qs.set('cursor', cursor);
       const res = await fetchProtegido(`/api/v1/conteudos/${tabAlvo}?${qs.toString()}`);
       if (!res || !res.ok) throw new Error('erro');
-      const data = await lerResposta<{ dados: any[]; meta?: { proximoCursor?: string | null } }>(res);
+      const data = await lerResposta<{ dados: any[]; meta?: { proximoCursor?: string | null; total?: number; publicados?: number; totais?: Record<Tab, { total: number; publicados: number }> } }>(res);
       const items = data.dados ?? [];
       const next = data.meta?.proximoCursor ?? null;
       if (tabAlvo === 'artigos') setArtigos((prev) => acrescentar ? [...prev, ...items] : items);
       if (tabAlvo === 'projetos') setProjetos((prev) => acrescentar ? [...prev, ...items] : items);
       if (tabAlvo === 'servicos') setServicos((prev) => acrescentar ? [...prev, ...items] : items);
       if (tabAlvo === 'parceiros') setParceiros((prev) => acrescentar ? [...prev, ...items] : items);
+      if (data.meta?.totais) {
+        setTotais(data.meta.totais);
+      } else if (typeof data.meta?.total === 'number') {
+        setTotais((prev) => ({ ...prev, [tabAlvo]: { total: data.meta?.total ?? 0, publicados: data.meta?.publicados ?? 0 } }));
+      }
       setProximoCursor(next);
+      setCursores((prev) => ({ ...prev, [tabAlvo]: next }));
+      setCarregado((prev) => ({ ...prev, [tabAlvo]: true }));
     } catch { if (!acrescentar) setErro('Não foi possível carregar os conteúdos.'); }
     finally { setLoading(false); setACarregarMais(false); }
   }
   useEffect(() => { void carregar(tab); }, [tab]);
+
+  useEffect(() => {
+    if (!proximoCursor || aCarregarMais || loading) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver((entries) => {
+      if (entries[0]?.isIntersecting) void carregar(tab, proximoCursor, true);
+    }, { rootMargin: '200px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [proximoCursor, aCarregarMais, loading, tab]);
 
   function abrirArtigo(a: Artigo | null) {
     setErroFormulario(null);
@@ -452,7 +480,7 @@ export default function ConteudosPage() {
       const corpo = limparCampos(tipo as Tab, valor);
       await lerResposta(await fetchProtegido(url, { method: novo ? 'POST' : 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }));
       setEditarArtigo(null); setEditarProjeto(null); setEditarServico(null); setEditarParceiro(null); setEditarTexto(null);
-      await carregar(tab);
+      await carregar(tab, undefined, false, true);
       setToast({ variante: 'sucesso', titulo: novo ? `${actual.titulo} criado` : `${actual.titulo} actualizado`, mensagem: novo ? `${actual.titulo} criado com sucesso.` : `${actual.titulo} actualizado com sucesso.` });
     } catch (e) {
       const msg = e instanceof Error ? e.message : `Não foi possível guardar o ${actual.titulo.toLowerCase()}.`;
@@ -498,7 +526,7 @@ export default function ConteudosPage() {
     try {
       await lerResposta(await fetchProtegido(`/api/v1/conteudos/${confirmar.tipo}/${confirmar.id}`, { method: 'DELETE' }));
       setConfirmar(null);
-      await carregar(tab);
+      await carregar(tab, undefined, false, true);
       const nomes = { artigos: 'Artigo', projetos: 'Projecto', servicos: 'Serviço', parceiros: 'Parceiro', textos: 'Texto' };
       setFeedback({ ok: true, msg: `${nomes[confirmar.tipo]} apagado.` });
     } catch (e) {
@@ -521,10 +549,10 @@ export default function ConteudosPage() {
     parceiros: { titulo: 'Sem parceiros', mensagem: 'Crie o primeiro parceiro do site.' },
   } as Record<Tab, { titulo: string; mensagem: string }>;
   const stats = [
-    { label: 'Artigos', total: artigos.length, publicados: artigos.filter((x) => x.publicado).length },
-    { label: 'Projectos', total: projetos.length, publicados: projetos.filter((x) => x.publicado).length },
-    { label: 'Serviços', total: servicos.length, publicados: servicos.filter((x) => x.publicado).length },
-    { label: 'Parceiros', total: parceiros.length, publicados: parceiros.filter((x) => x.publicado).length },
+    { label: 'Artigos', ...totais.artigos },
+    { label: 'Projectos', ...totais.projetos },
+    { label: 'Serviços', ...totais.servicos },
+    { label: 'Parceiros', ...totais.parceiros },
   ];
 
   return (
@@ -659,7 +687,7 @@ export default function ConteudosPage() {
       <div className="mt-6">
         <RevelacaoPainel pronto={!loading} variante="tabela">
           {erro ? (
-            <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar(tab) }} />
+            <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: () => void carregar(tab, undefined, false, true) }} />
           ) : (() => {
             if ((tab as string) === 'textos') {
               const lista = listaPaginada as TextoPagina[];
@@ -690,11 +718,8 @@ export default function ConteudosPage() {
                     </table>
                   </div>
                   {temMais && (
-                    <div className="mt-6 flex justify-center">
-                      <button type="button" onClick={() => void carregar(tab, proximoCursor ?? undefined, true)} disabled={aCarregarMais} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5 disabled:opacity-60">
-                        {aCarregarMais && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                        {aCarregarMais ? 'A carregar...' : 'Carregar mais'}
-                      </button>
+                    <div ref={sentinelRef} className="mt-6 flex justify-center py-2">
+                      {aCarregarMais && <Loader2 className="h-5 w-5 animate-spin text-black/35" aria-hidden="true" />}
                     </div>
                   )}
                 </div>
@@ -760,11 +785,8 @@ export default function ConteudosPage() {
                 })}
               </div>
               {temMais && (
-                <div className="mt-6 flex justify-center">
-                  <button type="button" onClick={() => void carregar(tab, proximoCursor ?? undefined, true)} disabled={aCarregarMais} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm font-medium text-black/70 hover:bg-black/5 disabled:opacity-60">
-                    {aCarregarMais && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-                    {aCarregarMais ? 'A carregar...' : 'Carregar mais'}
-                  </button>
+                <div ref={sentinelRef} className="mt-6 flex justify-center py-2">
+                  {aCarregarMais && <Loader2 className="h-5 w-5 animate-spin text-black/35" aria-hidden="true" />}
                 </div>
               )}
             </div>
