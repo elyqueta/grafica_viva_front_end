@@ -48,6 +48,7 @@ export default function OrcamentosPage() {
   const [pdfHtml, setPdfHtml] = useState<string | null>(null);
   const pdfFrameRef = useRef<HTMLIFrameElement | null>(null);
   const [csvLinhas, setCsvLinhas] = useState<string[][] | null>(null);
+  const [telefoneModal, setTelefoneModal] = useState<string | null>(null);
 
   async function carregar(opts?: { append?: boolean; cursor?: string | null; estado?: '' | Estado; pesquisa?: string }) {
     const append = opts?.append ?? false;
@@ -249,8 +250,14 @@ export default function OrcamentosPage() {
           <div className="space-y-4 text-sm">
             <div className="grid gap-3 sm:grid-cols-2">
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Nome</p><p className="mt-1 text-black">{seleccionado.nome}</p></div>
-              <div><p className="text-xs font-semibold tracking-wide text-black/40">Email</p><p className="mt-1 text-black">{seleccionado.email}</p></div>
-              <div><p className="text-xs font-semibold tracking-wide text-black/40">Telefone</p><p className="mt-1 text-black">{seleccionado.telefone}</p></div>
+              <div>
+                <p className="text-xs font-semibold tracking-wide text-black/40">Email</p>
+                <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(seleccionado.email)}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-rose-700 underline decoration-rose-300 underline-offset-2 hover:text-rose-800">{seleccionado.email}</a>
+              </div>
+              <div>
+                <p className="text-xs font-semibold tracking-wide text-black/40">Telefone</p>
+                <button type="button" onClick={() => setTelefoneModal(seleccionado.telefone)} className="mt-1 cursor-pointer text-rose-700 underline decoration-rose-300 underline-offset-2 hover:text-rose-800">{seleccionado.telefone}</button>
+              </div>
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Empresa</p><p className="mt-1 text-black">{seleccionado.empresa || 'Não indicada'}</p></div>
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Serviço</p><p className="mt-1 text-black">{nomeServico(seleccionado.servico)}</p></div>
               <div><p className="text-xs font-semibold tracking-wide text-black/40">Prazo</p><p className="mt-1 text-black">{seleccionado.prazo || 'Não indicado'}</p></div>
@@ -338,6 +345,28 @@ export default function OrcamentosPage() {
           </div>
         </div>
       )}
+
+      {telefoneModal && (() => {
+        const tel = telefoneModal.replace(/[^\d+]/g, '');
+        const wa = tel.replace(/^\+/, '');
+        return (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4" role="dialog" aria-modal="true" aria-label="Contactar" onClick={(e) => { if (e.target === e.currentTarget) setTelefoneModal(null); }}>
+            <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-black/10 bg-white shadow-xl sm:rounded-sm">
+              <div className="flex items-start justify-between gap-3 border-b border-black/10 px-5 py-4">
+                <div>
+                  <p className="text-base font-semibold text-black">Contactar cliente</p>
+                  <p className="mt-1 text-sm text-black/60">{telefoneModal}</p>
+                </div>
+                <button type="button" onClick={() => setTelefoneModal(null)} className="cursor-pointer rounded-sm p-1 text-black/40 hover:bg-black/5 hover:text-black" aria-label="Fechar"><X className="h-4 w-4" /></button>
+              </div>
+              <div className="grid gap-3 p-5">
+                <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center rounded-full bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-700">Contactar no WhatsApp</a>
+                <a href={`tel:${tel}`} className="inline-flex items-center justify-center rounded-full border border-black/15 bg-white px-5 py-3 text-sm font-semibold text-black/80 hover:bg-black/5">Ligar</a>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {pdfHtml && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:px-4" role="dialog" aria-modal="true" aria-label="Pré-visualização do PDF" onClick={(e) => { if (e.target === e.currentTarget) setPdfHtml(null); }}>

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_PHONE, SITE_NAME, SITE_URL } from "../../lib/constants";
+import { AvisoConteudoToast } from "../AvisoConteudoToast";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -156,6 +157,9 @@ export default function PageShell({ children, footer }: PageShellProps) {
       <div ref={footerRef} className="fixed inset-x-0 bottom-0 z-0">
         {footer}
       </div>
+      <Suspense fallback={null}>
+        <AvisoConteudoToast />
+      </Suspense>
     </>
   );
 }

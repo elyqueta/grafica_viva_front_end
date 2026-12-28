@@ -10,6 +10,8 @@ type Notificacao = {
   tipo: string;
   titulo: string;
   mensagem: string;
+  url?: string | null;
+  actorNome?: string | null;
   lida: boolean;
   orcamentoId: string | null;
   criadoEm: string;
@@ -216,7 +218,11 @@ export default function NotificacoesPage() {
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-black/45">
                     <span>{dataPt(n.criadoEm)}</span>
-                    {n.orcamentoId && <Link href="/cpn/orcamentos" className="font-semibold text-rose-700 hover:text-rose-800">Ver orçamentos</Link>}
+                    {n.url ? (
+                      <Link href={n.url} className="font-semibold text-rose-700 hover:text-rose-800">Abrir conteúdo</Link>
+                    ) : n.orcamentoId ? (
+                      <Link href="/cpn/orcamentos" className="font-semibold text-rose-700 hover:text-rose-800">Ver orçamentos</Link>
+                    ) : null}
                   </div>
                 </div>
               </div>
