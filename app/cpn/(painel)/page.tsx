@@ -89,14 +89,21 @@ export default function CpnInicio() {
     setLoading(true);
     setErro(null);
     try {
-      if (eEditor) {
-        const [aRes, pRes, sRes, paRes, tRes] = await Promise.all([
+      const [oRes, conteudosRes] = await Promise.all([
+        fetchProtegido('/api/v1/orcamentos/contagem'),
+        eEditor ? Promise.all([
           fetchProtegido('/api/v1/conteudos/artigos'),
           fetchProtegido('/api/v1/conteudos/projetos'),
           fetchProtegido('/api/v1/conteudos/servicos'),
           fetchProtegido('/api/v1/conteudos/parceiros'),
           fetchProtegido('/api/v1/conteudos/textos'),
-        ]);
+        ]) : Promise.resolve(null),
+      ]);
+
+      if (oRes?.ok) setData(await oRes.json());
+
+      if (conteudosRes) {
+        const [aRes, pRes, sRes, paRes, tRes] = conteudosRes;
         if (!aRes || !pRes || !sRes || !paRes || !tRes || !aRes.ok || !pRes.ok || !sRes.ok || !paRes.ok || !tRes.ok) throw new Error('erro');
         const [a, p, s, pa, t] = await Promise.all([
           aRes.json() as Promise<ListaConteudos>,
@@ -116,10 +123,6 @@ export default function CpnInicio() {
           parceiros: (pa.dados ?? []).length,
           textos: (t.dados ?? []).length,
         });
-      } else {
-        const res = await fetchProtegido('/api/v1/orcamentos/contagem');
-        if (!res || !res.ok) throw new Error('erro');
-        setData(await res.json());
       }
     } catch {
       setErro('Não foi possível carregar os dados.');
@@ -134,43 +137,63 @@ export default function CpnInicio() {
     <div>
       <p className="text-xs font-semibold tracking-widest text-black/40">[início]</p>
       <h1 className="mt-2 text-2xl font-extrabold text-black sm:text-3xl">{nomeCurto ? `Olá, ${nomeCurto}` : 'Olá'}</h1>
-      <p className="mt-2 text-sm text-black/60">{eEditor ? 'Resumo dos conteúdos do site.' : 'Resumo da caixa de orçamentos.'}</p>
+      <p className="mt-2 text-sm text-black/60">{eEditor ? 'Resumo dos conteúdos e pedidos de orçamento.' : 'Resumo da caixa de orçamentos.'}</p>
 
       <div className="mt-8">
         <RevelacaoPainel pronto={!loading} variante="resumo">
           {erro ? (
             <EstadoMensagem variante="erro" titulo="Erro ao carregar" mensagem={erro} layout="centro" acao={{ label: 'Tentar novamente', onClick: carregar }} />
           ) : eEditor ? (
-            resumo ? (
-              <div className="space-y-6">
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                  {([
-                    ['Artigos', resumo.artigos],
-                    ['Artigos publicados', resumo.artigosPublicados],
-                    ['Artigos em rascunho', resumo.artigos - resumo.artigosPublicados],
-                    ['Projectos', resumo.projectos],
-                    ['Projectos publicados', resumo.projectosPublicados],
-                    ['Projectos em rascunho', resumo.projectos - resumo.projectosPublicados],
-                    ['Serviços', resumo.servicos],
-                    ['Parceiros', resumo.parceiros],
-                    ['Textos do site', resumo.textos],
-                  ] as const).map(([label, value]) => (
-                    <Link key={label} href="/cpn/conteudos" className="rounded-sm border border-black/10 bg-white p-4 hover:border-rose-600/30">
-                      <p className="text-xs font-semibold tracking-widest text-black/40">{label}</p>
-                      <p className="mt-2 text-3xl font-extrabold text-black">{value}</p>
-                    </Link>
-                  ))}
-                </div>
-                <div className="rounded-sm border border-black/10 bg-white px-6 py-10 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/10 text-rose-600">
-                    <FileText className="h-6 w-6" aria-hidden="true" />
+            <div className="space-y-6">
+              {data && (
+                <div>
+                  <div className="mb-4 flex items-center justify-between gap-3">
+                    <p className="text-sm font-semibold text-black">Pedidos de orçamento</p>
+                    <Link href="/cpn/orcamentos" className="text-sm font-semibold text-rose-700 hover:text-rose-800">Ver pedidos</Link>
                   </div>
-                  <p className="mt-4 text-base font-semibold text-black">Gerir conteúdos do site</p>
-                  <p className="mx-auto mt-2 max-w-md text-sm text-black/60">Cria, edita e publica artigos, projectos, serviços, parceiros e textos institucionais do site.</p>
-                  <Link href="/cpn/conteudos" className="mt-6 inline-flex rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Abrir conteúdos</Link>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    {([
+                      ['Novos', data.dados.NOVO],
+                      ['Em análise', data.dados.EM_TRATAMENTO],
+                      ['Respondidos', data.dados.RESPONDIDO],
+                      ['Total', data.dados.TOTAL],
+                    ] as const).map(([label, value]) => (
+                      <Link key={label} href="/cpn/orcamentos" className="rounded-sm border border-black/10 bg-white p-4 hover:border-rose-600/30">
+                        <p className="text-xs font-semibold tracking-widest text-black/40">{label}</p>
+                        <p className="mt-2 text-3xl font-extrabold text-black">{value}</p>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ) : null
+              )}
+              {resumo && (
+                <>
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                    {([
+                      ['Artigos', resumo.artigos],
+                      ['Artigos publicados', resumo.artigosPublicados],
+                      ['Projectos', resumo.projectos],
+                      ['Projectos publicados', resumo.projectosPublicados],
+                      ['Serviços', resumo.servicos],
+                      ['Parceiros', resumo.parceiros],
+                    ] as const).map(([label, value]) => (
+                      <Link key={label} href="/cpn/conteudos" className="rounded-sm border border-black/10 bg-white p-4 hover:border-rose-600/30">
+                        <p className="text-xs font-semibold tracking-widest text-black/40">{label}</p>
+                        <p className="mt-2 text-3xl font-extrabold text-black">{value}</p>
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="rounded-sm border border-black/10 bg-white px-6 py-10 text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-rose-600/10 text-rose-600">
+                      <FileText className="h-6 w-6" aria-hidden="true" />
+                    </div>
+                    <p className="mt-4 text-base font-semibold text-black">Gerir conteúdos do site</p>
+                    <p className="mx-auto mt-2 max-w-md text-sm text-black/60">Cria, edita e publica artigos, projectos, serviços, parceiros e textos institucionais do site.</p>
+                    <Link href="/cpn/conteudos" className="mt-6 inline-flex rounded-full bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-700">Abrir conteúdos</Link>
+                  </div>
+                </>
+              )}
+            </div>
           ) : data ? (
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
