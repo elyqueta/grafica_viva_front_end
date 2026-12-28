@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BLOG_POSTS, localizeBlogPost, type BlogPost } from "../../data/blog";
+import { localizeBlogPost, type BlogPost } from "../../data/blog";
 import { fetchArtigos } from "../../lib/cms";
 import { useI18n } from "../../lib/LanguageContext";
 import { useEditor } from '../editor/ContentProvider';
@@ -15,12 +15,13 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Blog() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [basePosts, setBasePosts] = useState<BlogPost[]>(BLOG_POSTS);
+  const [basePosts, setBasePosts] = useState<BlogPost[]>([]);
+  const [carregando, setCarregando] = useState(true);
   const { t, locale } = useI18n();
   const editor = useEditor();
   const modoEmbutido = editor?.modoEmbutido ?? false;
   const modoEdicao = editor?.modoEdicao ?? false;
-  useEffect(() => { fetchArtigos().then(setBasePosts).catch(() => undefined); }, []);
+  useEffect(() => { fetchArtigos().then((d) => setBasePosts(Array.isArray(d) ? d : [])).catch(() => undefined).finally(() => setCarregando(false)); }, []);
   const posts = basePosts.map((p) => localizeBlogPost(p, locale));
 
   const isMobile = () => window.innerWidth < 1024;
@@ -68,7 +69,20 @@ export default function Blog() {
         </div>
 
         <div className="mt-10 divide-y divide-black/10 border-y border-black/10">
-          {posts.slice(0, 3).map((post, index) => {
+          {carregando && posts.length === 0 ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="block py-6">
+                <div className="flex items-baseline gap-4">
+                  <div className="h-3 w-4 animate-pulse rounded-sm bg-black/10" />
+                  <div className="h-7 w-2/3 animate-pulse rounded-sm bg-black/10" />
+                </div>
+                <div className="mt-3 space-y-2 pl-8">
+                  <div className="h-4 w-full max-w-md animate-pulse rounded-sm bg-black/10" />
+                  <div className="h-3 w-20 animate-pulse rounded-sm bg-black/10" />
+                </div>
+              </div>
+            ))
+          ) : posts.slice(0, 3).map((post, index) => {
             const isActive = index === activeIndex;
             return (
               <Link

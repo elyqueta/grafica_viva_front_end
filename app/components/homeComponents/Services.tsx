@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import ImagemComFallback from '../ImagemComFallback';
-import { PROJECTS, localizeProject, type PortfolioCard } from '../../data/portfolio';
+import { localizeProject, type PortfolioCard } from '../../data/portfolio';
 import { fetchProjetos } from '../../lib/cms';
 import { ORCAMENTO_LINK } from '../../lib/constants';
 import AccordionGallery from '../AccordionGallery/AccordionGallery';
@@ -18,8 +18,9 @@ export default function Services() {
   const { t, locale } = useI18n();
   const editor = useEditor();
   const modoEdicao = editor?.modoEdicao ?? false;
-  const [baseProjects, setBaseProjects] = useState<PortfolioCard[]>(PROJECTS);
-  useEffect(() => { fetchProjetos().then(setBaseProjects).catch(() => undefined); }, []);
+  const [baseProjects, setBaseProjects] = useState<PortfolioCard[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  useEffect(() => { fetchProjetos().then((d) => setBaseProjects(Array.isArray(d) ? d : [])).catch(() => undefined).finally(() => setCarregando(false)); }, []);
   const projectItems = baseProjects.slice(0, 5).map((p) => {
     const project = localizeProject(p, locale);
     const override = editor?.obterImagemRegisto('projetos', project.slug, 'imagem');
@@ -43,7 +44,13 @@ export default function Services() {
       </div>
 
       <div className="mx-auto mt-12 max-w-7xl px-6 lg:px-10">
-        {modoEdicao ? (
+        {carregando && baseProjects.length === 0 ? (
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="aspect-[4/5] animate-pulse rounded-sm bg-black/10" />
+            ))}
+          </div>
+        ) : modoEdicao ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {projectItems.map((p) => (
               <div key={p.slug} className="relative aspect-[4/5] overflow-hidden rounded-sm bg-stone-100">

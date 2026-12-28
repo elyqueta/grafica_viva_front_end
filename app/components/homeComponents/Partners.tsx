@@ -5,7 +5,7 @@ import Image from 'next/image';
 import ImagemComFallback from '../ImagemComFallback';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { PARTNERS, type Partner } from '../../data/partners';
+import { type Partner } from '../../data/partners';
 import { fetchParceiros } from '../../lib/cms';
 import { useI18n } from '../../lib/LanguageContext';
 import { useEditor } from '../editor/ContentProvider';
@@ -31,7 +31,8 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
   const editor = useEditor();
   const modoEmbutido = editor?.modoEmbutido ?? false;
   const modoEdicao = editor?.modoEdicao ?? false;
-  const [basePartners, setBasePartners] = useState<Partner[]>(PARTNERS);
+  const [basePartners, setBasePartners] = useState<Partner[]>([]);
+  const [carregando, setCarregando] = useState(true);
   const [maskPct, setMaskPct] = useState('6%');
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
     return () => mq.removeEventListener('change', apply);
   }, []);
 
-  useEffect(() => { fetchParceiros().then(setBasePartners).catch(() => undefined); }, []);
+  useEffect(() => { fetchParceiros().then((d) => setBasePartners(Array.isArray(d) ? d : [])).catch(() => undefined).finally(() => setCarregando(false)); }, []);
 
   useEffect(() => {
     if (!sectionRef.current || basePartners.length === 0 || modoEmbutido) return;
@@ -194,7 +195,13 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
       </div>
 
       <div className="relative mt-14">
-        {modoEdicao ? (
+        {carregando && basePartners.length === 0 ? (
+          <div className="flex gap-4 overflow-hidden px-1">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="h-20 w-36 shrink-0 animate-pulse rounded-sm border border-black/10 bg-white/60 sm:h-24 sm:w-44" />
+            ))}
+          </div>
+        ) : modoEdicao ? (
           <div className="flex flex-wrap items-center justify-center gap-8">
             {partners.map((partner) => (
               <div key={partner.slug} className="group relative flex h-20 w-36 shrink-0 items-center justify-center rounded-sm border border-black/10 bg-white/50 p-3">

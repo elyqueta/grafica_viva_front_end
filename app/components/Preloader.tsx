@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 
-const PARTICLE_COUNT = 250;
-const PARTICLE_COUNT_MOBILE = 120;
+const PARTICLE_COUNT = 520;
+const PARTICLE_COUNT_MOBILE = 220;
 const LOGO_SRC = '/logo.png';
 
 const isMobileViewport = () => window.innerWidth < 1024;
@@ -57,26 +57,23 @@ export default function Preloader() {
   const containerRef = useRef<HTMLDivElement>(null);
   const particlesRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);
-  const [skip, setSkip] = useState<boolean | null>(null);
+  const [skip, setSkip] = useState(false);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('editar') === '1' || sessionStorage.getItem('preloaderShown')) {
+    if (params.get('editar') === '1') {
       const heroEls = document.querySelectorAll('[data-hero-fade]');
       heroEls.forEach((el) => { gsap.set(el, { opacity: 1 }); });
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSkip(true);
       return;
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSkip(false);
+
     document.body.style.overflow = 'hidden';
 
     const ctx = gsap.context(() => {
       const finish = () => {
         document.body.style.overflow = '';
-        sessionStorage.setItem('preloaderShown', 'true');
         setDone(true);
       };
 
@@ -96,8 +93,6 @@ export default function Preloader() {
             ease: 'power3.inOut',
           }, '+=0.35');
         } else if (logoRef.current && isMobile) {
-          // Em mobile o logo da navbar não está visível; fazemos um fade elegante
-          // para o centro enquanto revelamos o hero.
           tl.to(logoRef.current, {
             scale: 0.85,
             opacity: 0,
@@ -118,7 +113,8 @@ export default function Preloader() {
 
       img.onload = () => {
         const aspect = img.naturalWidth / img.naturalHeight;
-        const boxH = window.innerWidth < 640 ? 110 : 160;
+        const isDesktop = window.innerWidth >= 1024;
+        const boxH = window.innerWidth < 640 ? 120 : (isDesktop ? 220 : 160);
         const boxW = Math.round(boxH * aspect);
         const originX = window.innerWidth / 2 - boxW / 2;
         const originY = window.innerHeight / 2 - boxH / 2;
@@ -132,9 +128,12 @@ export default function Preloader() {
           return;
         }
 
+        const dotSize = isDesktop ? 2 : 2;
         const dots = points.map(() => {
           const dot = document.createElement('div');
-          dot.className = 'absolute left-0 top-0 h-[3px] w-[3px] rounded-full bg-black';
+          dot.className = 'absolute left-0 top-0 rounded-full bg-black';
+          dot.style.width = `${dotSize}px`;
+          dot.style.height = `${dotSize}px`;
           particlesRef.current!.appendChild(dot);
           gsap.set(dot, {
             x: Math.random() * window.innerWidth,
@@ -154,7 +153,7 @@ export default function Preloader() {
           y: (i) => originY + points[i].y,
           duration: 1.1,
           ease: 'power3.out',
-          stagger: { each: 0.006, from: 'random' },
+          stagger: { each: 0.003, from: 'random' },
         });
 
         if (logoRef.current) {
@@ -173,10 +172,13 @@ export default function Preloader() {
       };
     }, containerRef);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      document.body.style.overflow = '';
+    };
   }, []);
 
-  if (skip === null || skip || done) return null;
+  if (skip || done) return null;
 
   return (
     <div ref={containerRef} className="fixed inset-0 z-100 flex items-center justify-center bg-amber-50">
