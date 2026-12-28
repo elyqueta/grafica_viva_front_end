@@ -108,8 +108,8 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
   }
 
   const proj = project;
-  function abrirTexto(el: HTMLElement) {
-    editor?.seleccionarTextoRegisto('projetos', proj.slug, `Projecto › ${proj.title}`, el, {
+  function abrirTexto(el: HTMLElement, campos?: 'geral' | 'objectivo' | 'solucao') {
+    const base = {
       titulo: proj.title,
       tituloEn: proj.titleEn ?? '',
       categoria: proj.category,
@@ -119,7 +119,14 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
       objectivoEn: proj.objectiveEn ?? '',
       solucao: (proj.solution ?? []).join('\n\n'),
       solucaoEn: (proj.solutionEn ?? []).join('\n\n'),
-    });
+    };
+    const textos: Record<string, string> = campos === 'objectivo'
+      ? { objectivo: base.objectivo, objectivoEn: base.objectivoEn }
+      : campos === 'solucao'
+      ? { solucao: base.solucao, solucaoEn: base.solucaoEn }
+      : base;
+    const rotulo = campos === 'objectivo' ? `Objectivo › ${proj.title}` : campos === 'solucao' ? `Solução › ${proj.title}` : `Projecto › ${proj.title}`;
+    editor?.seleccionarTextoRegisto('projetos', proj.slug, rotulo, el, textos);
   }
 
   return (
@@ -143,9 +150,9 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
           <div className="absolute inset-x-0 bottom-0 z-10 px-6 pb-10 lg:px-10 lg:pb-16">
             <div className="mx-auto max-w-4xl">
               <EditableText id="pages.portfolioDetail.projectLabel" as="p" className="text-xs font-semibold tracking-widest text-white/70">{copy.projectLabel}</EditableText>
-              <h1 onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined} className={`mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl ${modoEdicao ? 'cursor-pointer ring-1 ring-dashed ring-white/30 ring-offset-2 ring-offset-transparent hover:ring-rose-400' : ''}`}>{p.title}</h1>
-              <p onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined} className={`mt-2 text-base font-semibold text-white/90 sm:text-lg ${modoEdicao ? 'cursor-pointer ring-1 ring-dashed ring-white/20 ring-offset-2 ring-offset-transparent hover:ring-rose-400' : ''}`}>{p.client}</p>
-              {modoEdicao && <button type="button" data-editor-allow="true" onClick={(e) => abrirTexto(e.currentTarget as HTMLElement)} className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/35"><Pencil className="h-3 w-3" /> Editar projecto</button>}
+              <h1 onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement, 'geral') : undefined} className={`mt-3 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl ${modoEdicao ? 'cursor-pointer ring-1 ring-dashed ring-white/30 ring-offset-2 ring-offset-transparent hover:ring-rose-400' : ''}`}>{p.title}</h1>
+              <p onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement, 'geral') : undefined} className={`mt-2 text-base font-semibold text-white/90 sm:text-lg ${modoEdicao ? 'cursor-pointer ring-1 ring-dashed ring-white/20 ring-offset-2 ring-offset-transparent hover:ring-rose-400' : ''}`}>{p.client}</p>
+              {modoEdicao && <button type="button" data-editor-allow="true" onClick={(e) => abrirTexto(e.currentTarget as HTMLElement, 'geral')} className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-black/20 px-3 py-1.5 text-xs font-semibold text-white hover:bg-black/35"><Pencil className="h-3 w-3" /> Editar projecto</button>}
             </div>
           </div>
         </div>
@@ -154,14 +161,14 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
       <section className="relative w-full bg-amber-50 px-6 py-16 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-4xl">
           <div className="flex flex-wrap items-center gap-3">
-            <p className={`text-xs font-semibold tracking-widest text-black/40 ${modoEdicao ? 'cursor-pointer' : ''}`} onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined}>[{p.category}]</p>
+            <p className={`text-xs font-semibold tracking-widest text-black/40 ${modoEdicao ? 'cursor-pointer' : ''}`} onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement, 'geral') : undefined}>[{p.category}]</p>
             {localizedService && <span className="text-xs text-black/40">·</span>}
             {localizedService && <p className="text-xs text-black/60">{localizedService.title}</p>}
           </div>
 
           <div className="mt-12">
             <EditableText id="pages.portfolioDetail.objectiveLabel" as="h2" className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.objective}</EditableText>
-            <p data-editor-allow="true" onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined} className={`mt-4 text-base leading-relaxed text-black/70 sm:text-lg ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 hover:ring-rose-400' : ''}`}>{p.objective}</p>
+            <p data-editor-allow="true" onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement, 'objectivo') : undefined} className={`mt-4 text-base leading-relaxed text-black/70 sm:text-lg ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 hover:ring-rose-400' : ''}`}>{p.objective}</p>
           </div>
         </div>
       </section>
@@ -170,9 +177,9 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
         <div className="mx-auto max-w-4xl">
           <div className="flex items-center justify-between gap-4">
             <EditableText id="pages.portfolioDetail.solutionLabel" as="h2" className="text-2xl font-extrabold leading-tight text-black sm:text-3xl">{copy.solution}</EditableText>
-            {modoEdicao && <button type="button" data-editor-allow="true" onClick={(e) => abrirTexto(e.currentTarget as HTMLElement)} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-3 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5"><Pencil className="h-3 w-3" /> Editar solução</button>}
+            {modoEdicao && <button type="button" data-editor-allow="true" onClick={(e) => abrirTexto(e.currentTarget as HTMLElement, 'solucao')} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-3 py-1.5 text-xs font-semibold text-black/70 hover:bg-black/5"><Pencil className="h-3 w-3" /> Editar solução</button>}
           </div>
-          <div data-editor-allow="true" className={`mt-8 space-y-6 ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 p-2 hover:ring-rose-400' : ''}`} onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement) : undefined}>
+          <div data-editor-allow="true" className={`mt-8 space-y-6 ${modoEdicao ? 'cursor-pointer rounded-sm ring-1 ring-dashed ring-black/10 p-2 hover:ring-rose-400' : ''}`} onClick={modoEdicao ? (e) => abrirTexto(e.currentTarget as HTMLElement, 'solucao') : undefined}>
             {p.solution.map((paragraph, i) => (
               <p key={`${i}-${paragraph.slice(0, 30)}`} className="text-base leading-relaxed text-black/70 sm:text-lg">{paragraph}</p>
             ))}
