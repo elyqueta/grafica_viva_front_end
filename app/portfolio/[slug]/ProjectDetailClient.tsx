@@ -203,24 +203,9 @@ function Conteudo({ project, service, relatedProjects, notFound }: Omit<Props, '
                       </div>
                     ))}
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-black/75 hover:bg-black/5">
+                  <button type="button" data-editor-allow="true" onClick={(e) => { editor?.seleccionarImagemRegisto('projetos', proj.slug, 'galeria', `Galeria do projecto › nova imagem`, e.currentTarget as HTMLElement, null, p.gallery.length, normalizarGaleria(proj.gallery)); }} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-black/75 hover:bg-black/5">
                     + Adicionar imagem
-                    <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" data-editor-allow="true" onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      e.currentTarget.value = '';
-                      if (!file) return;
-                      const form = new FormData();
-                      form.append('ficheiro', file);
-                      try {
-                        const res = await fetch('/api/v1/conteudos/imagens', { method: 'POST', credentials: 'include', body: form });
-                        const json = await res.json();
-                        const url = json?.dados?.url as string | undefined;
-                        if (!url) return;
-                        const atual = [...p.gallery.map((g) => ({ ...g })), { src: url }];
-                        editor?.actualizarCampoRegisto('projetos', proj.slug, 'galeria', JSON.stringify(atual));
-                      } catch {}
-                    }} />
-                  </label>
+                  </button>
                 </div>
               ) : (
                 <GaleriaImagens imagens={p.gallery.map((img) => ({ src: img.src, alt: img.legenda || p.title, legenda: locale === 'en' ? (img.legendaEn || img.legenda) : (img.legenda || img.legendaEn) }))} />
