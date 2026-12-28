@@ -27,7 +27,7 @@ type ParceiroOpcao = { slug: string; nome: string };
 type BlogOpcao = { slug: string; titulo: string };
 
 export default function EditorPagina() {
-  const { fetchProtegido } = usePainelAuth();
+  const { fetchProtegido, papel } = usePainelAuth();
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [pagina, setPagina] = useState<PaginaId>('home');
   const [dispositivo, setDispositivo] = useState<'pc' | 'telemovel'>('pc');
@@ -37,6 +37,7 @@ export default function EditorPagina() {
   const [estado, setEstado] = useState<Estado>('sem_alteracoes');
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [toast, setToast] = useState<{ variante: 'sucesso' | 'erro' | 'aviso' | 'info'; titulo: string; mensagem: string } | null>(null);
+  const [conflito, setConflito] = useState<{ versaoServidor: number; rascunhoServidor: EditorRascunho | null } | null>(null);
   const [pronto, setPronto] = useState(false);
   const [barraVisivel, setBarraVisivel] = useState(true);
   const [parceirosOpcoes, setParceirosOpcoes] = useState<ParceiroOpcao[]>([]);
@@ -248,7 +249,17 @@ export default function EditorPagina() {
     return () => window.removeEventListener('beforeunload', antesDeSair);
   }, []);
 
-  async function guardarRascunho(automatico = false): Promise<boolean> {
+  async function carregarConflito() {
+    try {
+      const dados = await carregarRascunho(paginaApiRef.current);
+      if (dados) setConflito({ versaoServidor: dados.versao ?? 0, rascunhoServidor: dados.rascunho ?? null });
+      else setConflito({ versaoServidor: versaoRef.current, rascunhoServidor: null });
+    } catch {
+      setConflito({ versaoServidor: versaoRef.current, rascunhoServidor: null });
+    }
+  }
+
+  async function guardarRascunho(automatico = false, forcar = false): Promise<boolean> {
     const paginaAlvo = paginaRef.current;
     if (autosaveTimerRef.current) { window.clearTimeout(autosaveTimerRef.current); autosaveTimerRef.current = null; }
     if (estadoRef.current === 'a_guardar' || estadoRef.current === 'a_publicar') return false;
@@ -264,16 +275,31 @@ export default function EditorPagina() {
         body: JSON.stringify({ baseVersao: versaoRef.current, rascunho: rascunhoRef.current }),
       });
       if (!res) return false;
+      if (res.status === 409) {
+        estadoRef.current = 'erro';
+        setEstado('erro');
+        setMensagem('A página foi alterada por outra pessoa.');
+        await carregarConflito();
+        return false;
+      }
       const json = await lerResposta<{ dados: { versao: number; rascunho: EditorRascunho } }>(res);
       if (paginaApiRef.current !== paginaApiAlvo) return false;
       setVersao(json.dados.versao);
       versaoRef.current = json.dados.versao;
+      setConflito(null);
       setEstado('guardado');
       setMensagem('Rascunho guardado automaticamente.');
       if (!automatico) setToast({ variante: 'sucesso', titulo: 'Guardado', mensagem: 'Rascunho guardado.' });
       return true;
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'Não foi possível guardar o rascunho.';
+      if (msg.toLowerCase().includes('conflito') || msg.toLowerCase().includes('alterada por outra')) {
+        estadoRef.current = 'erro';
+        setEstado('erro');
+        setMensagem(msg);
+        await carregarConflito();
+        return false;
+      }
       setEstado('erro');
       setMensagem(msg);
       setToast({ variante: 'erro', titulo: 'Não foi possível guardar', mensagem: msg });
@@ -405,13 +431,49 @@ export default function EditorPagina() {
               {estado === 'erro' ? <AlertCircle className="h-3.5 w-3.5 shrink-0 text-rose-600" /> : estado === 'publicado' || estado === 'guardado' ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" /> : estado === 'a_guardar' || estado === 'a_publicar' ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-black/50" /> : <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />}
               <span className="truncate font-medium text-black/60">{etiquetaEstado}</span>
             </div>
-            <button type="button" data-editor-allow="true" onClick={() => void publicar()} disabled={estado === 'a_guardar' || estado === 'a_publicar' || (estado === 'sem_alteracoes' && !rascunho)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-50 sm:px-3">
-              <Send className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Publicar</span>
-            </button>
+            {papel === 'ADMIN' && (
+              <button type="button" data-editor-allow="true" onClick={() => void publicar()} disabled={estado === 'a_guardar' || estado === 'a_publicar' || (estado === 'sem_alteracoes' && !rascunho)} className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-700 disabled:opacity-50 sm:px-3">
+                <Send className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Publicar</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
       {toast && <ToastPainel variante={toast.variante} titulo={toast.titulo} mensagem={toast.mensagem} onFechar={() => setToast(null)} />}
+      {conflito && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg rounded-sm border border-black/10 bg-white p-5 shadow-2xl">
+            <p className="text-xs font-semibold tracking-widest text-black/40">[conflito de versão]</p>
+            <h3 className="mt-2 text-lg font-extrabold text-black">Esta página foi alterada por outra pessoa</h3>
+            <p className="mt-3 text-sm leading-relaxed text-black/65">
+              Existe uma versão mais recente no servidor (versão {conflito.versaoServidor}). Pode recarregar essa versão ou manter as suas alterações e guardar por cima.
+            </p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <button type="button" onClick={() => setConflito(null)} className="cursor-pointer rounded-full border border-black/15 px-4 py-2 text-sm font-medium text-black/70 hover:bg-black/5">Cancelar</button>
+              <button type="button" onClick={async () => {
+                const r = conflito.rascunhoServidor;
+                const v = conflito.versaoServidor;
+                setRascunho(r);
+                rascunhoRef.current = r;
+                setVersao(v);
+                versaoRef.current = v;
+                setConflito(null);
+                setEstado(r ? 'guardado' : 'sem_alteracoes');
+                estadoRef.current = r ? 'guardado' : 'sem_alteracoes';
+                setMensagem('Versão mais recente carregada.');
+                enviarParaIframe({ tipo: 'EDITOR_ATUALIZAR_RASCUNHO', rascunho: r, versao: v });
+              }} className="cursor-pointer rounded-full border border-black/15 px-4 py-2 text-sm font-semibold text-black hover:bg-black/5">Recarregar versão do servidor</button>
+              <button type="button" onClick={async () => {
+                const v = conflito.versaoServidor;
+                setVersao(v);
+                versaoRef.current = v;
+                setConflito(null);
+                await guardarRascunho(false);
+              }} className="cursor-pointer rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">Manter as minhas alterações e guardar</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="min-h-0 flex-1 overflow-auto bg-white">
         <div className={`mx-auto h-full bg-white transition-all duration-300 ${dispositivo === 'telemovel' ? 'max-w-[390px] border-x border-black/10' : 'w-full'}`}>
