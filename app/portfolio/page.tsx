@@ -1,15 +1,14 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Navbar from '../components/NavBar';
 import Footer from '../components/Footer';
 import PageShell from '../components/homeComponents/PageShell';
 import MediaReveal from '../components/MediaReveal';
-import { PROJECTS, localizeProject, type PortfolioCard } from '../data/portfolio';
-import { fetchProjetos } from '../lib/cms';
-import { useCmsLista } from '../lib/useCms';
-import { AvisoReserva, EstadoConteudo } from '../components/EstadoConteudo';
+import { localizeProject, type PortfolioCard } from '../data/portfolio';
+import { fetchProjetosPagina } from '../lib/cms';
+import { EstadoConteudo } from '../components/EstadoConteudo';
 import { SkeletonListaPortfolio } from '../components/Skeletons';
-import { usePaginacaoScroll } from '../lib/usePaginacaoScroll';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useI18n } from '../lib/LanguageContext';
@@ -20,9 +19,41 @@ const PORTFOLIO_HERO_VIDEO = '/videos/portfolio.mp4';
 
 export default function PortfolioPage() {
   const { t, locale } = useI18n();
-  const { estado, dados: baseProjects, recarregar } = useCmsLista<PortfolioCard>(fetchProjetos, PROJECTS);
+  const [baseProjects, setBaseProjects] = useState<PortfolioCard[]>([]);
+  const [estado, setEstado] = useState<'carregando' | 'sucesso' | 'vazio' | 'erro'>('carregando');
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [aCarregarMais, setACarregarMais] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const carregar = async (c?: string | null, append = false) => {
+    if (append) setACarregarMais(true); else setEstado('carregando');
+    try {
+      const r = await fetchProjetosPagina({ limite: 6, cursor: c ?? undefined });
+      setBaseProjects((prev) => append ? [...prev, ...r.items] : r.items);
+      setCursor(r.nextCursor);
+      setEstado((prev) => (append ? 'sucesso' : (r.items.length ? 'sucesso' : 'vazio')));
+      if (!append && r.items.length === 0) setEstado('vazio');
+    } catch {
+      if (!append) setEstado('erro');
+    } finally {
+      setACarregarMais(false);
+    }
+  };
+
+  useEffect(() => { void carregar(); }, []);
+  useEffect(() => {
+    if (!cursor || aCarregarMais) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) void carregar(cursor, true); }, { rootMargin: '200px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [cursor, aCarregarMais]);
+
+  const recarregar = () => { void carregar(); };
   const projects = baseProjects.map((p) => localizeProject(p, locale));
-  const { lista: projectsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(projects, 6, 'portfolio');
+  const projectsVisiveis = projects;
+  const temMais = !!cursor;
 
   return (
     <PageShell footer={<Footer />}>
@@ -60,7 +91,7 @@ export default function PortfolioPage() {
           {estado === 'carregando' && <SkeletonListaPortfolio qtd={6} />}
           {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os projectos" mensagem="Ocorreu um problema ao ligar à base de conteúdos." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
           {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há projectos publicados" mensagem="Quando houver projectos no portfólio, eles vão aparecer aqui." />}
-          {estado === 'parcial' && <AvisoReserva mensagem="Não foi possível ligar ao servidor. Estamos a mostrar os projectos de reserva." />}
+
           {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {projectsVisiveis.map((project) => (

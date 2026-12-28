@@ -174,19 +174,19 @@ function mapearParceiro(p: ParceiroApi): Partner {
 }
 
 export async function fetchServicos(): Promise<ServiceItem[]> {
-  const { reachable, dados } = await getJson<{ dados: ServicoApi[] }>(`${base}/api/v1/publico/conteudos/servicos?limite=6`);
+  const { reachable, dados } = await getJson<{ dados: ServicoApi[] }>(`${base}/api/v1/publico/conteudos/servicos`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return SERVICES;
   return dados.dados.map(mapearServico);
 }
 
 export async function fetchParceiros(): Promise<Partner[]> {
-  const { reachable, dados } = await getJson<{ dados: ParceiroApi[] }>(`${base}/api/v1/publico/conteudos/parceiros?limite=6`);
+  const { reachable, dados } = await getJson<{ dados: ParceiroApi[] }>(`${base}/api/v1/publico/conteudos/parceiros`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return PARTNERS;
   return dados.dados.map(mapearParceiro);
 }
 
 export async function fetchArtigos(): Promise<BlogPost[]> {
-  const { reachable, dados } = await getJson<{ dados: ArtigoApi[] }>(`${base}/api/v1/publico/conteudos/artigos?limite=6`);
+  const { reachable, dados } = await getJson<{ dados: ArtigoApi[] }>(`${base}/api/v1/publico/conteudos/artigos`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return BLOG_POSTS;
   return dados.dados.map(mapearArtigo);
 }
@@ -198,7 +198,7 @@ export async function fetchArtigo(slug: string): Promise<BlogPost | null> {
 }
 
 export async function fetchProjetos(): Promise<PortfolioCard[]> {
-  const { reachable, dados } = await getJson<{ dados: ProjetoApi[] }>(`${base}/api/v1/publico/conteudos/projetos?limite=6`);
+  const { reachable, dados } = await getJson<{ dados: ProjetoApi[] }>(`${base}/api/v1/publico/conteudos/projetos`);
   if (!reachable || !dados || !Array.isArray(dados.dados)) return PROJECTS;
   return dados.dados.map(mapearProjeto);
 }
@@ -223,6 +223,43 @@ export type TextoPaginaApi = {
   imagem?: string | null;
 };
 
+
+
+export async function fetchArtigosPagina(opts: { limite?: number; cursor?: string } = {}): Promise<{ items: BlogPost[]; nextCursor: string | null }> {
+  const qs = new URLSearchParams();
+  if (opts.limite) qs.set('limite', String(opts.limite));
+  if (opts.cursor) qs.set('cursor', opts.cursor);
+  const { reachable, dados } = await getJson<{ dados: ArtigoApi[]; meta?: { proximoCursor?: string | null } }>(`${base}/api/v1/publico/conteudos/artigos${qs.toString() ? `?${qs}` : ''}`);
+  if (!reachable || !dados || !Array.isArray(dados.dados)) return { items: [], nextCursor: null };
+  return { items: dados.dados.map(mapearArtigo), nextCursor: dados.meta?.proximoCursor ?? null };
+}
+
+export async function fetchProjetosPagina(opts: { limite?: number; cursor?: string } = {}): Promise<{ items: PortfolioCard[]; nextCursor: string | null }> {
+  const qs = new URLSearchParams();
+  if (opts.limite) qs.set('limite', String(opts.limite));
+  if (opts.cursor) qs.set('cursor', opts.cursor);
+  const { reachable, dados } = await getJson<{ dados: ProjetoApi[]; meta?: { proximoCursor?: string | null } }>(`${base}/api/v1/publico/conteudos/projetos${qs.toString() ? `?${qs}` : ''}`);
+  if (!reachable || !dados || !Array.isArray(dados.dados)) return { items: [], nextCursor: null };
+  return { items: dados.dados.map(mapearProjeto), nextCursor: dados.meta?.proximoCursor ?? null };
+}
+
+export async function fetchServicosPagina(opts: { limite?: number; cursor?: string } = {}): Promise<{ items: ServiceItem[]; nextCursor: string | null }> {
+  const qs = new URLSearchParams();
+  if (opts.limite) qs.set('limite', String(opts.limite));
+  if (opts.cursor) qs.set('cursor', opts.cursor);
+  const { reachable, dados } = await getJson<{ dados: ServicoApi[]; meta?: { proximoCursor?: string | null } }>(`${base}/api/v1/publico/conteudos/servicos${qs.toString() ? `?${qs}` : ''}`);
+  if (!reachable || !dados || !Array.isArray(dados.dados)) return { items: [], nextCursor: null };
+  return { items: dados.dados.map(mapearServico), nextCursor: dados.meta?.proximoCursor ?? null };
+}
+
+export async function fetchParceirosPagina(opts: { limite?: number; cursor?: string } = {}): Promise<{ items: Partner[]; nextCursor: string | null }> {
+  const qs = new URLSearchParams();
+  if (opts.limite) qs.set('limite', String(opts.limite));
+  if (opts.cursor) qs.set('cursor', opts.cursor);
+  const { reachable, dados } = await getJson<{ dados: ParceiroApi[]; meta?: { proximoCursor?: string | null } }>(`${base}/api/v1/publico/conteudos/parceiros${qs.toString() ? `?${qs}` : ''}`);
+  if (!reachable || !dados || !Array.isArray(dados.dados)) return { items: [], nextCursor: null };
+  return { items: dados.dados.map(mapearParceiro), nextCursor: dados.meta?.proximoCursor ?? null };
+}
 export async function fetchTextos(): Promise<TextoPaginaApi[]> {
   const { dados } = await getJson<{ dados: TextoPaginaApi[] }>(`${base}/api/v1/publico/conteudos/textos`);
   return Array.isArray(dados?.dados) ? dados.dados : [];

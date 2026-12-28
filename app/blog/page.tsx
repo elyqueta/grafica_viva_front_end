@@ -1,14 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { BLOG_POSTS, localizeBlogPost, type BlogPost } from "../data/blog";
-import { fetchArtigos } from "../lib/cms";
-import { useCmsLista } from "../lib/useCms";
-import { AvisoReserva, EstadoConteudo } from "../components/EstadoConteudo";
+import { localizeBlogPost, type BlogPost } from "../data/blog";
+import { fetchArtigosPagina } from "../lib/cms";
+import { EstadoConteudo } from "../components/EstadoConteudo";
 import { SkeletonBlogDestaque, SkeletonListaBlog } from "../components/Skeletons";
-import { usePaginacaoScroll } from "../lib/usePaginacaoScroll";
 import Navbar from "../components/NavBar";
 import Footer from "../components/Footer";
 import PageShell from "../components/homeComponents/PageShell";
@@ -21,7 +19,37 @@ const BLOG_HERO_VIDEO = '/videos/blog.mp4';
 export default function BlogPage() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const { t, locale } = useI18n();
-  const { estado, dados: basePosts, recarregar } = useCmsLista<BlogPost>(fetchArtigos, BLOG_POSTS);
+  const [basePosts, setBasePosts] = useState<BlogPost[]>([]);
+  const [estado, setEstado] = useState<'carregando' | 'sucesso' | 'vazio' | 'erro'>('carregando');
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [aCarregarMais, setACarregarMais] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const carregar = async (c?: string | null, append = false) => {
+    if (append) setACarregarMais(true); else setEstado('carregando');
+    try {
+      const r = await fetchArtigosPagina({ limite: 6, cursor: c ?? undefined });
+      setBasePosts((prev) => append ? [...prev, ...r.items] : r.items);
+      setCursor(r.nextCursor);
+      if (!append && r.items.length === 0) setEstado('vazio'); else setEstado('sucesso');
+    } catch {
+      if (!append) setEstado('erro');
+    } finally {
+      setACarregarMais(false);
+    }
+  };
+
+  useEffect(() => { void carregar(); }, []);
+  useEffect(() => {
+    if (!cursor || aCarregarMais) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver((entries) => { if (entries[0]?.isIntersecting) void carregar(cursor, true); }, { rootMargin: '200px' });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [cursor, aCarregarMais]);
+
+  const recarregar = () => { void carregar(); };
   const posts = basePosts.map((p) => localizeBlogPost(p, locale));
   const categories = Array.from(new Set(basePosts.map((p) => p.category)));
 
@@ -31,7 +59,8 @@ export default function BlogPage() {
 
   const featuredPost = filteredPosts[0];
   const remainingPosts = filteredPosts.slice(1);
-  const { lista: postsVisiveis, temMais, aCarregarMais, sentinelRef } = usePaginacaoScroll(remainingPosts, 6, activeCategory ?? 'all');
+  const postsVisiveis = remainingPosts;
+  const temMais = !!cursor;
 
   return (
     <PageShell footer={<Footer />}>
@@ -91,7 +120,7 @@ export default function BlogPage() {
         )}
         {estado === 'erro' && <EstadoConteudo estado="erro" titulo="Não foi possível carregar os artigos" mensagem="Ocorreu um problema ao ligar à base de conteúdos. Tente novamente." acao={{ label: 'Tentar novamente', onClick: recarregar }} />}
         {estado === 'vazio' && <EstadoConteudo estado="vazio" titulo="Ainda não há artigos publicados" mensagem="Quando houver artigos no blog, eles vão aparecer aqui." />}
-        {estado === 'parcial' && <AvisoReserva mensagem="Não foi possível ligar ao servidor. Estamos a mostrar os artigos de reserva." />}
+
       </div>
       {estado !== 'carregando' && estado !== 'erro' && estado !== 'vazio' && featuredPost && (
         <section className="relative w-full bg-amber-50 px-6 pb-16 lg:px-10 lg:pb-24">
