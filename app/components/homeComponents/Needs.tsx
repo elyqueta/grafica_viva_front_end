@@ -95,7 +95,7 @@ export default function Needs() {
               className="group relative block h-74 w-full overflow-hidden sm:h-72 lg:h-90"
             >
               {need.image ? (
-                <Image
+                <ImagemComFallback
                   src={need.image}
                   alt={need.title}
                   fill

@@ -131,7 +131,7 @@ export default function ServicosGrid() {
                   {modoEdicao ? (
                     <div className={`group relative block w-full overflow-hidden ${HEIGHT_PATTERN[pattern]}`}>
                       {service.image ? (
-                        <Image
+                        <ImagemComFallback
                           src={service.image}
                           alt={service.title}
                           fill
@@ -163,7 +163,7 @@ export default function ServicosGrid() {
                       className={`group relative block w-full overflow-hidden ${HEIGHT_PATTERN[pattern]}`}
                     >
                       {service.image ? (
-                        <Image
+                        <ImagemComFallback
                           src={service.image}
                           alt={service.title}
                           fill

@@ -10,7 +10,6 @@ import { fetchParceiros } from '../../lib/cms';
 import { useI18n } from '../../lib/LanguageContext';
 import { useEditor } from '../editor/ContentProvider';
 import EditableText from '../editor/EditableText';
-import PlaceholderImagem from '../editor/PlaceholderImagem';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -20,19 +19,33 @@ type PartnersProps = {
 
 export default function Partners({ sectionId }: PartnersProps = {}) {
   const sectionRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const loopTweenRef = useRef<gsap.core.Tween | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const lastTimeRef = useRef<number | null>(null);
+  const pausedRef = useRef(false);
+  const draggingRef = useRef(false);
+  const draggedRef = useRef(false);
+  const resumeTimerRef = useRef<number | null>(null);
   const { t } = useI18n();
   const editor = useEditor();
   const modoEmbutido = editor?.modoEmbutido ?? false;
   const modoEdicao = editor?.modoEdicao ?? false;
   const [basePartners, setBasePartners] = useState<Partner[]>(PARTNERS);
+  const [maskPct, setMaskPct] = useState('6%');
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const apply = () => setMaskPct(mq.matches ? '12%' : '6%');
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
 
   useEffect(() => { fetchParceiros().then(setBasePartners).catch(() => undefined); }, []);
 
   useEffect(() => {
     if (!sectionRef.current || basePartners.length === 0 || modoEmbutido) return;
-
     const ctx = gsap.context(() => {
       gsap.from('[data-partners-reveal]', {
         opacity: 0,
@@ -42,24 +55,52 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
         ease: 'power2.out',
         scrollTrigger: { trigger: sectionRef.current, start: 'top 80%' },
       });
-
-      if (trackRef.current) {
-        // A faixa renderiza a lista duplicada (ver `loopItems`), por isso
-        // basta animar metade da largura total para o loop ficar contínuo,
-        // sem "salto" visível quando reinicia.
-        const halfWidth = trackRef.current.scrollWidth / 2;
-
-        loopTweenRef.current = gsap.to(trackRef.current, {
-          x: -halfWidth,
-          duration: halfWidth / 40, // velocidade constante, independente do nº de logos
-          ease: 'none',
-          repeat: -1,
-        });
-      }
     }, sectionRef);
-
     return () => ctx.revert();
   }, [basePartners, modoEmbutido]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || basePartners.length === 0 || modoEdicao) return;
+
+    const speed = 40; // px por segundo
+
+    const halfWidth = () => el.scrollWidth / 2;
+
+    const normalizar = () => {
+      const half = halfWidth();
+      if (half <= 0) return;
+      // mantém pos dentro de [0, half)
+      while (posRef.current >= half) posRef.current -= half;
+      while (posRef.current < 0) posRef.current += half;
+    };
+
+    const tick = (time: number) => {
+      if (lastTimeRef.current == null) lastTimeRef.current = time;
+      const dt = Math.min((time - lastTimeRef.current) / 1000, 0.05);
+      lastTimeRef.current = time;
+
+      if (!pausedRef.current && !draggingRef.current) {
+        posRef.current += speed * dt;
+        normalizar();
+        el.scrollLeft = posRef.current;
+      } else {
+        // quando manual/pausado, sincroniza a partir do scroll real
+        posRef.current = el.scrollLeft;
+        normalizar();
+        // não força scrollLeft aqui para não lutar com o scroll nativo
+      }
+
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+      lastTimeRef.current = null;
+    };
+  }, [basePartners, modoEdicao]);
 
   if (basePartners.length === 0) return null;
 
@@ -69,6 +110,66 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
     return { ...p, logo };
   });
   const loopItems = [...partners, ...partners];
+
+  function pausar() {
+    pausedRef.current = true;
+    if (resumeTimerRef.current) { window.clearTimeout(resumeTimerRef.current); resumeTimerRef.current = null; }
+  }
+  function retomarComAtraso() {
+    if (resumeTimerRef.current) window.clearTimeout(resumeTimerRef.current);
+    resumeTimerRef.current = window.setTimeout(() => {
+      pausedRef.current = false;
+      resumeTimerRef.current = null;
+    }, 2000);
+  }
+
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== 'mouse') return; // touch usa scroll nativo
+    const el = scrollRef.current;
+    if (!el) return;
+    draggingRef.current = true;
+    draggedRef.current = false;
+    pausedRef.current = true;
+    if (resumeTimerRef.current) { window.clearTimeout(resumeTimerRef.current); resumeTimerRef.current = null; }
+    el.setPointerCapture(e.pointerId);
+    const startX = e.clientX;
+    const startScroll = el.scrollLeft;
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      if (Math.abs(dx) > 5) draggedRef.current = true;
+      el.scrollLeft = startScroll - dx;
+      posRef.current = el.scrollLeft;
+      // normaliza durante drag para loop infinito
+      const half = el.scrollWidth / 2;
+      if (half > 0) {
+        if (posRef.current >= half) { posRef.current -= half; el.scrollLeft = posRef.current; }
+        if (posRef.current < 0) { posRef.current += half; el.scrollLeft = posRef.current; }
+      }
+    };
+    const onUp = () => {
+      draggingRef.current = false;
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+      retomarComAtraso();
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+  }
+
+  function onScroll() {
+    // sincroniza pos quando o user rola por touchpad/touch
+    if (draggingRef.current) return;
+    const el = scrollRef.current;
+    if (!el) return;
+    posRef.current = el.scrollLeft;
+    const half = el.scrollWidth / 2;
+    if (half > 0) {
+      if (posRef.current >= half) { posRef.current -= half; el.scrollLeft = posRef.current; }
+      else if (posRef.current <= 0) { posRef.current += half; el.scrollLeft = posRef.current; }
+    }
+  }
 
   return (
     <section
@@ -82,21 +183,13 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
         <EditableText id="home.partners.subtitle" as="p" className="mt-4 text-base text-black/60 sm:text-lg" tamanhos={{P:'text-sm sm:text-base',M:'text-base sm:text-lg',G:'text-lg sm:text-xl'}} classNameTamanho="text-base sm:text-lg">{t.home.partners.subtitle}</EditableText>
       </div>
 
-      <div
-        className="relative mt-14"
-        onMouseEnter={() => loopTweenRef.current?.pause()}
-        onMouseLeave={() => loopTweenRef.current?.play()}
-      >
-        {/* Desvanecimento nas margens, para o loop não cortar bruscamente */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-amber-50 via-amber-50/90 to-transparent backdrop-blur-[2px] sm:w-40" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-amber-50 via-amber-50/90 to-transparent backdrop-blur-[2px] sm:w-40" />
-
+      <div className="relative mt-14">
         {modoEdicao ? (
           <div className="flex flex-wrap items-center justify-center gap-8">
             {partners.map((partner) => (
               <div key={partner.slug} className="group relative flex h-20 w-36 shrink-0 items-center justify-center rounded-sm border border-black/10 bg-white/50 p-3">
                 {partner.logo ? (
-                  <Image
+                  <ImagemComFallback
                     src={partner.logo}
                     alt={partner.name}
                     width={160}
@@ -118,37 +211,57 @@ export default function Partners({ sectionId }: PartnersProps = {}) {
             ))}
           </div>
         ) : (
-          <div ref={trackRef} className="flex w-max items-center gap-12 sm:gap-16">
-            {loopItems.map((partner, i) => {
-              const isDuplicate = i >= partners.length;
-              return (
-                <a
-                  key={`${partner.name}-${i}`}
-                  href={partner.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-hidden={isDuplicate}
-                  tabIndex={isDuplicate ? -1 : 0}
-                  title={partner.name}
-                  className="group relative flex shrink-0 flex-col items-center justify-center"
-                >
-                  {partner.logo ? (
-                    <Image
-                      src={partner.logo}
-                      alt={partner.name}
-                      width={160}
-                      height={64}
-                      className="h-10 w-auto object-contain opacity-50 grayscale transition-all duration-300 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0 sm:h-12"
-                    />
-                  ) : (
-                    <div className="h-10 w-20 rounded bg-black/5 sm:h-12" />
-                  )}
-                  <span className="pointer-events-none mt-2 max-w-[140px] truncate text-[11px] font-medium text-black/0 transition-all duration-200 group-hover:text-black/55">
-                    {partner.name}
-                  </span>
-                </a>
-              );
-            })}
+          <div
+            ref={scrollRef}
+            className="overflow-x-auto overflow-y-hidden cursor-grab active:cursor-grabbing select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            style={{
+              WebkitMaskImage: `linear-gradient(to right, transparent, #000 ${maskPct}, #000 calc(100% - ${maskPct}), transparent)`,
+              maskImage: `linear-gradient(to right, transparent, #000 ${maskPct}, #000 calc(100% - ${maskPct}), transparent)`,
+            }}
+            onMouseEnter={() => { if (!draggingRef.current) pausar(); }}
+            onMouseLeave={() => { if (draggingRef.current) return; retomarComAtraso(); }}
+            onPointerDown={onPointerDown}
+            onScroll={onScroll}
+            onWheel={() => { pausar(); retomarComAtraso(); }}
+            onTouchStart={() => { pausar(); }}
+            onTouchEnd={() => { retomarComAtraso(); }}
+          >
+            <div className="flex w-max items-center gap-12 sm:gap-16">
+              {loopItems.map((partner, i) => {
+                const isDuplicate = i >= partners.length;
+                return (
+                  <a
+                    key={`${partner.name}-${i}`}
+                    href={partner.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-hidden={isDuplicate}
+                    tabIndex={isDuplicate ? -1 : 0}
+                    title={partner.name}
+                    className="group relative flex shrink-0 flex-col items-center justify-center"
+                    draggable={false}
+                    onDragStart={(e) => e.preventDefault()}
+                    onClick={(e) => { if (draggedRef.current) e.preventDefault(); }}
+                  >
+                    {partner.logo ? (
+                      <ImagemComFallback
+                        src={partner.logo}
+                        alt={partner.name}
+                        width={160}
+                        height={64}
+                        className="h-10 w-auto object-contain opacity-50 grayscale transition-all duration-300 group-hover:scale-105 group-hover:opacity-100 group-hover:grayscale-0 sm:h-12"
+                        draggable={false}
+                      />
+                    ) : (
+                      <div className="h-10 w-20 rounded bg-black/5 sm:h-12" />
+                    )}
+                    <span className="pointer-events-none mt-2 max-w-[140px] truncate text-[11px] font-medium text-black/0 transition-all duration-200 group-hover:text-black/55">
+                      {partner.name}
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

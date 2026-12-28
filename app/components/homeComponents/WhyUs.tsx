@@ -93,7 +93,7 @@ export default function WhyUs() {
               {src === null ? (
                 <PlaceholderImagem modoEdicao={modoEdicao} onAdicionar={() => { const el = document.querySelector(`[data-editor-image="home.why.${index}.image"]`) as HTMLElement | null; if (el) editor?.seleccionar(`home.why.${index}.image`,'imagem',el, src); }} />
               ) : (
-                <Image
+                <ImagemComFallback
                   src={src}
                   alt={reason.title}
                   fill

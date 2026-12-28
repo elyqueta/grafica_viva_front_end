@@ -39,7 +39,7 @@ export default function RelatedProjects({ projects, asDetailLinks = false }: Rel
       return (
         <div className="group relative mt-3 block h-40 w-full overflow-hidden rounded-sm sm:h-48">
           {imagem ? (
-            <Image
+            <ImagemComFallback
               src={imagem}
               alt={project.title}
               fill
@@ -73,7 +73,7 @@ export default function RelatedProjects({ projects, asDetailLinks = false }: Rel
         className="group relative mt-3 block h-40 w-full overflow-hidden rounded-sm sm:h-48"
       >
         {imagem ? (
-          <Image
+          <ImagemComFallback
             src={imagem}
             alt={project.title}
             fill
@@ -101,7 +101,7 @@ export default function RelatedProjects({ projects, asDetailLinks = false }: Rel
           return (
             <div key={project.slug} className="group relative block aspect-square overflow-hidden rounded-sm">
               {imagem ? (
-                <Image
+                <ImagemComFallback
                   src={imagem}
                   alt={project.title}
                   fill
@@ -157,7 +157,7 @@ export default function RelatedProjects({ projects, asDetailLinks = false }: Rel
               className="group relative block aspect-square overflow-hidden rounded-sm"
             >
               {imagem ? (
-                <Image
+                <ImagemComFallback
                   src={imagem}
                   alt={project.title}
                   fill
