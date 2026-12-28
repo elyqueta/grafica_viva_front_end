@@ -10,7 +10,7 @@ import { usePainelAuth } from '../../lib/PainelAuthContext';
 import { lerResposta } from '../../lib/api';
 
 type Estado = 'NOVO' | 'LIDO' | 'EM_TRATAMENTO' | 'RESPONDIDO' | 'ARQUIVADO' | 'SPAM';
-type Item = { id: string; referencia: string; nome: string; email: string; telefone: string; empresa: string | null; servico: string; descricao: string; prazo: string | null; estado: Estado; notaInterna?: string | null; resposta?: string | null; criadoEm: string; actualizadoEm: string };
+type Item = { id: string; referencia: string; nome: string; email: string; telefone: string; empresa: string | null; servico: string; descricao: string; prazo: string | null; estado: Estado; notaInterna?: string | null; criadoEm: string; actualizadoEm: string };
 type ListaResposta = { dados: Item[]; meta?: { proximoCursor?: string | null } };
 const ESTADOS: { valor: Estado; label: string }[] = [
   { valor: 'NOVO', label: 'Novo' }, { valor: 'LIDO', label: 'Lido' }, { valor: 'EM_TRATAMENTO', label: 'Em tratamento' },
@@ -38,7 +38,6 @@ export default function OrcamentosPage() {
   const [seleccionado, setSeleccionado] = useState<Item | null>(null);
   const [estado, setEstado] = useState<Estado>('NOVO');
   const [notaInterna, setNotaInterna] = useState('');
-  const [resposta, setResposta] = useState('');
   const [aGuardar, setAGuardar] = useState(false);
   const [aApagar, setAApagar] = useState(false);
   const [confirmarApagar, setConfirmarApagar] = useState(false);
@@ -122,7 +121,7 @@ export default function OrcamentosPage() {
     setFeedback(null); setConfirmarApagar(false);
     try {
       const data = await lerResposta<{ dados: Item }>(await fetchProtegido(`/api/v1/orcamentos/${item.id}`));
-      setSeleccionado(data.dados); setEstado(data.dados.estado); setNotaInterna(data.dados.notaInterna ?? ''); setResposta(data.dados.resposta ?? '');
+      setSeleccionado(data.dados); setEstado(data.dados.estado); setNotaInterna(data.dados.notaInterna ?? '');
     } catch { setFeedback({ ok: false, msg: 'Não foi possível abrir o pedido.' }); }
   }
 
@@ -130,7 +129,7 @@ export default function OrcamentosPage() {
     if (!seleccionado) return;
     setAGuardar(true);
     try {
-      await lerResposta(await fetchProtegido(`/api/v1/orcamentos/${seleccionado.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado, notaInterna, resposta }) }));
+      await lerResposta(await fetchProtegido(`/api/v1/orcamentos/${seleccionado.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ estado, notaInterna }) }));
       setSeleccionado(null); await carregar({ estado: filtroEstado, pesquisa: pesquisaAplicada }); setFeedback({ ok: true, msg: 'Pedido actualizado com sucesso.' });
     } catch (e) { setFeedback({ ok: false, msg: e instanceof Error ? e.message : 'Não foi possível actualizar.' }); }
     finally { setAGuardar(false); }
@@ -267,12 +266,6 @@ export default function OrcamentosPage() {
               <select value={estado} onChange={(e) => setEstado(e.target.value as Estado)} className="mt-1 w-full cursor-pointer rounded-sm border border-black/15 bg-amber-50/40 px-3 py-2.5 text-sm outline-none focus:border-rose-600">
                 {ESTADOS.map((op) => <option key={op.valor} value={op.valor}>{op.label}</option>)}
               </select>
-            </label>
-
-            <label className="block">
-              <span className="text-sm font-medium text-black/80">Resposta para o cliente</span>
-              <textarea value={resposta} onChange={(e) => setResposta(e.target.value)} rows={4} maxLength={4000} placeholder="Escreva aqui a resposta que o cliente verá ao consultar o pedido..." className="mt-1 w-full rounded-sm border border-black/15 bg-amber-50/40 px-3 py-2.5 text-sm outline-none focus:border-rose-600" />
-              <p className="mt-1 text-xs text-black/40">Esta mensagem fica visível para o cliente na página de consulta do orçamento.</p>
             </label>
 
             <label className="block">
